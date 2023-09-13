@@ -2230,6 +2230,17 @@ void ActorSpawner::ProcessFlare3(RigDef::Flare3 & def)
         ROR_ASSERT(f.bbs->getMaterial());
         f.bbs->setMaterial(RTSSManager::CloneMaterial(f.bbs->getMaterial(), f.snode->getName() + "_mat"));
     }
+
+    // Also apply attenuation settings, when the light is made (see CreateFlareLight())
+    if (def.attenuation_defaults)
+    {
+        f.has_custom_attenuation = true;
+        f.custom_attenuation = Ogre::Vector4(
+            def.attenuation_defaults->range,
+            def.attenuation_defaults->constant,
+            def.attenuation_defaults->linear,
+            def.attenuation_defaults->quadratic);
+    }
 }
 
 void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
@@ -2386,6 +2397,11 @@ void ActorSpawner::CreateFlareLight(flare_t& flare, const std::string& name)
         flare.light->setSpecularColour(color);
         flare.light->setPowerScale(power);
         flare.light->setAttenuation(range, falloff.x, falloff.y, falloff.z);
+        if (flare.has_custom_attenuation)
+        {
+            const Ogre::Vector4& a = flare.custom_attenuation;
+            flare.light->setAttenuation(a.x, a.y, a.z, a.w);
+        }
         flare.light->setSpotlightRange(Ogre::Degree(inner_deg), Ogre::Degree(outer_deg));
         flare.light->setCastShadows(false);
         App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode()->attachObject(flare.light);
