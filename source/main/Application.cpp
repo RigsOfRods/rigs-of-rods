@@ -266,7 +266,6 @@ CVar* gfx_speedo_imperial;
 CVar* gfx_flexbody_cache;
 CVar* gfx_reduce_shadows;
 CVar* gfx_enable_rtshaders;
-CVar* gfx_alt_actor_materials;
 CVar* gfx_auto_lod;
 
 // Flexbodies
