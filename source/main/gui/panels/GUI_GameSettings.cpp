@@ -425,13 +425,7 @@ void GameSettings::DrawGraphicsSettings()
         }
     }
 
-    DrawGCombo(App::gfx_sky_mode, _LC("GameSettings", "Sky gfx"),
-        m_combo_items_sky_mode.c_str());
-
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() != GfxSkyMode::SKYX)
-    {
-        DrawGIntSlider(App::gfx_sight_range, _LC("GameSettings", "Sight range (meters)"), 100, 5000);
-    }
+    DrawGIntSlider(App::gfx_sight_range, _LC("GameSettings", "Sight range (meters)"), 100, 5000);
 
     DrawGCombo(App::gfx_texture_filter , _LC("GameSettings", "Texture filtering"),
         m_combo_items_tex_filter.c_str());
@@ -603,14 +597,6 @@ void GameSettings::SetVisible(bool v)
         ImTerminateComboboxString(m_combo_items_shadow_type);
     }
 
-    if (m_combo_items_sky_mode == "")
-    {
-        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::SANDSTORM));
-        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::CAELUM));
-        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::SKYX));
-        ImTerminateComboboxString(m_combo_items_sky_mode);
-    }
-
     if (m_combo_items_tex_filter == "")
     {
         ImAddItemToComboboxString(m_combo_items_tex_filter, ToLocalizedString(GfxTexFilter::NONE));
@@ -636,7 +622,6 @@ void GameSettings::SetVisible(bool v)
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::REFLECT));
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::FULL_FAST));
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::FULL_HQ));
-        ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::HYDRAX));
         ImTerminateComboboxString(m_combo_items_water_mode);
     }
 
