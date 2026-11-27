@@ -50,6 +50,8 @@ public:
     float GetMaxWaveAmplitude() override;
 
     Hydrax::Hydrax* GetHydrax() { return mHydrax; }
+    Hydrax::Module::ProjectedGrid* GetProjectedGrid() { return mModule; }
+    Hydrax::Noise::Perlin* GetPerlinNoise() { return waternoise; }
 
     /// Restores everything the 'Water settings' window can change to the values the map started with.
     void ResetToMapDefaults();
