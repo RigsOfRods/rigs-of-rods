@@ -237,6 +237,9 @@ void GfxScene::UpdateScene(float dt)
 
     this->UpdateHeatHaze();
 
+    // LOD range factor: mesh and material LOD distances (gfx_lod_range)
+    App::GetCameraManager()->GetCamera()->setLodBias(Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f));
+
     // Actors - start threaded tasks
     for (GfxActor* gfx_actor: m_live_gfx_actors)
     {

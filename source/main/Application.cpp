@@ -254,6 +254,7 @@ CVar* gfx_envmap_rate;
 CVar* gfx_shadow_quality;
 CVar* gfx_skidmarks_mode;
 CVar* gfx_sight_range;
+CVar* gfx_lod_range;
 CVar* gfx_camera_height;
 CVar* gfx_fov_external;
 CVar* gfx_fov_external_default;
