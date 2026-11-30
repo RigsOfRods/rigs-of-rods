@@ -41,8 +41,107 @@ float g_scale_mul = 1.f;
 color g_col_acc = COL_ACC_DEF;
 color g_col_bg = COL_BG_DEF;
 int   g_bg_pct = BG_PCT_DEF;
-array<bool> g_show = { true, true, true, true, true }; // speed, throttle, heading & rudder, echo sounder, attitude & switches
+const array<bool> SHOW_DEF = { true, true, true, true, true };
+array<bool> g_show = SHOW_DEF; // speed, throttle, heading & rudder, echo sounder, attitude & switches
 LocalStorageClass@ g_storage;
+
+// Per vehicle: the same keys in a section of the vehicle ('boat_<truck file>'), marked with 'boat_own'. Without it the
+// vehicle uses the global settings (section 'common').
+const string GLOBAL_SECTION = "common";
+string g_veh_section = "";  // empty = no vehicle known
+bool   g_per_vehicle = false;
+bool   g_erase = false;     // SaveSettings() deletes the keys instead of writing them
+const color UI_ACCENT = Col(63, 184, 232);
+const color UI_INK = Col(11, 16, 22);
+
+string VehicleSection()
+{
+    if (thisActor is null)
+        return "";
+    // LocalStorage cuts section names at '.' and the file format allows no brackets or spaces
+    const string fname = thisActor.getTruckFileName();
+    string sec = "boat_";
+    for (uint i = 0; i < fname.length(); i++)
+    {
+        const uint8 ch = fname[i];
+        const bool ok = (ch >= 0x30 && ch <= 0x39) || (ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) || ch == 0x2D;
+        sec += ok ? fname.substr(i, 1) : "_";
+    }
+    return sec;
+}
+
+// Write a key to the current section, or delete it (g_erase)
+void StInt(const string&in key, int val)     { if (g_erase) g_storage.delete(key); else g_storage.setInt(key, val); }
+void StFloat(const string&in key, float val) { if (g_erase) g_storage.delete(key); else g_storage.setFloat(key, val); }
+void StBool(const string&in key, bool val)   { if (g_erase) g_storage.delete(key); else g_storage.setBool(key, val); }
+
+/// Settings as before any saving
+void ResetSettings()
+{
+    g_show = SHOW_DEF;
+    g_scale_mul = 1.f;
+    g_col_acc = COL_ACC_DEF;
+    g_col_bg = COL_BG_DEF;
+    g_bg_pct = BG_PCT_DEF;
+    g_snap = true;
+    ResetLayout();
+}
+
+/// Deletes the vehicle's own settings (the current values stay as they are)
+void EraseVehicleSettings()
+{
+    g_per_vehicle = true; // SaveSettings() works on the vehicle's section
+    g_erase = true;
+    SaveSettings();
+    g_storage.delete("boat_own");
+    g_erase = false;
+    g_per_vehicle = false;
+    g_storage.save();
+}
+
+/// 'Settings apply to' section of the settings popup
+void VehicleSettings()
+{
+    if (g_veh_section == "")
+        return;
+    ImGui::Separator();
+    ImGui::TextDisabled("Settings apply to");
+    const float half = (ImGui::GetContentRegionAvailWidth() - 6.f) * 0.5f;
+    if (!g_per_vehicle)
+    {
+        ImGui::Text("All vehicles");
+        ImGui::PushStyleColor(ImGuiCol_Button, UI_ACCENT);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(UI_ACCENT.r + 0.1f, UI_ACCENT.g + 0.1f, UI_ACCENT.b + 0.05f, 1.f));
+        ImGui::PushStyleColor(ImGuiCol_Text, UI_INK);
+        if (ImGui::Button("Save for this vehicle##savevehicle", vector2(ImGui::GetContentRegionAvailWidth(), 0.f)))
+        {
+            g_per_vehicle = true;
+            SaveSettings();
+        }
+        ImGui::PopStyleColor(3);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Keep the current look for this vehicle only; other vehicles keep the global settings");
+    }
+    else
+    {
+        ImGui::TextColored(UI_ACCENT, "This vehicle: " + thisActor.getTruckName());
+        ImGui::TextDisabled("Changes are saved for this vehicle right away");
+        if (ImGui::Button("Make global##makeglobal", vector2(half, 0.f)))
+        {
+            EraseVehicleSettings();
+            SaveSettings(); // now to the global section
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Use these settings for all vehicles (this vehicle then follows the global settings)");
+        ImGui::SameLine(0.f, 6.f);
+        if (ImGui::Button("Use global settings##useglobal", vector2(half, 0.f)))
+        {
+            EraseVehicleSettings();
+            ResetSettings();
+            g_storage.changeSection(GLOBAL_SECTION);
+            ReadSettings();
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Delete the settings of this vehicle and use the global ones");
+    }
+}
 
 /// Own file in the savegames folder (survives clearing the cache; older builds: 'imgui_dashboards' in the cache)
 LocalStorageClass@ OpenStorage()
@@ -53,15 +152,24 @@ LocalStorageClass@ OpenStorage()
 void LoadSettings()
 {
     @g_storage = OpenStorage();
+    g_veh_section = VehicleSection();
+    ResetSettings();
     if (!g_storage.exists("boat_scale"))
     {
         // nothing saved yet: take over the settings from the file all dashboards shared before
         @g_storage = LocalStorageClass("imgui_dashboards");
         ReadSettings();
+        g_per_vehicle = false;
         SaveSettings();
-        return;
     }
+    g_storage.changeSection(GLOBAL_SECTION);
     ReadSettings();
+    g_per_vehicle = (g_veh_section != "") && g_storage.exists(g_veh_section + ".boat_own");
+    if (g_per_vehicle)
+    {
+        g_storage.changeSection(g_veh_section);
+        ReadSettings(); // over the global settings
+    }
 }
 
 void ReadSettings()
@@ -78,10 +186,14 @@ void ReadSettings()
 void SaveSettings()
 {
     @g_storage = OpenStorage(); // read again: another vehicle with this dashboard may have saved meanwhile
+    // to the vehicle's section if it has its own settings, else to the global ones
+    g_storage.changeSection(g_per_vehicle ? g_veh_section : GLOBAL_SECTION);
+    if (g_per_vehicle)
+        StBool("boat_own", true);
     for (uint i = 0; i < g_show.length(); i++)
-        g_storage.setBool("boat_show" + i, g_show[i]);
+        StBool("boat_show" + i, g_show[i]);
     SaveLayout();
-    g_storage.setFloat("boat_scale", g_scale_mul);
+    StFloat("boat_scale", g_scale_mul);
     g_storage.save();
 }
 
@@ -344,10 +456,16 @@ void DrawSettings()
 {
     if (IsSimPaused())
         return;
-    if (!ImGui::BeginPopup("BoatDashboardSettings"))
+    // the dashboard windows draw without padding - the popup gets its own
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, vector2(12.f, 10.f));
+    const bool open = ImGui::BeginPopup("BoatDashboardSettings");
+    ImGui::PopStyleVar();
+    if (!open)
         return;
     ImGui::TextDisabled("Boat dashboard");
     bool changed = false;
+    ImGui::Separator();
+    ImGui::TextDisabled("Show");
     const array<string> names = { "Speed", "Throttle", "Heading & rudder", "Echo sounder", "Attitude & switches" };
     for (uint i = 0; i < names.length(); i++)
     {
@@ -355,9 +473,12 @@ void DrawSettings()
         if (ImGui::Checkbox(names[i] + "##show" + i, v)) { g_show[i] = v; changed = true; }
     }
     LayoutSettings(changed);
-    ImGui::Separator();
-    ImGui::SetNextItemWidth(160.f);
-    if (ImGui::SliderFloat("Size", g_scale_mul, 0.5f, 1.6f, "%.2f")) changed = true;
+    if (changed)
+    {
+        SaveSettings();
+        changed = false;
+    }
+    VehicleSettings();
     ImGui::Separator();
     ImGui::TextDisabled("Other dashboards: Settings > UI > Default boat dashboard");
     if (changed)
@@ -410,9 +531,9 @@ void LoadColor(const string&in key, color&inout col) // not "&out": that would o
 
 void SaveColor(const string&in key, const color&in col)
 {
-    g_storage.setFloat(key + "_r", col.r);
-    g_storage.setFloat(key + "_g", col.g);
-    g_storage.setFloat(key + "_b", col.b);
+    StFloat(key + "_r", col.r);
+    StFloat(key + "_g", col.g);
+    StFloat(key + "_b", col.b);
 }
 
 void LoadLayout()
@@ -436,17 +557,18 @@ void SaveLayout()
 {
     SaveColor("boat_col_acc", g_col_acc);
     SaveColor("boat_col_bg", g_col_bg);
-    g_storage.setInt("boat_bg_pct", g_bg_pct);
-    g_storage.setBool("boat_snap", g_snap);
-    g_storage.setFloat("boat_grp_x", g_grp_x);
-    g_storage.setFloat("boat_grp_y", g_grp_y);
+    StInt("boat_bg_pct", g_bg_pct);
+    StBool("boat_snap", g_snap);
+    StFloat("boat_grp_x", g_grp_x);
+    StFloat("boat_grp_y", g_grp_y);
     for (int e = 0; e < EL_COUNT; e++)
     {
         const string key = "boat_off" + e;
-        if (g_off_x[e] != 0.f || g_off_y[e] != 0.f || g_storage.exists(key + "_x"))
+        // per vehicle all of them: a part at its default place must not take the global offset
+        if (g_per_vehicle || g_off_x[e] != 0.f || g_off_y[e] != 0.f || g_storage.exists(key + "_x"))
         {
-            g_storage.setFloat(key + "_x", g_off_x[e]);
-            g_storage.setFloat(key + "_y", g_off_y[e]);
+            StFloat(key + "_x", g_off_x[e]);
+            StFloat(key + "_y", g_off_y[e]);
         }
     }
 }
@@ -645,18 +767,25 @@ void LayoutSettings(bool &inout changed)
         changed = true;
     }
     ImGui::Separator();
-    if (ImGui::Checkbox("Arrange##arrange", g_arrange)) changed = true;
-    if (g_arrange)
+    ImGui::TextDisabled("Size and position");
+    ImGui::SetNextItemWidth(160.f);
+    if (ImGui::SliderFloat("Size##size", g_scale_mul, 0.5f, 1.6f, "%.2f")) changed = true;
+    const float half = (ImGui::GetContentRegionAvailWidth() - 6.f) * 0.5f;
+    if (ImGui::Button((g_arrange ? "Done" : "Arrange") + "##arrange", vector2(half, 0.f)))
     {
-        ImGui::Indent(16.f);
-        if (ImGui::Checkbox("Snap to grid##snap", g_snap)) changed = true;
-        ImGui::TextDisabled("Drag the framed parts with the mouse; 'Done' or a right click ends it");
-        ImGui::Unindent(16.f);
+        g_arrange = !g_arrange;
+        changed = true;
     }
-    if (ImGui::Button("Reset arrangement##resetlayout"))
+    ImGui::SameLine(0.f, 6.f);
+    if (ImGui::Button("Reset arrangement##resetlayout", vector2(half, 0.f)))
     {
         ResetLayout();
         changed = true;
+    }
+    if (g_arrange)
+    {
+        if (ImGui::Checkbox("Snap to grid##snap", g_snap)) changed = true;
+        ImGui::TextDisabled("Drag the framed parts with the mouse; 'Done' or a right click ends it");
     }
 }
 
