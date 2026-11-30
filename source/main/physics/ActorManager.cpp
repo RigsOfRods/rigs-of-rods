@@ -346,7 +346,103 @@ ActorPtr ActorManager::CreateNewActor(ActorSpawnRequest rq, RigDef::DocumentPtr 
 
     m_actors.push_back(ActorPtr(actor));
 
+    this->LoadOdometer(actor);
+
     return actor;
+}
+
+// Odometer
+// --------
+
+static const char* ODOMETER_FILE = "odometers.json";
+
+bool ActorManager::HasOdometer(const ActorPtr& actor)
+{
+    // Only vehicles on wheels driven on this computer (remote actors are counted by their owner)
+    return actor && actor->ar_num_wheels > 0 &&
+        actor->ar_state != ActorState::NETWORKED_OK && actor->ar_state != ActorState::NETWORKED_HIDDEN;
+}
+
+void ActorManager::LoadOdometerFile()
+{
+    m_odometers_loaded = true;
+    m_odometers.clear();
+    rapidjson::Document j_doc;
+    if (!ResourceGroupManager::getSingleton().resourceExists(RGN_SAVEGAMES, ODOMETER_FILE) ||
+        !App::GetContentManager()->LoadAndParseJson(ODOMETER_FILE, RGN_SAVEGAMES, j_doc) ||
+        !j_doc.IsObject() || !j_doc.HasMember("vehicles") || !j_doc["vehicles"].IsObject())
+    {
+        return; // nothing driven yet
+    }
+    const rapidjson::Value& j_vehicles = j_doc["vehicles"];
+    for (auto itor = j_vehicles.MemberBegin(); itor != j_vehicles.MemberEnd(); ++itor) // not `GetObject()`: a WinAPI macro
+    {
+        const rapidjson::Value& j_rec = itor->value;
+        if (!j_rec.IsObject())
+            continue;
+        OdometerRecord rec;
+        if (j_rec.HasMember("total_m") && j_rec["total_m"].IsNumber())
+            rec.total_m = j_rec["total_m"].GetDouble();
+        if (j_rec.HasMember("trip_m") && j_rec["trip_m"].IsNumber())
+            rec.trip_m = j_rec["trip_m"].GetDouble();
+        m_odometers[itor->name.GetString()] = rec;
+    }
+}
+
+void ActorManager::SaveOdometerFile()
+{
+    rapidjson::Document j_doc;
+    j_doc.SetObject();
+    j_doc.AddMember("version", 1, j_doc.GetAllocator());
+    rapidjson::Value j_vehicles(rapidjson::kObjectType);
+    for (auto& pair : m_odometers)
+    {
+        rapidjson::Value j_rec(rapidjson::kObjectType);
+        j_rec.AddMember("total_m", pair.second.total_m, j_doc.GetAllocator());
+        j_rec.AddMember("trip_m", pair.second.trip_m, j_doc.GetAllocator());
+        j_vehicles.AddMember(rapidjson::Value(pair.first.c_str(), j_doc.GetAllocator()), j_rec, j_doc.GetAllocator());
+    }
+    j_doc.AddMember("vehicles", j_vehicles, j_doc.GetAllocator());
+    App::GetContentManager()->SerializeAndWriteJson(ODOMETER_FILE, RGN_SAVEGAMES, j_doc);
+}
+
+void ActorManager::LoadOdometer(ActorPtr actor)
+{
+    if (!this->HasOdometer(actor))
+        return;
+    if (!m_odometers_loaded)
+        this->LoadOdometerFile();
+    auto itor = m_odometers.find(actor->ar_filename);
+    if (itor == m_odometers.end())
+        return;
+    actor->m_odometer_total = itor->second.total_m;
+    actor->m_odometer_stored = itor->second.total_m;
+    actor->m_odometer_user = itor->second.trip_m;
+}
+
+void ActorManager::StoreOdometer(ActorPtr actor)
+{
+    if (!this->HasOdometer(actor))
+        return;
+    const double driven = actor->m_odometer_total - actor->m_odometer_stored;
+    auto itor = m_odometers.find(actor->ar_filename);
+    if (driven < 0.5 && (itor == m_odometers.end() || itor->second.trip_m == actor->m_odometer_user))
+        return; // nothing new
+    if (!m_odometers_loaded)
+        this->LoadOdometerFile();
+    // Added, not overwritten: two copies of the same vehicle both count
+    OdometerRecord& rec = m_odometers[actor->ar_filename];
+    rec.total_m += driven;
+    rec.trip_m = actor->m_odometer_user;
+    actor->m_odometer_stored = actor->m_odometer_total;
+    this->SaveOdometerFile();
+}
+
+void ActorManager::StoreAllOdometers()
+{
+    this->SyncWithSimThread();
+    for (ActorPtr& actor : m_actors)
+        this->StoreOdometer(actor);
 }
 
 void ActorManager::RemoveStreamSource(int sourceid)
@@ -978,6 +1074,8 @@ void ActorManager::DeleteActorInternal(ActorPtr actor)
         return;
 
     this->SyncWithSimThread();
+
+    this->StoreOdometer(actor);
 
 #ifdef USE_SOCKETW
     if (App::mp_state->getEnum<MpState>() == RoR::MpState::CONNECTED)
