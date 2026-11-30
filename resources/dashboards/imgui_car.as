@@ -915,18 +915,18 @@ void SpeedGauge(float cx, float cy, float R, bool dial, bool big_number, float n
     Gauge(cx, cy, R, dial, 0.f, r.speed_max, step, step * 0.5f, 1.f, r.speed, 1e9f, 0.f, g_col_speed, R * 0.15f);
     if (g_show[SH_CRUISE] && r.cruise >= 0.f)
         CruiseMark(cx, cy, R, GA(r.cruise, 0.f, r.speed_max));
-    // odometer: total at the top (below the middle label), trip between the needle and the speed
+    // Odometer centred in the free space: total between the top labels and the axis; trip, speed and unit evenly between the
+    // axis and the bottom of the dial (the speed is 20 % smaller then)
     const bool odo = odometer && g_show[SH_ODO];
     if (odo)
     {
-        OdoCells(cx, cy - R * 0.30f, OdoTotalText(), R * 0.092f, r.odo_unit, false);
-        OdoCells(cx, cy + R * 0.25f, OdoTripText(), R * 0.083f, "trip " + r.odo_unit, true);
+        OdoCells(cx, cy - R * 0.281f, OdoTotalText(), R * 0.124f, r.odo_unit, false);
+        OdoCells(cx, cy + R * 0.273f, OdoTripText(), R * 0.1125f, "trip " + r.odo_unit, true);
     }
-    const float num_dy = odo ? R * 0.10f : 0.f; // the speed moves down a bit to make room for the trip meter
     if (big_number)
     {
-        c.Text(cx, cy + R * 0.46f + num_dy, formatInt(round_i(r.speed)), R * num_size, COL_TEXT);
-        c.Text(cx, cy + R * 0.70f + num_dy, r.speed_unit, R * 0.13f, COL_MUTED);
+        c.Text(cx, cy + R * (odo ? 0.545f : 0.46f), formatInt(round_i(r.speed)), R * num_size * (odo ? 0.8f : 1.f), COL_TEXT);
+        c.Text(cx, cy + R * (odo ? 0.811f : 0.70f), r.speed_unit, R * 0.13f, COL_MUTED);
     }
     Needle(cx, cy, R, GA(r.speed, 0.f, r.speed_max), false);
 }
