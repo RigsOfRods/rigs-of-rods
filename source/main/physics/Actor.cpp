@@ -4349,8 +4349,8 @@ void Actor::updateDashBoards(float dt)
         }
     }
 
-    ar_dashboard->setFloat(DD_ODOMETER_TOTAL, m_odometer_total);
-    ar_dashboard->setFloat(DD_ODOMETER_USER, m_odometer_user);
+    ar_dashboard->setFloat(DD_ODOMETER_TOTAL, static_cast<float>(m_odometer_total));
+    ar_dashboard->setFloat(DD_ODOMETER_USER, static_cast<float>(m_odometer_user));
 
     // set the features of this vehicle once
     if (!m_hud_features_ok)

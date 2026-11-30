@@ -307,8 +307,8 @@ void ActorSpawner::InitializeRig()
 
     m_actor->authors.clear();
 
-    m_actor->m_odometer_total = 0;
-    m_actor->m_odometer_user  = 0;
+    m_actor->m_odometer_total = 0.0;
+    m_actor->m_odometer_user  = 0.0;
 
     m_actor->ar_masscount=0;
     m_actor->m_disable_smoke = App::gfx_particles_mode->getInt() == 0;

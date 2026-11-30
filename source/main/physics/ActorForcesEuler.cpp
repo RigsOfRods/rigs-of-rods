@@ -553,7 +553,7 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
     }
 
     // calculate driven distance
-    float distance_driven = fabs(ar_wheel_speed * PHYSICS_DT);
+    const double distance_driven = fabs(ar_wheel_speed * PHYSICS_DT);
     m_odometer_total += distance_driven;
     m_odometer_user += distance_driven;
 }
