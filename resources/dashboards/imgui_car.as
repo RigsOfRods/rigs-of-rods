@@ -68,7 +68,8 @@ enum Txt
     TX_PRESSURE, TX_NO_PRESSURE, TX_SLIP, TX_DRIVE_4WD, TX_DRIVE_2WD,
     TX_FULL_PANEL, TX_SETTINGS, TX_VIEW, TX_VIEW_ONE, TX_VIEW_TWO, TX_VIEW_FULL, TX_SHOW,
     TX_SH_SPEED, TX_SH_RPM_RING, TX_SH_RPM, TX_SH_CRUISE, TX_SH_BOOST, TX_SH_TURBO, TX_SH_PITCH, TX_SH_ROLL,
-    TX_SH_GEARSTRIP, TX_SH_LAMPS, TX_SH_VIEWBTN, TX_SH_GEARBOX, TX_SH_AIDS, TX_SH_LIGHTS, TX_SH_TYRES,
+    TX_SH_GEARSTRIP, TX_SH_LAMPS, TX_SH_VIEWBTN, TX_SH_GEARBOX, TX_SH_AIDS, TX_SH_LIGHTS, TX_SH_TYRES, TX_SH_ODO,
+    TX_ODO_TOTAL, TX_ODO_TRIP, TX_TIP_TRIP_RESET,
     TX_COLORS, TX_COL_SPEED, TX_COL_RPM, TX_COL_RESET,
     TX_COL_BG, TX_COL_FACE, TX_COL_NEEDLE, TX_BG_OPACITY, TX_UNITS, TX_UNITS_GAME, TX_SIZE, TX_ARRANGE, TX_ARRANGE_DONE, TX_ARRANGE_DONE_TIP, TX_SNAP, TX_ARRANGE_HINT, TX_RESET_LAYOUT, TX_OTHER_DASH, TX_KEY,
     TX_SIZE_POS, TX_APPLIES, TX_ALL_VEHICLES, TX_THIS_VEHICLE, TX_SAVE_VEHICLE, TX_USE_GLOBAL, TX_MAKE_GLOBAL,
@@ -160,6 +161,10 @@ void InitTexts()
     S(TX_SH_AIDS, "Driving aids & engine", "Fahrhilfen & Motor", d);
     S(TX_SH_LIGHTS, "Lights", "Licht", d);
     S(TX_SH_TYRES, "Tyres & drive", "Reifen & Antrieb", d);
+    S(TX_SH_ODO, "Odometer and trip meter", "Kilometer- und Tagesz\u00e4hler", d);
+    S(TX_ODO_TOTAL, "Total", "Gesamt", d);
+    S(TX_ODO_TRIP, "Trip", "Trip", d);
+    S(TX_TIP_TRIP_RESET, "Reset the trip meter", "Tagesz\u00e4hler zur\u00fccksetzen", d);
     S(TX_COLORS, "Colours", "Farben", d);
     S(TX_COL_SPEED, "Speedometer", "Tacho", d);
     S(TX_COL_RPM, "Tachometer", "Drehzahl", d);
@@ -222,7 +227,8 @@ const int SH_LAMPS = 7;    // warning lights / driving aids & engine card
 const int SH_LIGHTS = 8;   // lights card (full panel)
 const int SH_TYRES = 9;    // tyres & drive card (full panel)
 const int SH_VIEWBTN = 10;
-const int SH_COUNT = 11;
+const int SH_ODO = 11;     // odometer and trip meter
+const int SH_COUNT = 12;
 
 int   g_view = VIEW_TWO;
 int   g_last_small_view = VIEW_TWO;
@@ -234,7 +240,7 @@ color g_col_rpm = COL_ACCENT;    // scale arc of the tachometer / power gauge, t
 color g_col_face = COL_TICK;     // dial face: scale ticks and numbers
 color g_col_needle = COL_TEXT;   // needles
 float g_scale_mul = 1.f;
-const array<bool> SHOW_DEF = { true, true, true, true, true, true, true, true, true, false, true };
+const array<bool> SHOW_DEF = { true, true, true, true, true, true, true, true, true, false, true, true };
 array<bool> g_show = SHOW_DEF;
 bool  g_save_pending = false;
 LocalStorageClass@ g_storage;
@@ -528,6 +534,10 @@ class Readings
     float pitch;         // deg, > 0 = nose up
     float roll;          // deg, > 0 = leaning right
     float slip;          // 0..1
+
+    double odo_total;    // odometer in display units (km or mi)
+    double odo_trip;     // trip meter in display units
+    string odo_unit;
 }
 
 Readings r;
@@ -596,6 +606,11 @@ void Read(float dt)
         const float ground = abs(thisActor.getSpeed());
         r.slip = (r.speed_ms > 1.f) ? clampf((r.speed_ms - ground) / r.speed_ms, 0.f, 1.f) : 0.f;
     }
+
+    const double odo_div = r.imperial ? 1609.344 : 1000.0;
+    r.odo_total = thisActor.getOdometerTotal() / odo_div;
+    r.odo_trip = thisActor.getOdometerUser() / odo_div;
+    r.odo_unit = r.imperial ? "mi" : "km";
 
     // Tilt from the camera reference nodes (same as the boat dashboard)
     const vector3 dir = thisActor.getDirection();
@@ -837,16 +852,81 @@ string GearText()
     return formatInt(r.gear);
 }
 
-void SpeedGauge(float cx, float cy, float R, bool dial, bool big_number, float num_size = 0.40f)
+// ---- Odometer ----
+
+const color COL_ODO_DEC = Col(38, 48, 59); // cells of the decimals
+
+string OdoTotalText() // 6 digits, rolls over like a real odometer
+{
+    return formatInt(int64(r.odo_total) % 1000000, "0", 6);
+}
+
+string OdoTripText() // 4 digits and 2 decimals
+{
+    return formatFloat(r.odo_trip - floor(r.odo_trip / 10000.0) * 10000.0, "0", 7, 2);
+}
+
+/// Digit cells centred at (cx, cy), unit above; the trip meter shows its decimals on lighter cells and gets a
+/// (small) reset button on the right
+void OdoCells(float cx, float cy, const string&in text, float size, const string&in label, bool trip)
+{
+    const int dot = text.findFirst(".");
+    const string digits = (dot >= 0) ? text.substr(0, dot) + text.substr(dot + 1) : text;
+    const int n = int(digits.length());
+    const int n_int = (dot >= 0) ? dot : n;
+    const float w = size * 0.7f, h = size * 1.25f, x0 = cx - n * w * 0.5f;
+    c.Text(cx, cy - h * 0.5f - size * 0.5f, label, size * 0.62f, COL_MUTED);
+    c.Rect(x0 - 2.f, cy - h * 0.5f, n * w + 4.f, h, COL_INK, BgBorder(), 2.f);
+    if (n_int < n)
+        c.Rect(x0 + n_int * w, cy - h * 0.5f + 1.f, (n - n_int) * w + 1.f, h - 2.f, COL_ODO_DEC, Col(0, 0, 0, 0), 1.5f);
+    for (int i = 0; i < n; i++)
+    {
+        if (i > 0 && i != n_int)
+            c.Line(x0 + w * i, cy - h * 0.5f + 1.5f, x0 + w * i, cy + h * 0.5f - 1.5f, Col(30, 37, 46), 0.6f);
+        c.Text(x0 + w * (i + 0.5f), cy + size * 0.03f, digits.substr(i, 1), size, COL_TEXT);
+    }
+    if (n_int < n)
+        c.dl.AddCircleFilled(c.P(x0 + n_int * w, cy + h * 0.3f), 0.8f * c.k, COL_TEXT, 6);
+    if (trip)
+        TripResetButton(x0 + n * w + 4.f, cy, h * 0.55f);
+}
+
+/// Small reset button (left edge x, vertically centred at cy); clickable a bit beyond its frame
+void TripResetButton(float x, float cy, float bs)
+{
+    bool active;
+    const float pad = 3.f;
+    if (Area(x - pad, cy - bs * 0.5f - pad, bs + 2.f * pad, bs + 2.f * pad, active))
+        thisActor.resetOdometerUser();
+    const bool hov = ImGui::IsItemHovered();
+    c.Rect(x, cy - bs * 0.5f, bs, bs, hov ? COL_BTN_HOV : COL_BTN, COL_CARD_BR, 1.5f);
+    // circular arrow
+    const float rcx = x + bs * 0.5f, rad = bs * 0.3f;
+    c.dl.PathClear();
+    c.dl.PathArcTo(c.P(rcx, cy), rad * c.k, (40.f - 90.f) * DEG2RAD, (320.f - 90.f) * DEG2RAD, 12);
+    c.dl.PathStroke(COL_ACCENT, false, fmax(1.f, 0.5f * c.k));
+    if (hov)
+        ImGui::SetTooltip(Esc(T(TX_TIP_TRIP_RESET)));
+}
+
+void SpeedGauge(float cx, float cy, float R, bool dial, bool big_number, float num_size = 0.40f, bool odometer = false)
 {
     const float step = (r.speed_max > 200.f) ? 40.f : 20.f;
     Gauge(cx, cy, R, dial, 0.f, r.speed_max, step, step * 0.5f, 1.f, r.speed, 1e9f, 0.f, g_col_speed, R * 0.15f);
     if (g_show[SH_CRUISE] && r.cruise >= 0.f)
         CruiseMark(cx, cy, R, GA(r.cruise, 0.f, r.speed_max));
+    // odometer: total at the top (below the middle label), trip between the needle and the speed
+    const bool odo = odometer && g_show[SH_ODO];
+    if (odo)
+    {
+        OdoCells(cx, cy - R * 0.30f, OdoTotalText(), R * 0.092f, r.odo_unit, false);
+        OdoCells(cx, cy + R * 0.25f, OdoTripText(), R * 0.083f, "trip " + r.odo_unit, true);
+    }
+    const float num_dy = odo ? R * 0.10f : 0.f; // the speed moves down a bit to make room for the trip meter
     if (big_number)
     {
-        c.Text(cx, cy + R * 0.46f, formatInt(round_i(r.speed)), R * num_size, COL_TEXT);
-        c.Text(cx, cy + R * 0.70f, r.speed_unit, R * 0.13f, COL_MUTED);
+        c.Text(cx, cy + R * 0.46f + num_dy, formatInt(round_i(r.speed)), R * num_size, COL_TEXT);
+        c.Text(cx, cy + R * 0.70f + num_dy, r.speed_unit, R * 0.13f, COL_MUTED);
     }
     Needle(cx, cy, R, GA(r.speed, 0.f, r.speed_max), false);
 }
@@ -1251,7 +1331,7 @@ void DrawElement(const Elem@ e)
     case EL_ROLL: TiltGauge(x + 42.f, y + 42.f, 42.f, r.roll, false); break;
     case EL_RPM: RpmGauge(x + 106.f, y + 106.f, 106.f, true); break;
     case EL_GEAR: GearStrip(x, y + h); break;
-    case EL_SPEED: SpeedGauge(x + w * 0.5f, y + h * 0.5f, w * 0.5f, true, true); break;
+    case EL_SPEED: SpeedGauge(x + w * 0.5f, y + h * 0.5f, w * 0.5f, true, true, 0.40f, /*odometer:*/true); break;
     case EL_LAMPS: Lamps(x + w, y, true); break;
     case EL_BUTTONS: TopButtons(x + w, y); break;
     case EL_HEADER: DrawHeader(x, w); break;
@@ -1304,8 +1384,15 @@ void DrawOneGauge(float cx, float cy, float R)
         const string sub = r.electric ? formatInt(round_i(r.power)) + " % " + T(TX_POWER) : formatInt(round_i(r.rpm)) + " " + T(TX_RPM_UNIT);
         c.Text(cx, cy + 40.f, sub, 11.f, COL_TEXT);
     }
+    // odometer: total above the speed, trip between the RPM and the gear (the gear moves down a bit)
+    const bool odo = g_show[SH_ODO];
+    if (odo)
+    {
+        OdoCells(cx, cy - 30.f, OdoTotalText(), 11.f, r.odo_unit, false);
+        OdoCells(cx, cy + 63.9f, OdoTripText(), 9.f, "trip " + r.odo_unit, true);
+    }
     if (r.has_engine)
-        c.Text(cx, cy + 78.f, GearText(), 24.f, GearColor(GearText().substr(0, 1)));
+        c.Text(cx, cy + (odo ? 87.f : 78.f), GearText(), 24.f, GearColor(GearText().substr(0, 1)));
     Needle(cx, cy, R, GA(r.speed, 0.f, r.speed_max), true);
 }
 
@@ -1360,10 +1447,14 @@ void DrawHeader(float x, float w)
     }
 }
 
+// Gauges of the speed and RPM cards: the scale keeps the same margin to the card edge as the buttons of the other cards
+const float CARD_GAUGE_R = 88.f;
+const float CARD_GAUGE_DY = 26.f + CARD_GAUGE_R - 3.f; // centre below the card top
+
 void CardSpeed(float x, float w)
 {
     c.Card(x, CARD_Y, w, CARD_H, T(TX_SPEED));
-    const float R = 76.f, cx = x + w * 0.5f, cy = CARD_Y + 26.f + R;
+    const float R = CARD_GAUGE_R, cx = x + w * 0.5f, cy = CARD_Y + CARD_GAUGE_DY;
     SpeedGauge(cx, cy, R, false, true, 0.27f);
     if (r.cruise >= 0.f)
     {
@@ -1374,12 +1465,41 @@ void CardSpeed(float x, float w)
     {
         c.TextL(x + 12.f, CARD_Y + CARD_H - 14.f, T(TX_LIMITER) + " " + formatInt(round_i(r.limit)), 10.5f, COL_MUTED);
     }
+    else if (g_show[SH_ODO])
+    {
+        // total and trip side by side
+        const float by = CARD_Y + CARD_H - 14.f;
+        float tx = x + 10.f;
+        c.TextL(tx, by, T(TX_ODO_TOTAL), 10.5f, COL_MUTED);
+        tx += c.Size(T(TX_ODO_TOTAL), 10.5f).x / c.k + 4.f;
+        c.TextL(tx, by, FormatThousands(r.odo_total) + " " + r.odo_unit, 10.5f, COL_TEXT);
+        const float bx = x + w - 18.f;
+        TripResetButton(bx, by, 9.f);
+        const string trip = formatFloat(r.odo_trip - floor(r.odo_trip / 10000.0) * 10000.0, "", 0, 2);
+        c.TextR(bx - 5.f, by, trip, 10.5f, COL_TEXT);
+        c.TextR(bx - 9.f - c.Size(trip, 10.5f).x / c.k, by, T(TX_ODO_TRIP), 10.5f, COL_MUTED);
+    }
+}
+
+/// Whole number with thousands separators: 12,345
+string FormatThousands(double v)
+{
+    string s = formatInt(int64(v));
+    string out = "";
+    const int n = int(s.length());
+    for (int i = 0; i < n; i++)
+    {
+        if (i > 0 && (n - i) % 3 == 0)
+            out += ",";
+        out += s.substr(i, 1);
+    }
+    return out;
 }
 
 void CardRpm(float x, float w)
 {
     c.Card(x, CARD_Y, w, CARD_H, r.electric ? T(TX_POWER) : T(TX_RPM));
-    const float R = 76.f, cx = x + w * 0.5f, cy = CARD_Y + 26.f + R;
+    const float R = CARD_GAUGE_R, cx = x + w * 0.5f, cy = CARD_Y + CARD_GAUGE_DY;
     if (r.electric)
     {
         RpmGauge(cx, cy, R, false);
@@ -1732,6 +1852,7 @@ void DrawSettings()
     {
         changed = Show(SH_RPM, TX_SH_RPM_RING, false) || changed;
         changed = Show(SH_CRUISE, TX_SH_CRUISE, false) || changed;
+        changed = Show(SH_ODO, TX_SH_ODO, false) || changed;
         changed = Show(SH_GEAR, TX_SH_GEARSTRIP, false) || changed;
         changed = Show(SH_LAMPS, TX_SH_LAMPS, false) || changed;
         changed = Show(SH_VIEWBTN, TX_SH_VIEWBTN, false) || changed;
@@ -1741,6 +1862,7 @@ void DrawSettings()
         changed = Show(SH_RPM, TX_SH_RPM, false) || changed;
         changed = Show(SH_SPEED, TX_SH_SPEED, false) || changed;
         changed = Show(SH_CRUISE, TX_SH_CRUISE, true) || changed;
+        changed = Show(SH_ODO, TX_SH_ODO, true) || changed;
         changed = Show(SH_BOOST, TX_SH_BOOST, false) || changed;
         changed = Show(SH_PITCH, TX_SH_PITCH, false) || changed;
         changed = Show(SH_ROLL, TX_SH_ROLL, false) || changed;
@@ -1752,6 +1874,7 @@ void DrawSettings()
     {
         changed = Show(SH_SPEED, TX_SH_SPEED, false) || changed;
         changed = Show(SH_CRUISE, TX_SH_CRUISE, true) || changed;
+        changed = Show(SH_ODO, TX_SH_ODO, true) || changed;
         changed = Show(SH_RPM, TX_SH_RPM, false) || changed;
         changed = Show(SH_BOOST, TX_SH_TURBO, true) || changed;
         changed = Show(SH_GEAR, TX_SH_GEARBOX, false) || changed;
