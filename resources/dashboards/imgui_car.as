@@ -71,6 +71,8 @@ enum Txt
     TX_SH_GEARSTRIP, TX_SH_LAMPS, TX_SH_VIEWBTN, TX_SH_GEARBOX, TX_SH_AIDS, TX_SH_LIGHTS, TX_SH_TYRES,
     TX_COLORS, TX_COL_SPEED, TX_COL_RPM, TX_COL_RESET,
     TX_COL_BG, TX_COL_FACE, TX_COL_NEEDLE, TX_BG_OPACITY, TX_UNITS, TX_UNITS_GAME, TX_SIZE, TX_ARRANGE, TX_ARRANGE_DONE, TX_ARRANGE_DONE_TIP, TX_SNAP, TX_ARRANGE_HINT, TX_RESET_LAYOUT, TX_OTHER_DASH, TX_KEY,
+    TX_SIZE_POS, TX_APPLIES, TX_ALL_VEHICLES, TX_THIS_VEHICLE, TX_SAVE_VEHICLE, TX_USE_GLOBAL, TX_MAKE_GLOBAL,
+    TX_TIP_SAVE_VEHICLE, TX_TIP_USE_GLOBAL, TX_TIP_MAKE_GLOBAL,
     TX_TIP_SETTINGS, TX_TIP_FULL, TX_TIP_SMALL, TX_TIP_LIMITER, TX_TIP_HOLD, TX_TIP_ENGINE,
     TX_COUNT
 }
@@ -176,6 +178,19 @@ void InitTexts()
     S(TX_ARRANGE_HINT, "Drag the framed parts with the mouse; 'Done' or a right click ends it",
                        "Umrahmte Teile mit der Maus verschieben; 'Fertig' oder Rechtsklick beendet", d);
     S(TX_RESET_LAYOUT, "Reset arrangement", "Anordnung zur\u00fccksetzen", d);
+    S(TX_SIZE_POS, "Size and position", "Gr\u00f6\u00dfe und Position", d);
+    S(TX_APPLIES, "Settings apply to", "Einstellungen gelten f\u00fcr", d);
+    S(TX_ALL_VEHICLES, "All vehicles", "Alle Fahrzeuge", d);
+    S(TX_THIS_VEHICLE, "This vehicle", "Dieses Fahrzeug", d);
+    S(TX_SAVE_VEHICLE, "Save for this vehicle", "F\u00fcr dieses Fahrzeug speichern", d);
+    S(TX_USE_GLOBAL, "Use global settings", "Allgemeine verwenden", d);
+    S(TX_MAKE_GLOBAL, "Make global", "Als allgemein \u00fcbernehmen", d);
+    S(TX_TIP_SAVE_VEHICLE, "Keep the current look for this vehicle only; other vehicles keep the global settings",
+      "Aktuelles Aussehen nur f\u00fcr dieses Fahrzeug behalten; andere Fahrzeuge behalten die allgemeinen Einstellungen", d);
+    S(TX_TIP_USE_GLOBAL, "Delete the settings of this vehicle and use the global ones",
+      "Einstellungen dieses Fahrzeugs l\u00f6schen und die allgemeinen verwenden", d);
+    S(TX_TIP_MAKE_GLOBAL, "Use these settings for all vehicles (this vehicle then follows the global settings)",
+      "Diese Einstellungen f\u00fcr alle Fahrzeuge \u00fcbernehmen (dieses Fahrzeug folgt dann den allgemeinen)", d);
     S(TX_OTHER_DASH, "Other dashboards: Settings > UI > Default truck dashboard",
                      "Andere Dashboards: Einstellungen > UI > Default truck dashboard", d);
     S(TX_KEY, "Key", "Taste", d);
@@ -218,13 +233,68 @@ color g_col_rpm = COL_ACCENT;    // scale arc of the tachometer / power gauge, t
 color g_col_face = COL_TICK;     // dial face: scale ticks and numbers
 color g_col_needle = COL_TEXT;   // needles
 float g_scale_mul = 1.f;
-array<bool> g_show = { true, true, true, true, true, true, true, true, true, false, true };
+const array<bool> SHOW_DEF = { true, true, true, true, true, true, true, true, true, false, true };
+array<bool> g_show = SHOW_DEF;
 bool  g_save_pending = false;
 LocalStorageClass@ g_storage;
 
+// Per vehicle: the same keys in a section of the vehicle ('car_<truck file>'), marked with 'car_own'. Without it the
+// vehicle uses the global settings (section 'common').
+const string GLOBAL_SECTION = "common";
+string g_veh_section = "";  // empty = no vehicle known
+bool   g_per_vehicle = false;
+bool   g_erase = false;     // SaveSettings() deletes the keys instead of writing them
+
+string VehicleSection()
+{
+    if (thisActor is null)
+        return "";
+    // LocalStorage cuts section names at '.' and the file format allows no brackets or spaces
+    const string fname = thisActor.getTruckFileName();
+    string sec = "car_";
+    for (uint i = 0; i < fname.length(); i++)
+    {
+        const uint8 ch = fname[i];
+        const bool ok = (ch >= 0x30 && ch <= 0x39) || (ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) || ch == 0x2D;
+        sec += ok ? fname.substr(i, 1) : "_";
+    }
+    return sec;
+}
+
 void LoadSettings()
 {
-    @g_storage = LocalStorageClass("imgui_dashboards");
+    @g_storage = LocalStorageClass("imgui_dashboards", GLOBAL_SECTION);
+    g_veh_section = VehicleSection();
+    ResetSettings();
+    LoadSection(GLOBAL_SECTION);
+    g_per_vehicle = (g_veh_section != "") && g_storage.exists(g_veh_section + ".car_own");
+    if (g_per_vehicle)
+        LoadSection(g_veh_section); // over the global settings
+}
+
+/// Settings as before any saving
+void ResetSettings()
+{
+    g_view = VIEW_TWO;
+    g_last_small_view = VIEW_TWO;
+    g_units = 0;
+    g_col_bg = COL_DIAL_DEF;
+    g_bg_pct = BG_PCT_DEF;
+    g_col_speed = COL_ACCENT;
+    g_col_rpm = COL_ACCENT;
+    g_col_face = COL_TICK;
+    g_col_needle = COL_TEXT;
+    g_scale_mul = 1.f;
+    g_show = SHOW_DEF;
+    g_snap = true;
+    for (int v = 0; v < 3; v++)
+        ResetLayout(v);
+}
+
+/// Reads the settings of one section (only the keys it has)
+void LoadSection(const string&in section)
+{
+    g_storage.changeSection(section);
     if (g_storage.exists("car_view"))        g_view = clamp_i(g_storage.getInt("car_view"), 0, 2);
     if (g_storage.exists("car_small_view"))  g_last_small_view = clamp_i(g_storage.getInt("car_small_view"), 0, 1);
     if (g_storage.exists("car_units"))       g_units = clamp_i(g_storage.getInt("car_units"), 0, 2);
@@ -253,32 +323,36 @@ void LoadSettings()
     }
 }
 
+/// Saves to the vehicle's section if it has its own settings, else to the global ones
 void SaveSettings()
 {
-    g_storage.setInt("car_view", g_view);
-    g_storage.setInt("car_small_view", g_last_small_view);
-    g_storage.setInt("car_units", g_units);
-    g_storage.setInt("car_bg_pct", g_bg_pct);
-    g_storage.setFloat("car_scale", g_scale_mul);
+    g_storage.changeSection(g_per_vehicle ? g_veh_section : GLOBAL_SECTION);
+    if (g_per_vehicle)
+        StBool("car_own", true);
+    StInt("car_view", g_view);
+    StInt("car_small_view", g_last_small_view);
+    StInt("car_units", g_units);
+    StInt("car_bg_pct", g_bg_pct);
+    StFloat("car_scale", g_scale_mul);
     SaveColor("car_col_speed", g_col_speed);
     SaveColor("car_col_rpm", g_col_rpm);
     SaveColor("car_col_bg", g_col_bg);
     SaveColor("car_col_face", g_col_face);
     SaveColor("car_col_needle", g_col_needle);
     for (int i = 0; i < SH_COUNT; i++)
-        g_storage.setBool("car_show" + i, g_show[i]);
-    g_storage.setBool("car_snap", g_snap);
+        StBool("car_show" + i, g_show[i]);
+    StBool("car_snap", g_snap);
     for (int v = 0; v < 3; v++)
     {
-        g_storage.setFloat("car_grp" + v + "_x", g_grp_x[v]);
-        g_storage.setFloat("car_grp" + v + "_y", g_grp_y[v]);
+        StFloat("car_grp" + v + "_x", g_grp_x[v]);
+        StFloat("car_grp" + v + "_y", g_grp_y[v]);
         for (int e = 0; e < EL_COUNT; e++)
         {
             const string key = "car_off" + v + "_" + e;
             if (g_off_x[v * EL_COUNT + e] != 0.f || g_off_y[v * EL_COUNT + e] != 0.f || g_storage.exists(key + "_x"))
             {
-                g_storage.setFloat(key + "_x", g_off_x[v * EL_COUNT + e]);
-                g_storage.setFloat(key + "_y", g_off_y[v * EL_COUNT + e]);
+                StFloat(key + "_x", g_off_x[v * EL_COUNT + e]);
+                StFloat(key + "_y", g_off_y[v * EL_COUNT + e]);
             }
         }
     }
@@ -293,9 +367,48 @@ void LoadColor(const string&in key, color&inout col) // not "&out": that would o
 
 void SaveColor(const string&in key, const color&in col)
 {
-    g_storage.setFloat(key + "_r", col.r);
-    g_storage.setFloat(key + "_g", col.g);
-    g_storage.setFloat(key + "_b", col.b);
+    StFloat(key + "_r", col.r);
+    StFloat(key + "_g", col.g);
+    StFloat(key + "_b", col.b);
+}
+
+// Write a key to the current section, or delete it (g_erase)
+void StInt(const string&in key, int val)     { if (g_erase) g_storage.delete(key); else g_storage.setInt(key, val); }
+void StFloat(const string&in key, float val) { if (g_erase) g_storage.delete(key); else g_storage.setFloat(key, val); }
+void StBool(const string&in key, bool val)   { if (g_erase) g_storage.delete(key); else g_storage.setBool(key, val); }
+
+/// Deletes the vehicle's own settings (the current values stay as they are)
+void EraseVehicleSettings()
+{
+    g_per_vehicle = true; // SaveSettings() works on the vehicle's section
+    g_erase = true;
+    SaveSettings();
+    g_storage.delete("car_own");
+    g_erase = false;
+    g_per_vehicle = false;
+    g_storage.save();
+}
+
+/// 'Save for this vehicle': the current look becomes this vehicle's own
+void SaveForVehicle()
+{
+    g_per_vehicle = true;
+    SaveSettings();
+}
+
+/// 'Use global settings': drop the vehicle's settings and show the global ones
+void UseGlobalSettings()
+{
+    EraseVehicleSettings();
+    ResetSettings();
+    LoadSection(GLOBAL_SECTION);
+}
+
+/// 'Make global': the vehicle's settings become the global ones
+void MakeGlobal()
+{
+    EraseVehicleSettings();
+    SaveSettings(); // now to the global section
 }
 
 int clamp_i(int v, int lo, int hi) { return (v < lo) ? lo : ((v > hi) ? hi : v); }
@@ -1583,7 +1696,11 @@ void DrawSettings()
         ImGui::OpenPopup("CarDashboardSettings");
         g_open_settings = false;
     }
-    if (!ImGui::BeginPopup("CarDashboardSettings"))
+    // the dashboard windows draw without padding - the popup gets its own
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, vector2(12.f, 10.f));
+    const bool open = ImGui::BeginPopup("CarDashboardSettings");
+    ImGui::PopStyleVar();
+    if (!open)
         return;
     bool changed = false;
     ImGui::TextDisabled(T(TX_SETTINGS));
@@ -1653,20 +1770,61 @@ void DrawSettings()
         changed = true;
     }
     ImGui::Separator();
+    ImGui::TextDisabled(T(TX_SIZE_POS));
     ImGui::SetNextItemWidth(160.f);
     if (ImGui::SliderFloat(T(TX_SIZE) + "##size", g_scale_mul, 0.5f, 2.f)) changed = true;
-    if (ImGui::Checkbox(T(TX_ARRANGE) + "##arrange", g_arrange)) changed = true;
-    if (g_arrange)
+    const float half = (ImGui::GetContentRegionAvailWidth() - 6.f) * 0.5f;
+    if (ImGui::Button((g_arrange ? T(TX_ARRANGE_DONE) : T(TX_ARRANGE)) + "##arrange", vector2(half, 0.f)))
     {
-        ImGui::Indent(16.f);
-        if (ImGui::Checkbox(T(TX_SNAP) + "##snap", g_snap)) changed = true;
-        ImGui::TextDisabled(T(TX_ARRANGE_HINT));
-        ImGui::Unindent(16.f);
+        g_arrange = !g_arrange;
+        changed = true;
     }
-    if (ImGui::Button(T(TX_RESET_LAYOUT) + "##resetlayout"))
+    ImGui::SameLine(0.f, 6.f);
+    if (ImGui::Button(T(TX_RESET_LAYOUT) + "##resetlayout", vector2(half, 0.f)))
     {
         ResetLayout(g_view);
         changed = true;
+    }
+    if (g_arrange)
+    {
+        if (ImGui::Checkbox(T(TX_SNAP) + "##snap", g_snap)) changed = true;
+        ImGui::TextDisabled(T(TX_ARRANGE_HINT));
+    }
+    if (changed)
+    {
+        SaveSettings();
+        changed = false;
+    }
+
+    // per vehicle or global
+    ImGui::Separator();
+    ImGui::TextDisabled(T(TX_APPLIES));
+    if (g_per_vehicle)
+        ImGui::TextColored(COL_ACCENT, T(TX_THIS_VEHICLE) + ": " + thisActor.getTruckName());
+    else
+        ImGui::Text(T(TX_ALL_VEHICLES));
+    if (g_veh_section != "")
+    {
+        if (!g_per_vehicle)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Button, COL_ACCENT);
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(COL_ACCENT.r + 0.1f, COL_ACCENT.g + 0.1f, COL_ACCENT.b + 0.05f, 1.f));
+            ImGui::PushStyleColor(ImGuiCol_Text, COL_INK);
+            if (ImGui::Button(T(TX_SAVE_VEHICLE) + "##savevehicle", vector2(ImGui::GetContentRegionAvailWidth(), 0.f)))
+                SaveForVehicle();
+            ImGui::PopStyleColor(3);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(Esc(T(TX_TIP_SAVE_VEHICLE)));
+        }
+        else
+        {
+            if (ImGui::Button(T(TX_MAKE_GLOBAL) + "##makeglobal", vector2(half, 0.f)))
+                MakeGlobal();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(Esc(T(TX_TIP_MAKE_GLOBAL)));
+            ImGui::SameLine(0.f, 6.f);
+            if (ImGui::Button(T(TX_USE_GLOBAL) + "##useglobal", vector2(half, 0.f)))
+                UseGlobalSettings();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip(Esc(T(TX_TIP_USE_GLOBAL)));
+        }
     }
     ImGui::Separator();
     ImGui::TextDisabled(T(TX_OTHER_DASH));
