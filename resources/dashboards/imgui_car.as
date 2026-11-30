@@ -546,7 +546,7 @@ class Ctx
     void Card(float x, float y, float w, float h, const string&in title)
     {
         Rect(x, y, w, h, BgCol(0.035f), CardBorder(), 6.f);
-        TextL(x + 9.f, y + 12.f, title, 9.f, COL_MUTED);
+        TextL(x + 9.f, y + 12.f, title, 10.5f, COL_MUTED);
     }
     /// Arc stroke, angles in degrees clockwise from top
     void Arc(float cx, float cy, float r, float a0, float a1, const color&in col, float w)
@@ -1198,7 +1198,7 @@ float FullWidth()
 
 float HeaderWidth()
 {
-    return c.Size(thisActor.getTruckName(), 10.f).x / c.k + 80.f;
+    return c.Size(thisActor.getTruckName(), 11.5f).x / c.k + 80.f;
 }
 
 /// Vehicle name, 'back to the small view' and settings
@@ -1206,7 +1206,7 @@ void DrawHeader(float x, float w)
 {
     bool active;
     c.Rect(x, 0.f, w, 22.f, BgCol(0.035f), CardBorder(), 6.f);
-    c.TextL(x + 8.f, 11.f, thisActor.getTruckName(), 10.f, COL_TEXT);
+    c.TextL(x + 8.f, 11.f, thisActor.getTruckName(), 11.5f, COL_TEXT);
     if (Area(x + w - 26.f, 0.f, 22.f, 22.f, active))
         g_open_settings = true;
     const bool hov = ImGui::IsItemHovered();
@@ -1238,11 +1238,11 @@ void CardSpeed(float x, float w)
     if (r.cruise >= 0.f)
     {
         c.dl.AddCircleFilled(c.P(x + 14.f, CARD_Y + CARD_H - 14.f), 3.5f * c.k, COL_WARN, 10);
-        c.TextL(x + 22.f, CARD_Y + CARD_H - 14.f, T(TX_CRUISE) + " " + formatInt(round_i(r.cruise)), 9.f, COL_WARN);
+        c.TextL(x + 22.f, CARD_Y + CARD_H - 14.f, T(TX_CRUISE) + " " + formatInt(round_i(r.cruise)), 10.5f, COL_WARN);
     }
     else if (r.limit >= 0.f)
     {
-        c.TextL(x + 12.f, CARD_Y + CARD_H - 14.f, T(TX_LIMITER) + " " + formatInt(round_i(r.limit)), 9.f, COL_MUTED);
+        c.TextL(x + 12.f, CARD_Y + CARD_H - 14.f, T(TX_LIMITER) + " " + formatInt(round_i(r.limit)), 10.5f, COL_MUTED);
     }
 }
 
@@ -1262,11 +1262,11 @@ void CardRpm(float x, float w)
     if (g_show[SH_BOOST] && r.turbo)
     {
         const float by = CARD_Y + CARD_H - 14.f;
-        c.TextL(x + 12.f, by, T(TX_SH_TURBO), 9.f, COL_MUTED);
+        c.TextL(x + 12.f, by, T(TX_SH_TURBO), 10.5f, COL_MUTED);
         const float bx0 = x + 54.f, bx1 = x + w - 58.f;
         c.Rect(bx0, by - 2.5f, bx1 - bx0, 5.f, COL_TRACK, Col(0, 0, 0, 0), 2.5f);
         c.Rect(bx0, by - 2.5f, (bx1 - bx0) * clampf(r.boost / r.boost_max, 0.f, 1.f), 5.f, g_col_rpm, Col(0, 0, 0, 0), 2.5f);
-        c.TextR(x + w - 12.f, by, formatFloat(r.boost, "", 0, (r.boost_max > 3.f) ? 0 : 1) + " " + r.boost_unit, 9.f, COL_TEXT);
+        c.TextR(x + w - 12.f, by, formatFloat(r.boost, "", 0, (r.boost_max > 3.f) ? 0 : 1) + " " + r.boost_unit, 10.5f, COL_TEXT);
     }
 }
 
@@ -1297,10 +1297,10 @@ void CardGearbox(float x, float w)
     const float bw = c.Size(big, 44.f).x / c.k;
     if (small != "")
         c.TextL(x + 18.f + bw, CARD_Y + 52.f, small, 22.f, COL_ACCENT);
-    c.TextL(x + 18.f + bw + ((small != "") ? c.Size(small, 22.f).x / c.k + 4.f : 0.f), CARD_Y + 56.f, "/ " + r.num_gears, 10.f, COL_MUTED);
+    c.TextL(x + 18.f + bw + ((small != "") ? c.Size(small, 22.f).x / c.k + 4.f : 0.f), CARD_Y + 56.f, "/ " + r.num_gears, 11.5f, COL_MUTED);
 
     // mode
-    if (Button(x + 10.f, CARD_Y + 82.f, w - 20.f, 20.f, ModeName(), ST_OFF, KeyOf(EV_TRUCK_SWITCH_SHIFT_MODES), 8.5f))
+    if (Button(x + 10.f, CARD_Y + 82.f, w - 20.f, 20.f, ModeName(), ST_OFF, KeyOf(EV_TRUCK_SWITCH_SHIFT_MODES), 10.f))
         Pulse(EV_TRUCK_SWITCH_SHIFT_MODES);
 
     const float by = CARD_Y + 108.f, bh = 24.f;
@@ -1312,24 +1312,24 @@ void CardGearbox(float x, float w)
         const float bw2 = (w - 20.f - (n - 1) * 4.f) / n;
         for (int i = 0; i < n; i++)
         {
-            if (Button(x + 10.f + i * (bw2 + 4.f), by, bw2, bh, names[i], (r.autoselect == sel[i]) ? ST_ON : ST_OFF, ""))
+            if (Button(x + 10.f + i * (bw2 + 4.f), by, bw2, bh, names[i], (r.autoselect == sel[i]) ? ST_ON : ST_OFF, "", 10.5f))
                 eng.autoShiftSet(autoswitch(sel[i]));
         }
     }
     else
     {
         const float bw2 = (w - 24.f) / 3.f;
-        if (Button(x + 10.f, by, bw2, bh, "R", (r.gear < 0) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_GEAR_REVERSE)))
+        if (Button(x + 10.f, by, bw2, bh, "R", (r.gear < 0) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_GEAR_REVERSE), 10.5f))
             Shift(-100);
-        if (Button(x + 12.f + bw2, by, bw2, bh, "N", (r.gear == 0) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_NEUTRAL)))
+        if (Button(x + 12.f + bw2, by, bw2, bh, "N", (r.gear == 0) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_NEUTRAL), 10.5f))
             Shift(0);
-        if (Button(x + 14.f + 2.f * bw2, by, bw2, bh, "1", (r.gear == 1) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_GEAR01)))
+        if (Button(x + 14.f + 2.f * bw2, by, bw2, bh, "1", (r.gear == 1) ? ST_ON : ST_OFF, KeyOf(EV_TRUCK_SHIFT_GEAR01), 10.5f))
             Shift(100);
     }
     const float hw = (w - 24.f) * 0.5f;
-    if (Button(x + 10.f, by + bh + 6.f, hw, bh, "-", ST_OFF, KeyOf(EV_TRUCK_SHIFT_DOWN), 12.f))
+    if (Button(x + 10.f, by + bh + 6.f, hw, bh, "-", ST_OFF, KeyOf(EV_TRUCK_SHIFT_DOWN), 14.f))
         Shift(-1);
-    if (Button(x + 14.f + hw, by + bh + 6.f, hw, bh, "+", ST_OFF, KeyOf(EV_TRUCK_SHIFT_UP), 12.f))
+    if (Button(x + 14.f + hw, by + bh + 6.f, hw, bh, "+", ST_OFF, KeyOf(EV_TRUCK_SHIFT_UP), 14.f))
         Shift(1);
 
     // ranges (H-shifter with ranges; only in neutral)
@@ -1341,14 +1341,14 @@ void CardGearbox(float x, float w)
         const float rw = (w - 20.f - (n - 1) * 4.f) / n;
         for (int i = 0; i < n; i++)
         {
-            if (Button(x + 10.f + i * (rw + 4.f), CARD_Y + CARD_H - 30.f, rw, 20.f, rn[i], (r.gear_range == i) ? ST_ON : ST_OFF, KeyOf(re[i]), 8.5f))
+            if (Button(x + 10.f + i * (rw + 4.f), CARD_Y + CARD_H - 30.f, rw, 20.f, rn[i], (r.gear_range == i) ? ST_ON : ST_OFF, KeyOf(re[i]), 10.f))
                 Pulse(re[i]);
         }
     }
     else
     {
-        c.TextL(x + 12.f, CARD_Y + CARD_H - 16.f, T(TX_RANGE), 9.f, COL_MUTED);
-        c.TextR(x + w - 12.f, CARD_Y + CARD_H - 16.f, (r.num_ranges > 1) ? formatInt(r.gear_range + 1) + " / " + r.num_ranges : "-", 9.f, COL_TEXT);
+        c.TextL(x + 12.f, CARD_Y + CARD_H - 16.f, T(TX_RANGE), 10.5f, COL_MUTED);
+        c.TextR(x + w - 12.f, CARD_Y + CARD_H - 16.f, (r.num_ranges > 1) ? formatInt(r.gear_range + 1) + " / " + r.num_ranges : "-", 10.5f, COL_TEXT);
     }
 }
 
@@ -1476,7 +1476,7 @@ void DrawGrid(float x, float w, array<GridButton@>@ b, float top = 0.f)
         const float by = CARD_Y + 26.f + top + (i / 2) * (bh + 6.f);
         if (by + bh > CARD_Y + CARD_H - 4.f)
             break;
-        if (Button(bx, by, bw, bh, b[i].label, b[i].state, b[i].tip, 8.5f))
+        if (Button(bx, by, bw, bh, b[i].label, b[i].state, b[i].tip, 10.f))
             DoAction(b[i].action);
     }
 }
@@ -1517,7 +1517,7 @@ void CardTyres(float x, float w)
     c.Card(x, CARD_Y, w, CARD_H, T(TX_TYRES));
     const float p = thisActor.getTyrePressurePsi();
     if (p >= 0.f)
-        c.TextR(x + w - 10.f, CARD_Y + 12.f, (r.imperial ? formatInt(round_i(p)) + " psi" : formatFloat(p * PSI_TO_BAR, "", 0, 1) + " bar"), 10.f, COL_TEXT);
+        c.TextR(x + w - 10.f, CARD_Y + 12.f, (r.imperial ? formatInt(round_i(p)) + " psi" : formatFloat(p * PSI_TO_BAR, "", 0, 1) + " bar"), 11.5f, COL_TEXT);
 
     // chassis seen from above, driven axles highlighted
     const float cx = x + w * 0.5f, top = CARD_Y + 34.f, bot = CARD_Y + 128.f;
@@ -1532,14 +1532,14 @@ void CardTyres(float x, float w)
     c.Rect(cx + 32.f, top + 4.f, 10.f, 20.f, COL_GREEN, Col(0, 0, 0, 0), 2.f);
     c.Rect(cx - 42.f, bot - 24.f, 10.f, 20.f, (r.slip > 0.15f) ? COL_RED : COL_GREEN, Col(0, 0, 0, 0), 2.f);
     c.Rect(cx + 32.f, bot - 24.f, 10.f, 20.f, (r.slip > 0.15f) ? COL_RED : COL_GREEN, Col(0, 0, 0, 0), 2.f);
-    c.TextL(x + 10.f, (top + bot) * 0.5f, (tc >= 0) ? (((tc & 1) != 0) ? T(TX_DRIVE_4WD) : T(TX_DRIVE_2WD)) : "", 8.5f, COL_MUTED);
+    c.TextL(x + 10.f, (top + bot) * 0.5f, (tc >= 0) ? (((tc & 1) != 0) ? T(TX_DRIVE_4WD) : T(TX_DRIVE_2WD)) : "", 10.f, COL_MUTED);
 
     // slip bar
     const float sy = CARD_Y + 142.f;
-    c.TextL(x + 10.f, sy, T(TX_SLIP), 8.5f, COL_MUTED);
+    c.TextL(x + 10.f, sy, T(TX_SLIP), 10.f, COL_MUTED);
     c.Rect(x + 70.f, sy - 2.5f, w - 120.f, 5.f, COL_TRACK, Col(0, 0, 0, 0), 2.5f);
     c.Rect(x + 70.f, sy - 2.5f, (w - 120.f) * r.slip, 5.f, (r.slip > 0.15f) ? COL_RED : COL_ACCENT, Col(0, 0, 0, 0), 2.5f);
-    c.TextR(x + w - 10.f, sy, formatInt(round_i(r.slip * 100.f)) + " %", 8.5f, COL_TEXT);
+    c.TextR(x + w - 10.f, sy, formatInt(round_i(r.slip * 100.f)) + " %", 10.f, COL_TEXT);
 
     // pressure buttons (hold)
     const float by = CARD_Y + CARD_H - 34.f, bw = (w - 26.f) * 0.5f;
@@ -1550,7 +1550,7 @@ void CardTyres(float x, float w)
     }
     else
     {
-        c.Text(x + w * 0.5f, by + 12.f, T(TX_PRESSURE) + ": " + T(TX_NO_PRESSURE), 8.f, COL_MUTED);
+        c.Text(x + w * 0.5f, by + 12.f, T(TX_PRESSURE) + ": " + T(TX_NO_PRESSURE), 9.5f, COL_MUTED);
     }
 }
 
@@ -1743,7 +1743,7 @@ void frameStep(float dt)
     for (uint n = 0; n < g_elems.length(); n++)
     {
         Elem@ e = g_elems[n];
-        const float pad = g_arrange ? 3.f : 0.f; // room for the frame
+        const float pad = g_arrange ? 3.f : 1.f; // room for the frame (and for the edges: the window snaps to whole pixels)
         float ox = g_off_x[vi + e.id], oy = g_off_y[vi + e.id];
         // keep it on the screen
         const float sx = base.x + (e.x + ox - pad) * k, sy = base.y + (e.y + oy - pad) * k;

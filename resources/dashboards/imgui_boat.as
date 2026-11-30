@@ -462,7 +462,7 @@ void RunLayout(vector2 base, float k, bool element_bg)
     for (uint n = 0; n < g_elems.length(); n++)
     {
         Elem@ e = g_elems[n];
-        const float pad = g_arrange ? 3.f : 0.f; // room for the frame
+        const float pad = g_arrange ? 3.f : 1.f; // room for the frame (and for the edges: the window snaps to whole pixels)
         float ox = g_off_x[e.id], oy = g_off_y[e.id];
         // keep it on the screen
         const float sx = base.x + (e.x + ox - pad) * k, sy = base.y + (e.y + oy - pad) * k;
