@@ -1958,7 +1958,7 @@ void DrawSettings()
     ImGui::TextDisabled(T(TX_APPLIES));
     if (g_per_vehicle)
     {
-        ImGui::TextColored(COL_ACCENT, T(TX_THIS_VEHICLE) + ": " + thisActor.getTruckName());
+        ImGui::TextColored(COL_ACCENT, T(TX_THIS_VEHICLE) + ": " + Esc(thisActor.getTruckName()));
         ImGui::TextDisabled(T(TX_VEHICLE_HINT));
     }
     else

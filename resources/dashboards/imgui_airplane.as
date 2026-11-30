@@ -102,6 +102,19 @@ void EraseVehicleSettings()
     g_storage.save();
 }
 
+/// ImGui::TextColored() and friends use a format string: keep '%' as it is
+string Esc(const string&in s)
+{
+    string r;
+    for (uint i = 0; i < s.length(); i++)
+    {
+        r += s.substr(i, 1);
+        if (s[i] == 37) // '%'
+            r += "%";
+    }
+    return r;
+}
+
 /// 'Settings apply to' section of the settings popup
 void VehicleSettings()
 {
@@ -126,7 +139,7 @@ void VehicleSettings()
     }
     else
     {
-        ImGui::TextColored(UI_ACCENT, "This vehicle: " + thisActor.getTruckName());
+        ImGui::TextColored(UI_ACCENT, "This vehicle: " + Esc(thisActor.getTruckName()));
         ImGui::TextDisabled("Changes are saved for this vehicle right away");
         if (ImGui::Button("Make global##makeglobal", vector2(half, 0.f)))
         {
