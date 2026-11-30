@@ -666,6 +666,21 @@ public:
      */
     float getTyrePressurePsi();
 
+    /**
+     * @return Mileage of the vehicle [m]; vehicles on wheels keep it across sessions (one value per truck file).
+     */
+    double getOdometerTotal();
+
+    /**
+     * @return Trip meter [m]; also kept across sessions.
+     */
+    double getOdometerUser();
+
+    /**
+     * Sets the trip meter to 0.
+     */
+    void resetOdometerUser();
+
     //! @}
 
     /// @name Organizational

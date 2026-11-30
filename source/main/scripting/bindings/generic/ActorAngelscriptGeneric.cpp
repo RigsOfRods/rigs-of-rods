@@ -167,6 +167,9 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelDiffType()", WRAP_MFN(Actor, getWheelDiffType), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getTransferCaseState()", WRAP_MFN(Actor, getTransferCaseState), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "float getTyrePressurePsi()", WRAP_MFN(Actor, getTyrePressurePsi), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "double getOdometerTotal()", WRAP_MFN(Actor, getOdometerTotal), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "double getOdometerUser()", WRAP_MFN(Actor, getOdometerUser), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "void resetOdometerUser()", WRAP_MFN(Actor, resetOdometerUser), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     // - lights (PLEASE maintain the same ordering as 'Actor.h' and 'doc/angelscript/.../BeamClass.h')
     result = engine->RegisterObjectMethod("BeamClass", "int getBlinkType()", WRAP_MFN(Actor, getBlinkType), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "void setBlinkType(int)", WRAP_MFN(Actor, setBlinkType), asCALL_GENERIC); ROR_ASSERT(result >= 0);

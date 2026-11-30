@@ -318,6 +318,9 @@ public:
     int               getWheelDiffType();                  //!< Active inter-wheel differential, same values as getAxleDiffType(); -1 = none.
     int               getTransferCaseState();              //!< -1 = none; else bit 0 = 4WD, bit 1 = Lo ratio, bit 2 = 2WD/4WD switchable, bit 3 = Hi/Lo switchable.
     float             getTyrePressurePsi();                //!< [psi]; -1 = no adjustable tyre pressure.
+    double            getOdometerTotal() const { return m_odometer_total; } //!< Mileage of the vehicle [m], kept across sessions (vehicles on wheels)
+    double            getOdometerUser() const { return m_odometer_user; }   //!< Trip meter [m]
+    void              resetOdometerUser() { m_odometer_user = 0.0; }        //!< Trip meter to 0
     //! @}
 
     /// @name Organizational
