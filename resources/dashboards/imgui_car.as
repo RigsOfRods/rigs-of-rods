@@ -311,6 +311,12 @@ color BgBorder()
     return color(1.f, 1.f, 1.f, 0.18f * fmin(1.f, g_bg_pct / 50.f));
 }
 
+/// Card/title frame: fades out with the background (opacity 0 = no frame)
+color CardBorder()
+{
+    return color(COL_CARD_BR.r, COL_CARD_BR.g, COL_CARD_BR.b, COL_CARD_BR.a * fmin(1.f, g_bg_pct / 50.f));
+}
+
 // ---- Input events (buttons act like the keys) ----
 
 array<int> g_pulses;     // events released at the start of the next frame
@@ -539,7 +545,7 @@ class Ctx
     }
     void Card(float x, float y, float w, float h, const string&in title)
     {
-        Rect(x, y, w, h, BgCol(0.035f), COL_CARD_BR, 6.f);
+        Rect(x, y, w, h, BgCol(0.035f), CardBorder(), 6.f);
         TextL(x + 9.f, y + 12.f, title, 9.f, COL_MUTED);
     }
     /// Arc stroke, angles in degrees clockwise from top
@@ -1199,7 +1205,7 @@ float HeaderWidth()
 void DrawHeader(float x, float w)
 {
     bool active;
-    c.Rect(x, 0.f, w, 22.f, BgCol(0.035f), COL_CARD_BR, 6.f);
+    c.Rect(x, 0.f, w, 22.f, BgCol(0.035f), CardBorder(), 6.f);
     c.TextL(x + 8.f, 11.f, thisActor.getTruckName(), 10.f, COL_TEXT);
     if (Area(x + w - 26.f, 0.f, 22.f, 22.f, active))
         g_open_settings = true;
