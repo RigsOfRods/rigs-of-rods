@@ -592,6 +592,7 @@ bool ActorManager::SaveScene(Ogre::String filename)
             rapidjson::Value j_screwprop(rapidjson::kObjectType);
             j_screwprop.AddMember("rudder", actor->ar_screwprops[i]->getRudder(), j_doc.GetAllocator());
             j_screwprop.AddMember("throttle", actor->ar_screwprops[i]->getThrottle(), j_doc.GetAllocator());
+            j_screwprop.AddMember("engine_on", actor->ar_screwprops[i]->IsEngineOn(), j_doc.GetAllocator());
             j_screwprops.PushBack(j_screwprop, j_doc.GetAllocator());
         }
         j_entry.AddMember("screwprops", j_screwprops, j_doc.GetAllocator());
@@ -876,6 +877,9 @@ void ActorManager::RestoreSavedState(ActorPtr actor, rapidjson::Value const& j_e
     {
         actor->ar_screwprops[i]->setRudder(screwprops[i]["rudder"].GetFloat());
         actor->ar_screwprops[i]->setThrottle(screwprops[i]["throttle"].GetFloat());
+        // older savegames don't have it: the engine runs
+        if (screwprops[i].HasMember("engine_on") && screwprops[i]["engine_on"].IsBool())
+            actor->ar_screwprops[i]->SetEngineOn(screwprops[i]["engine_on"].GetBool());
     }
 
     for (int i = 0; i < actor->ar_num_rotators; i++)
