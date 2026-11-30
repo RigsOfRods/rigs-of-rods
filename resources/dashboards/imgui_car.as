@@ -878,7 +878,7 @@ void OdoCells(float cx, float cy, const string&in text, float size, const string
     const int n = int(digits.length());
     const int n_int = (dot >= 0) ? dot : n;
     const float w = size * 0.7f, h = size * 1.25f, x0 = cx - n * w * 0.5f;
-    c.Text(cx, cy - h * 0.5f - size * 0.5f, label, size * 0.62f, COL_MUTED);
+    c.Text(cx, cy - h * 0.5f - size * 0.5f, label, size * 0.744f, COL_MUTED);
     c.Rect(x0 - 2.f, cy - h * 0.5f, n * w + 4.f, h, COL_INK, BgBorder(), 2.f);
     if (n_int < n)
         c.Rect(x0 + n_int * w, cy - h * 0.5f + 1.f, (n - n_int) * w + 1.f, h - 2.f, COL_ODO_DEC, Col(0, 0, 0, 0), 1.5f);
@@ -924,12 +924,12 @@ void SpeedGauge(float cx, float cy, float R, bool dial, bool big_number, float n
     if (odo)
     {
         OdoCells(cx, cy - R * 0.281f, OdoTotalText(), R * 0.124f, r.odo_unit, false);
-        OdoCells(cx, cy + R * 0.273f, OdoTripText(), R * 0.1125f, "trip " + r.odo_unit, true);
+        OdoCells(cx, cy + R * 0.298f, OdoTripText(), R * 0.1125f, "trip " + r.odo_unit, true);
     }
     if (big_number)
     {
-        c.Text(cx, cy + R * (odo ? 0.545f : 0.46f), formatInt(round_i(r.speed)), R * num_size * (odo ? 0.8f : 1.f), COL_TEXT);
-        c.Text(cx, cy + R * (odo ? 0.811f : 0.70f), r.speed_unit, R * 0.13f, COL_MUTED);
+        c.Text(cx, cy + R * (odo ? 0.570f : 0.46f), formatInt(round_i(r.speed)), R * num_size * (odo ? 0.8f : 1.f), COL_TEXT);
+        c.Text(cx, cy + R * (odo ? 0.836f : 0.70f), r.speed_unit, R * 0.13f, COL_MUTED);
     }
     Needle(cx, cy, R, GA(r.speed, 0.f, r.speed_max), false);
 }
@@ -1403,7 +1403,7 @@ void DrawOneGauge(float cx, float cy, float R)
     if (odo)
     {
         OdoCells(cx, cy - 31.6f * f, OdoTotalText(), 13.2f * f, r.odo_unit, false);
-        OdoCells(cx, cy + 65.85f * f - 3.f, OdoTripText(), 10.8f * f, "trip " + r.odo_unit, true);
+        OdoCells(cx, cy + 65.85f * f - 6.f, OdoTripText(), 10.8f * f, "trip " + r.odo_unit, true);
     }
     if (r.has_engine)
         c.Text(cx, cy + (odo ? 87.f : 78.f) * f, GearText(), 19.2f * f, GearColor(GearText().substr(0, 1)));
