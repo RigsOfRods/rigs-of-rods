@@ -1485,15 +1485,15 @@ void CardSpeed(float x, float w)
 string FormatThousands(double v)
 {
     string s = formatInt(int64(v));
-    string out = "";
+    string res = ""; // not 'out': a keyword in AngelScript
     const int n = int(s.length());
     for (int i = 0; i < n; i++)
     {
         if (i > 0 && (n - i) % 3 == 0)
-            out += ",";
-        out += s.substr(i, 1);
+            res += ",";
+        res += s.substr(i, 1);
     }
-    return out;
+    return res;
 }
 
 void CardRpm(float x, float w)
