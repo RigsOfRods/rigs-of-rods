@@ -234,7 +234,7 @@ void frameStep(float dt)
     if (ImGui::Begin("###TrainPanel", open, flags))
     {
         TrackWindowPlace();
-        ImGui::Text(thisActor.getTruckName());
+        ImGui::Text(Esc(thisActor.getTruckName()));
         ImGui::Separator();
         g_held_now.resize(0);
 
