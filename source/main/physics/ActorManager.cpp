@@ -424,6 +424,8 @@ void ActorManager::StoreOdometer(ActorPtr actor)
 {
     if (!this->HasOdometer(actor))
         return;
+    if (actor->m_odometer_reset_request.exchange(false)) // the physics thread is synced: apply a pending trip reset here
+        actor->m_odometer_user = 0.0;
     const double driven = actor->m_odometer_total - actor->m_odometer_stored;
     auto itor = m_odometers.find(actor->ar_filename);
     if (driven < 0.5 && (itor == m_odometers.end() || itor->second.trip_m == actor->m_odometer_user))

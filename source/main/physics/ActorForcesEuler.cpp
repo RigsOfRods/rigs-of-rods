@@ -555,6 +555,8 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
     // calculate driven distance
     const double distance_driven = fabs(ar_wheel_speed * PHYSICS_DT);
     m_odometer_total += distance_driven;
+    if (m_odometer_reset_request.exchange(false))
+        m_odometer_user = 0.0;
     m_odometer_user += distance_driven;
 }
 
