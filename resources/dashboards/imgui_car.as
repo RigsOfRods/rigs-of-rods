@@ -228,7 +228,10 @@ const int SH_LIGHTS = 8;   // lights card (full panel)
 const int SH_TYRES = 9;    // tyres & drive card (full panel)
 const int SH_VIEWBTN = 10;
 const int SH_ODO = 11;     // odometer and trip meter
-const int SH_COUNT = 12;
+const int SH_ONE_BOOST = 12; // one gauge: small boost, pitch and roll gauges (off by default)
+const int SH_ONE_PITCH = 13;
+const int SH_ONE_ROLL = 14;
+const int SH_COUNT = 15;
 
 int   g_view = VIEW_TWO;
 int   g_last_small_view = VIEW_TWO;
@@ -240,7 +243,7 @@ color g_col_rpm = COL_ACCENT;    // scale arc of the tachometer / power gauge, t
 color g_col_face = COL_TICK;     // dial face: scale ticks and numbers
 color g_col_needle = COL_TEXT;   // needles
 float g_scale_mul = 1.f;
-const array<bool> SHOW_DEF = { true, true, true, true, true, true, true, true, true, false, true, true };
+const array<bool> SHOW_DEF = { true, true, true, true, true, true, true, true, true, false, true, true, false, false, false };
 array<bool> g_show = SHOW_DEF;
 bool  g_save_pending = false;
 LocalStorageClass@ g_storage;
@@ -1239,7 +1242,11 @@ void AddEl(int id, float x, float y, float w, float h)
 vector2 ViewSize()
 {
     if (g_view == VIEW_ONE)
-        return vector2(fmax(16.f + 2.f * 108.f + STRIP_W + 8.f, Lamps(0.f, 0.f, false) + 16.f), 300.f + LAMPS_H - 22.f);
+    {
+        float w = 16.f + 2.f * ONE_R + STRIP_W + 8.f;
+        if (OneSmallColumn()) w += 84.f + 8.f;
+        return vector2(fmax(w, Lamps(0.f, 0.f, false) + 16.f), 300.f + LAMPS_H - 22.f + 2.f * (ONE_R - 108.f));
+    }
     if (g_view == VIEW_TWO)
     {
         float w = 8.f;
@@ -1250,6 +1257,14 @@ vector2 ViewSize()
         return vector2(w, 320.f + LAMPS_H - 22.f);
     }
     return vector2(FullWidth(), 236.f);
+}
+
+const float ONE_R = 120.f; // one-gauge view: same diameter as the speedometer of the two-gauge view
+
+/// One-gauge view: column with the small gauges left of the gear strip
+bool OneSmallColumn()
+{
+    return (g_show[SH_ONE_BOOST] && r.turbo && !r.electric) || g_show[SH_ONE_PITCH] || g_show[SH_ONE_ROLL];
 }
 
 bool ShowSmallColumn()
@@ -1264,14 +1279,20 @@ void BuildLayout(float W, float H)
     const float lw = Lamps(0.f, 0.f, false);
     if (g_view == VIEW_ONE)
     {
-        const float R = 108.f;
+        const float R = ONE_R;
         const float cx = W - 8.f - R, cy = H - 8.f - (g_show[SH_LAMPS] ? LAMPS_H + 8.f : 0.f) - R;
         AddEl(EL_ONE, cx - R, cy - R, 2.f * R, 2.f * R);
+        float x = cx - R - 8.f;
         if (g_show[SH_GEAR] && r.has_engine)
         {
             const float gh = GearStripHeight();
-            AddEl(EL_GEAR, cx - R - STRIP_W - 8.f, cy + R - gh, STRIP_W, gh);
+            AddEl(EL_GEAR, x - STRIP_W, cy + R - gh, STRIP_W, gh);
+            x -= STRIP_W + 8.f;
         }
+        float y = cy + R;
+        if (g_show[SH_ONE_ROLL])  { AddEl(EL_ROLL, x - 84.f, y - 84.f, 84.f, 84.f); y -= 90.f; }
+        if (g_show[SH_ONE_PITCH]) { AddEl(EL_PITCH, x - 84.f, y - 84.f, 84.f, 84.f); y -= 90.f; }
+        if (g_show[SH_ONE_BOOST] && r.turbo && !r.electric) AddEl(EL_BOOST, x - 84.f, y - 84.f, 84.f, 84.f);
         if (g_show[SH_LAMPS])
             AddEl(EL_LAMPS, W - 8.f - lw, H - 8.f - LAMPS_H, lw, LAMPS_H);
         const float bw = 24.f + FullButtonWidth();
@@ -1346,54 +1367,47 @@ void DrawElement(const Elem@ e)
 
 void DrawOneGauge(float cx, float cy, float R)
 {
-    const float k = c.k;
-    // speed scale outside
-    const float step = (r.speed_max > 200.f) ? 40.f : 20.f;
-    Gauge(cx, cy, R, true, 0.f, r.speed_max, step, step * 0.5f, 1.f, r.speed, 1e9f, 0.f, g_col_speed, 0.f);
-    for (float v = 0.f; v <= r.speed_max + 0.1f; v += step * 2.f)
-        c.TextAt(c.Pol(cx, cy, R * 0.70f, GA(v, 0.f, r.speed_max)), formatInt(round_i(v)), 14.f, g_col_face);
-    if (g_show[SH_CRUISE] && r.cruise >= 0.f)
-        CruiseMark(cx, cy, R, GA(r.cruise, 0.f, r.speed_max));
-    // RPM ring inside
+    const float f = R / 108.f; // sizes inside were made for R 108
+    float needle_a;
     if (g_show[SH_RPM] && r.has_engine)
     {
-        const float rr = 52.f;
+        // RPM (electric: power) on the scale; the speed shows as number in the middle
+        float vmin = 0.f, vmax = r.rpm_max, major = r.rpm_major, minor = r.rpm_minor, div = r.rpm_div, val = r.rpm, red = r.rpm_red;
         if (r.electric)
         {
-            c.Arc(cx, cy, rr, -135.f, 135.f, COL_TRACK, 4.f);
-            const float a0 = GA(0.f, -40.f, 100.f), a1 = GA(r.power, -40.f, 100.f);
-            if (a1 > a0) c.Arc(cx, cy, rr, a0, a1, g_col_rpm, 4.f);
-            else         c.Arc(cx, cy, rr, a1, a0, COL_GREEN, 4.f);
+            vmin = -40.f; vmax = 100.f; major = 20.f; minor = 10.f; div = 1.f; val = r.power; red = 1e9f;
         }
-        else
+        Gauge(cx, cy, R, true, vmin, vmax, major, minor, div, val, red, 0.f, g_col_rpm, 0.f);
+        for (float v = vmin; v <= vmax + 0.1f; v += major)
         {
-            c.Arc(cx, cy, rr, -135.f, 135.f, COL_TRACK, 4.f);
-            c.Arc(cx, cy, rr, GA(r.rpm_red, 0.f, r.rpm_max), 135.f, COL_RED, 4.f);
-            c.Arc(cx, cy, rr, -135.f, GA(r.rpm, 0.f, r.rpm_max), g_col_rpm, 4.f);
-            for (float v = 0.f; v <= r.rpm_max + 1.f; v += 1000.f)
-            {
-                const float a = GA(v, 0.f, r.rpm_max);
-                c.dl.AddLine(c.Pol(cx, cy, rr + 5.f, a), c.Pol(cx, cy, rr + 9.f, a), (v >= r.rpm_red) ? COL_RED : COL_MUTED, 1.5f * k);
-            }
+            const color col = (v >= red - 0.001f) ? COL_RED : ((v < -0.001f) ? COL_GREEN : g_col_face);
+            c.TextAt(c.Pol(cx, cy, R * 0.70f, GA(v, vmin, vmax)), formatInt(round_i(v / div)), 14.f * f, col);
         }
+        needle_a = GA(val, vmin, vmax);
     }
-    c.Text(cx, cy + 2.f, formatInt(round_i(r.speed)), 40.f, COL_TEXT);
-    c.Text(cx, cy + 24.f, r.speed_unit, 11.f, COL_MUTED);
-    if (g_show[SH_RPM] && r.has_engine)
+    else
     {
-        const string sub = r.electric ? formatInt(round_i(r.power)) + " % " + T(TX_POWER) : formatInt(round_i(r.rpm)) + " " + T(TX_RPM_UNIT);
-        c.Text(cx, cy + 40.f, sub, 11.f, COL_TEXT);
+        // speed scale (as before the RPM scale)
+        const float step = (r.speed_max > 200.f) ? 40.f : 20.f;
+        Gauge(cx, cy, R, true, 0.f, r.speed_max, step, step * 0.5f, 1.f, r.speed, 1e9f, 0.f, g_col_speed, 0.f);
+        for (float v = 0.f; v <= r.speed_max + 0.1f; v += step * 2.f)
+            c.TextAt(c.Pol(cx, cy, R * 0.70f, GA(v, 0.f, r.speed_max)), formatInt(round_i(v)), 14.f * f, g_col_face);
+        if (g_show[SH_CRUISE] && r.cruise >= 0.f)
+            CruiseMark(cx, cy, R, GA(r.cruise, 0.f, r.speed_max));
+        needle_a = GA(r.speed, 0.f, r.speed_max);
     }
-    // odometer: total above the speed, trip between the RPM and the gear (the gear moves down a bit)
+    c.Text(cx, cy + 2.f * f, formatInt(round_i(r.speed)), 40.f * f, COL_TEXT);
+    c.Text(cx, cy + 24.f * f, r.speed_unit, 11.f * f, COL_MUTED);
+    // odometer: total above the speed, trip between the speed and the gear (the gear moves down a bit)
     const bool odo = g_show[SH_ODO];
     if (odo)
     {
-        OdoCells(cx, cy - 30.f, OdoTotalText(), 11.f, r.odo_unit, false);
-        OdoCells(cx, cy + 63.9f, OdoTripText(), 9.f, "trip " + r.odo_unit, true);
+        OdoCells(cx, cy - 31.6f * f, OdoTotalText(), 13.2f * f, r.odo_unit, false);
+        OdoCells(cx, cy + 65.85f * f - 3.f, OdoTripText(), 10.8f * f, "trip " + r.odo_unit, true);
     }
     if (r.has_engine)
-        c.Text(cx, cy + (odo ? 87.f : 78.f), GearText(), 24.f, GearColor(GearText().substr(0, 1)));
-    Needle(cx, cy, R, GA(r.speed, 0.f, r.speed_max), true);
+        c.Text(cx, cy + (odo ? 87.f : 78.f) * f, GearText(), 19.2f * f, GearColor(GearText().substr(0, 1)));
+    Needle(cx, cy, R, needle_a, true);
 }
 
 // ---- Full panel ----
@@ -1853,6 +1867,9 @@ void DrawSettings()
         changed = Show(SH_RPM, TX_SH_RPM_RING, false) || changed;
         changed = Show(SH_CRUISE, TX_SH_CRUISE, false) || changed;
         changed = Show(SH_ODO, TX_SH_ODO, false) || changed;
+        changed = Show(SH_ONE_BOOST, TX_SH_BOOST, false) || changed;
+        changed = Show(SH_ONE_PITCH, TX_SH_PITCH, false) || changed;
+        changed = Show(SH_ONE_ROLL, TX_SH_ROLL, false) || changed;
         changed = Show(SH_GEAR, TX_SH_GEARSTRIP, false) || changed;
         changed = Show(SH_LAMPS, TX_SH_LAMPS, false) || changed;
         changed = Show(SH_VIEWBTN, TX_SH_VIEWBTN, false) || changed;
