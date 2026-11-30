@@ -33,12 +33,6 @@
 
 namespace RoR {
 
-/// Apply legacy OGRE script compatibility.
-/// @param text Modified only if something needed it.
-/// @param messages What was repaired, with line numbers, for the log.
-/// @return true if `text` was modified.
-bool ApplyOgre111ScriptCompat(std::string& text, std::vector<std::string>& messages);
-
 /// anim_texture has a short form <base> <frame count> <duration> and a long form <frame> <frame>... <duration>.
 /// Older OGRE versions took the short form only if the 2nd value was a whole number; OGRE 14 takes it if the value starts
 /// with one, so anim_texture flag101.dds 2af11UID-flag202.dds ... became "202 frames of flag101.dds".
