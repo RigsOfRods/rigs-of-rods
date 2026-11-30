@@ -453,6 +453,8 @@ void Read(float dt)
         r.num_gears = eng.getNumGears();
         r.mode = eng.getAutoMode();
         r.autoselect = int(eng.getAutoShift());
+        if (r.mode == AUTO)
+            r.autoselect = AutoSelectFromGear(r.autoselect, r.gear);
         r.gear_range = eng.getGearRange();
         r.num_ranges = eng.getNumGearsRanges();
         const float ground = abs(thisActor.getSpeed());
@@ -664,6 +666,19 @@ void Needle(float cx, float cy, float R, float a, bool short_pointer)
 void CruiseMark(float cx, float cy, float R, float a)
 {
     c.dl.AddCircleFilled(c.Pol(cx, cy, R * 0.94f, a), 5.f * R / 100.f * c.k, COL_WARN, 12);
+}
+
+/// The selector position that matches the engaged gear. The shift keys change the gear directly, also in automatic
+/// mode, so the gear can run out of the selected range: e.g. 'R' selected, shifted up to 2 -> drives forwards.
+int AutoSelectFromGear(int sel, int gear)
+{
+    if (gear < 0)
+        return AUTOSWITCH_REAR;
+    if (gear == 0)
+        return AUTOSWITCH_NEUTRAL;
+    if (sel == AUTOSWITCH_REAR || sel == AUTOSWITCH_NEUTRAL)
+        return AUTOSWITCH_DRIVE;
+    return sel;
 }
 
 string GearText()
@@ -1340,6 +1355,9 @@ void Shift(int how)
     if (how == -100) { eng.shiftTo(-1); return; }
     if (how == 0)    { eng.shiftTo(0); return; }
     if (how == 100)  { eng.shiftTo(1); return; }
+    // Automatic: '+'/'-' only pick the forward gear; the direction stays with the R/N/D selector
+    if (r.mode == AUTO && (r.gear < 1 || r.gear + how < 1))
+        return;
     if (r.mode <= MANUAL)
         Pulse((how > 0) ? EV_TRUCK_SHIFT_UP : EV_TRUCK_SHIFT_DOWN); // same rules as the keys
     else
