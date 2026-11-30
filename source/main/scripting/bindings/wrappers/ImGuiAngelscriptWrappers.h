@@ -31,6 +31,7 @@
 #include "scriptarray/scriptarray.h"
 
 #include <angelscript.h>
+#include <cctype>
 #include <Ogre.h>
 #include <string>
 
@@ -552,6 +553,26 @@ static bool ImGui_InputInt(const string& id, int& val)
 static bool ImGui_SliderFloat(const string& n, float& v, float mn, float mx)
 {
     return ImGui::SliderFloat(n.c_str(), &v, mn, mx);
+}
+
+/// The format must hold exactly one float conversion (e.g. "%.2f"); anything else falls back to the default
+static bool ImGui_SliderFloatFormat(const string& n, float& v, float mn, float mx, const string& format)
+{
+    int conversions = 0;
+    bool valid = true;
+    for (size_t i = 0; i < format.size() && valid; i++)
+    {
+        if (format[i] != '%')
+            continue;
+        if (i + 1 < format.size() && format[i + 1] == '%') { i++; continue; } // "%%"
+        size_t j = i + 1;
+        while (j < format.size() && (isdigit((unsigned char)format[j]) || format[j] == '.' || format[j] == '+' || format[j] == '-' || format[j] == ' '))
+            j++;
+        valid = j < format.size() && (format[j] == 'f' || format[j] == 'e' || format[j] == 'g');
+        conversions++;
+        i = j;
+    }
+    return ImGui::SliderFloat(n.c_str(), &v, mn, mx, (valid && conversions == 1) ? format.c_str() : "%.3f");
 }
 
 static bool ImGui_SliderFloat2(const string& n, Vector2& v, float mn, float mx)

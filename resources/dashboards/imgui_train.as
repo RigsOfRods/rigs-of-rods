@@ -138,12 +138,32 @@ bool ShouldDraw()
 // Note: older builds set `thisActor` only for scripts that have a `main()`.
 void main()
 {
-    @g_storage = LocalStorageClass("imgui_dashboards");
-    if (g_storage.exists("train_x")) { g_pos_x = g_storage.getFloat("train_x"); g_pos_y = g_storage.getFloat("train_y"); }
+    @g_storage = OpenStorage();
+    if (!g_storage.exists("train_x"))
+    {
+        // nothing saved yet: take over the position from the file all dashboards shared before
+        LocalStorageClass@ old = LocalStorageClass("imgui_dashboards");
+        if (old.exists("train_x"))
+        {
+            g_pos_x = old.getFloat("train_x");
+            g_pos_y = old.getFloat("train_y");
+            SaveSettings();
+        }
+        return;
+    }
+    g_pos_x = g_storage.getFloat("train_x");
+    g_pos_y = g_storage.getFloat("train_y");
+}
+
+/// Own file in the savegames folder (survives clearing the cache; older builds: 'imgui_dashboards' in the cache)
+LocalStorageClass@ OpenStorage()
+{
+    return LocalStorageClass("imgui_train", "common", "Savegames");
 }
 
 void SaveSettings()
 {
+    @g_storage = OpenStorage(); // read again: another train may have saved meanwhile
     g_storage.setFloat("train_x", g_pos_x);
     g_storage.setFloat("train_y", g_pos_y);
     g_storage.save();

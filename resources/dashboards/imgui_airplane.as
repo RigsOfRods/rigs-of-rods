@@ -46,9 +46,28 @@ color g_col_bg = COL_BG_DEF;
 int   g_bg_pct = BG_PCT_DEF;
 LocalStorageClass@ g_storage;
 
+/// Own file in the savegames folder (survives clearing the cache; older builds: 'imgui_dashboards' in the cache)
+LocalStorageClass@ OpenStorage()
+{
+    return LocalStorageClass("imgui_airplane", "common", "Savegames");
+}
+
 void LoadSettings()
 {
-    @g_storage = LocalStorageClass("imgui_dashboards");
+    @g_storage = OpenStorage();
+    if (!g_storage.exists("airplane_scale"))
+    {
+        // nothing saved yet: take over the settings from the file all dashboards shared before
+        @g_storage = LocalStorageClass("imgui_dashboards");
+        ReadSettings();
+        SaveSettings();
+        return;
+    }
+    ReadSettings();
+}
+
+void ReadSettings()
+{
     for (uint i = 0; i < g_show.length(); i++)
     {
         if (g_storage.exists("airplane_show" + i))
@@ -61,6 +80,7 @@ void LoadSettings()
 
 void SaveSettings()
 {
+    @g_storage = OpenStorage(); // read again: another vehicle with this dashboard may have saved meanwhile
     for (uint i = 0; i < g_show.length(); i++)
         g_storage.setBool("airplane_show" + i, g_show[i]);
     g_storage.setBool("airplane_show_temp", g_show_temp);
@@ -574,7 +594,7 @@ void DrawSettings()
     if (ImGui::Checkbox("Outside temperature##showtemp", g_show_temp)) changed = true;
     LayoutSettings(changed);
     ImGui::Separator();
-    if (ImGui::SliderFloat("Scale##scale", g_scale_mul, 0.6f, 2.0f)) changed = true;
+    if (ImGui::SliderFloat("Scale##scale", g_scale_mul, 0.6f, 2.0f, "%.2f")) changed = true;
     ImGui::Separator();
     ImGui::TextDisabled("Other dashboards: Settings > UI > Default airplane dashboard");
     if (changed)

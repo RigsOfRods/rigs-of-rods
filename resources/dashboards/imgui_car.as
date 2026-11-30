@@ -72,7 +72,7 @@ enum Txt
     TX_COLORS, TX_COL_SPEED, TX_COL_RPM, TX_COL_RESET,
     TX_COL_BG, TX_COL_FACE, TX_COL_NEEDLE, TX_BG_OPACITY, TX_UNITS, TX_UNITS_GAME, TX_SIZE, TX_ARRANGE, TX_ARRANGE_DONE, TX_ARRANGE_DONE_TIP, TX_SNAP, TX_ARRANGE_HINT, TX_RESET_LAYOUT, TX_OTHER_DASH, TX_KEY,
     TX_SIZE_POS, TX_APPLIES, TX_ALL_VEHICLES, TX_THIS_VEHICLE, TX_SAVE_VEHICLE, TX_USE_GLOBAL, TX_MAKE_GLOBAL,
-    TX_TIP_SAVE_VEHICLE, TX_TIP_USE_GLOBAL, TX_TIP_MAKE_GLOBAL,
+    TX_TIP_SAVE_VEHICLE, TX_TIP_USE_GLOBAL, TX_TIP_MAKE_GLOBAL, TX_VEHICLE_HINT,
     TX_TIP_SETTINGS, TX_TIP_FULL, TX_TIP_SMALL, TX_TIP_LIMITER, TX_TIP_HOLD, TX_TIP_ENGINE,
     TX_COUNT
 }
@@ -185,6 +185,7 @@ void InitTexts()
     S(TX_SAVE_VEHICLE, "Save for this vehicle", "F\u00fcr dieses Fahrzeug speichern", d);
     S(TX_USE_GLOBAL, "Use global settings", "Allgemeine verwenden", d);
     S(TX_MAKE_GLOBAL, "Make global", "Als allgemein \u00fcbernehmen", d);
+    S(TX_VEHICLE_HINT, "Changes are saved for this vehicle right away", "\u00c4nderungen werden sofort f\u00fcr dieses Fahrzeug gespeichert", d);
     S(TX_TIP_SAVE_VEHICLE, "Keep the current look for this vehicle only; other vehicles keep the global settings",
       "Aktuelles Aussehen nur f\u00fcr dieses Fahrzeug behalten; andere Fahrzeuge behalten die allgemeinen Einstellungen", d);
     S(TX_TIP_USE_GLOBAL, "Delete the settings of this vehicle and use the global ones",
@@ -261,11 +262,25 @@ string VehicleSection()
     return sec;
 }
 
+/// Own file in the savegames folder (survives clearing the cache; older builds: 'imgui_dashboards' in the cache)
+LocalStorageClass@ OpenStorage()
+{
+    return LocalStorageClass("imgui_car", GLOBAL_SECTION, "Savegames");
+}
+
 void LoadSettings()
 {
-    @g_storage = LocalStorageClass("imgui_dashboards", GLOBAL_SECTION);
+    @g_storage = OpenStorage();
     g_veh_section = VehicleSection();
     ResetSettings();
+    if (!g_storage.exists("car_scale"))
+    {
+        // nothing saved yet: take over the settings from the file all dashboards shared before
+        @g_storage = LocalStorageClass("imgui_dashboards", GLOBAL_SECTION);
+        LoadSection(GLOBAL_SECTION);
+        g_per_vehicle = false;
+        SaveSettings();
+    }
     LoadSection(GLOBAL_SECTION);
     g_per_vehicle = (g_veh_section != "") && g_storage.exists(g_veh_section + ".car_own");
     if (g_per_vehicle)
@@ -326,6 +341,7 @@ void LoadSection(const string&in section)
 /// Saves to the vehicle's section if it has its own settings, else to the global ones
 void SaveSettings()
 {
+    @g_storage = OpenStorage(); // read again: another vehicle with this dashboard may have saved meanwhile
     g_storage.changeSection(g_per_vehicle ? g_veh_section : GLOBAL_SECTION);
     if (g_per_vehicle)
         StBool("car_own", true);
@@ -349,7 +365,8 @@ void SaveSettings()
         for (int e = 0; e < EL_COUNT; e++)
         {
             const string key = "car_off" + v + "_" + e;
-            if (g_off_x[v * EL_COUNT + e] != 0.f || g_off_y[v * EL_COUNT + e] != 0.f || g_storage.exists(key + "_x"))
+            // per vehicle all of them: a part at its default place must not take the global offset
+            if (g_per_vehicle || g_off_x[v * EL_COUNT + e] != 0.f || g_off_y[v * EL_COUNT + e] != 0.f || g_storage.exists(key + "_x"))
             {
                 StFloat(key + "_x", g_off_x[v * EL_COUNT + e]);
                 StFloat(key + "_y", g_off_y[v * EL_COUNT + e]);
@@ -1772,7 +1789,7 @@ void DrawSettings()
     ImGui::Separator();
     ImGui::TextDisabled(T(TX_SIZE_POS));
     ImGui::SetNextItemWidth(160.f);
-    if (ImGui::SliderFloat(T(TX_SIZE) + "##size", g_scale_mul, 0.5f, 2.f)) changed = true;
+    if (ImGui::SliderFloat(T(TX_SIZE) + "##size", g_scale_mul, 0.5f, 2.f, "%.2f")) changed = true;
     const float half = (ImGui::GetContentRegionAvailWidth() - 6.f) * 0.5f;
     if (ImGui::Button((g_arrange ? T(TX_ARRANGE_DONE) : T(TX_ARRANGE)) + "##arrange", vector2(half, 0.f)))
     {
@@ -1800,7 +1817,10 @@ void DrawSettings()
     ImGui::Separator();
     ImGui::TextDisabled(T(TX_APPLIES));
     if (g_per_vehicle)
+    {
         ImGui::TextColored(COL_ACCENT, T(TX_THIS_VEHICLE) + ": " + thisActor.getTruckName());
+        ImGui::TextDisabled(T(TX_VEHICLE_HINT));
+    }
     else
         ImGui::Text(T(TX_ALL_VEHICLES));
     if (g_veh_section != "")

@@ -44,9 +44,28 @@ int   g_bg_pct = BG_PCT_DEF;
 array<bool> g_show = { true, true, true, true, true }; // speed, throttle, heading & rudder, echo sounder, attitude & switches
 LocalStorageClass@ g_storage;
 
+/// Own file in the savegames folder (survives clearing the cache; older builds: 'imgui_dashboards' in the cache)
+LocalStorageClass@ OpenStorage()
+{
+    return LocalStorageClass("imgui_boat", "common", "Savegames");
+}
+
 void LoadSettings()
 {
-    @g_storage = LocalStorageClass("imgui_dashboards");
+    @g_storage = OpenStorage();
+    if (!g_storage.exists("boat_scale"))
+    {
+        // nothing saved yet: take over the settings from the file all dashboards shared before
+        @g_storage = LocalStorageClass("imgui_dashboards");
+        ReadSettings();
+        SaveSettings();
+        return;
+    }
+    ReadSettings();
+}
+
+void ReadSettings()
+{
     for (uint i = 0; i < g_show.length(); i++)
     {
         if (g_storage.exists("boat_show" + i))
@@ -58,6 +77,7 @@ void LoadSettings()
 
 void SaveSettings()
 {
+    @g_storage = OpenStorage(); // read again: another vehicle with this dashboard may have saved meanwhile
     for (uint i = 0; i < g_show.length(); i++)
         g_storage.setBool("boat_show" + i, g_show[i]);
     SaveLayout();
@@ -337,7 +357,7 @@ void DrawSettings()
     LayoutSettings(changed);
     ImGui::Separator();
     ImGui::SetNextItemWidth(160.f);
-    if (ImGui::SliderFloat("Size", g_scale_mul, 0.5f, 1.6f)) changed = true;
+    if (ImGui::SliderFloat("Size", g_scale_mul, 0.5f, 1.6f, "%.2f")) changed = true;
     ImGui::Separator();
     ImGui::TextDisabled("Other dashboards: Settings > UI > Default boat dashboard");
     if (changed)
