@@ -147,7 +147,7 @@ void InitTexts()
     S(TX_VIEW_FULL, "Full panel", "Volles Panel", d);
     S(TX_SHOW, "Show", "Anzeigen", d);
     S(TX_SH_SPEED, "Speedometer", "Tacho", d);
-    S(TX_SH_RPM_RING, "RPM ring", "Drehzahlring", d);
+    S(TX_SH_RPM_RING, "RPM on dial, speed in centre", "Drehzahl auf der Skala, Tempo in der Mitte", d);
     S(TX_SH_RPM, "Tachometer", "Drehzahlmesser", d);
     S(TX_SH_CRUISE, "Cruise control mark", "Tempomat-Marke", d);
     S(TX_SH_BOOST, "Boost (turbo only)", "Ladedruck (nur mit Turbo)", d);
@@ -1387,7 +1387,7 @@ void DrawOneGauge(float cx, float cy, float R)
     }
     else
     {
-        // speed scale (as before the RPM scale)
+        // speed scale (as before the RPM scale); the RPM (electric: power) shows as number in the middle
         const float step = (r.speed_max > 200.f) ? 40.f : 20.f;
         Gauge(cx, cy, R, true, 0.f, r.speed_max, step, step * 0.5f, 1.f, r.speed, 1e9f, 0.f, g_col_speed, 0.f);
         for (float v = 0.f; v <= r.speed_max + 0.1f; v += step * 2.f)
@@ -1396,8 +1396,21 @@ void DrawOneGauge(float cx, float cy, float R)
             CruiseMark(cx, cy, R, GA(r.cruise, 0.f, r.speed_max));
         needle_a = GA(r.speed, 0.f, r.speed_max);
     }
-    c.Text(cx, cy + 2.f * f, formatInt(round_i(r.speed)), 40.f * f, COL_TEXT);
-    c.Text(cx, cy + 24.f * f, r.speed_unit, 11.f * f, COL_MUTED);
+    if (g_show[SH_RPM] || !r.has_engine)
+    {
+        c.Text(cx, cy + 2.f * f, formatInt(round_i(r.speed)), 40.f * f, COL_TEXT);
+        c.Text(cx, cy + 24.f * f, r.speed_unit, 11.f * f, COL_MUTED);
+    }
+    else if (r.electric)
+    {
+        c.Text(cx, cy + 2.f * f, formatInt(round_i(r.power)) + " %", 40.f * f, COL_TEXT);
+        c.Text(cx, cy + 24.f * f, T(TX_POWER), 11.f * f, COL_MUTED);
+    }
+    else
+    {
+        c.Text(cx, cy + 2.f * f, formatInt(round_i(r.rpm)), 40.f * f, COL_TEXT);
+        c.Text(cx, cy + 24.f * f, T(TX_RPM_UNIT), 11.f * f, COL_MUTED);
+    }
     // odometer: total above the speed, trip between the speed and the gear (the gear moves down a bit)
     const bool odo = g_show[SH_ODO];
     if (odo)
