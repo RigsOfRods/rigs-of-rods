@@ -1870,9 +1870,17 @@ void DrawSettings()
     ImGui::TextDisabled(T(TX_SETTINGS));
     ImGui::TextDisabled(T(TX_VIEW));
     int v = g_view;
+    const bool was_full = (g_view == VIEW_FULL);
     if (ImGui::RadioButton(T(TX_VIEW_ONE) + "##v0", v, VIEW_ONE)) { g_view = VIEW_ONE; g_last_small_view = VIEW_ONE; changed = true; }
     if (ImGui::RadioButton(T(TX_VIEW_TWO) + "##v1", v, VIEW_TWO)) { g_view = VIEW_TWO; g_last_small_view = VIEW_TWO; changed = true; }
     if (ImGui::RadioButton(T(TX_VIEW_FULL) + "##v2", v, VIEW_FULL)) { g_view = VIEW_FULL; changed = true; }
+    if ((g_view == VIEW_FULL) != was_full)
+    {
+        // the popup belongs to the settings button's window, and the full panel has another one (its header):
+        // close it here and open it again there in the next frame
+        ImGui::CloseCurrentPopup();
+        g_open_settings = true;
+    }
     ImGui::Separator();
     ImGui::TextDisabled(T(TX_SHOW));
     if (g_view == VIEW_ONE)
