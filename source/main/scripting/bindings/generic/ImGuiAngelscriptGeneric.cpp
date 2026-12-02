@@ -199,6 +199,7 @@ void RoR::RegisterImGuiGenericBindings(AngelScript::asIScriptEngine* engine)
 
     // Widgets: Sliders (tip: ctrl+click on a slider to input with keyboard. manually input values aren't clamped, can go off-bounds)
     engine->RegisterGlobalFunction("bool SliderFloat(const string&in, float&inout, float = 0.0f, float = 0.0f)", WRAP_FN(ImGui_SliderFloat), asCALL_GENERIC);
+    engine->RegisterGlobalFunction("bool SliderFloat(const string&in, float&inout, float, float, const string&in)", WRAP_FN(ImGui_SliderFloatFormat), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderFloat2(const string&in, vector2&inout, float, float)", WRAP_FN(ImGui_SliderFloat2), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderFloat3(const string&in, vector3&inout, float, float)", WRAP_FN(ImGui_SliderFloat3), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderInt(const string&in, int&inout, int = 0, int = 0)", WRAP_FN(ImGui_SliderInt), asCALL_GENERIC);
