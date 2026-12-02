@@ -41,6 +41,7 @@
 #include "VehicleAI.h"
 
 #include <Ogre.h>
+#include <atomic>
 
 namespace RoR {
 
@@ -105,6 +106,9 @@ public:
     bool              isNodeWheelTire(int nodeNumber);     //!< Is node marked as wheel tire? Note some wheel models use only tire nodes. See https://docs.rigsofrods.org/vehicle-creation/fileformat-truck/#wheels
     int               getWheelNodeCount() const;
     float             getWheelSpeed() const { return ar_wheel_speed; }
+    double            getOdometerTotal() const { return m_odometer_total; } //!< Driven distance [m]
+    double            getOdometerUser() const { return m_odometer_user; }   //!< Trip meter [m]
+    void              resetOdometerUser() { m_odometer_reset_request = true; } //!< Trip meter to 0; applied by the physics thread, which adds to it
     void              reset(bool keep_position = false);   //!< call this one to reset a truck from any context
     float             getShockSpringRate(int shock_number);
     float             getShockDamping(int shock_number);
@@ -701,6 +705,7 @@ private:
     float             m_fusealge_width = 0.f;        //!< Physics attr; defined in truckfile
     double            m_odometer_total = 0.0;        //!< Sim state; driven distance [m]. Double: in a float the tiny per-step increments get lost after a few hundred km
     double            m_odometer_user = 0.0;         //!< Sim state; trip meter [m]
+    std::atomic<bool> m_odometer_reset_request{false}; //!< Set by scripts on the main thread, applied by the physics thread
     int               m_num_command_beams = 0;     //!< TODO: Remove! Spawner context only; likely unused feature
 
     Skidmark*         m_skid_trails[MAX_WHEELS*2] = {};
