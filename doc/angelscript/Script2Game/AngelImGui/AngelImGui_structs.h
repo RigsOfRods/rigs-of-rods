@@ -25,6 +25,8 @@ class ImDrawList
     void AddCircle(const vector2&in center, float radius, const color&in col, int num_segments = 12, float thickness = 1.f);
     void AddCircleFilled(const vector2&in center, float radius, const color&in col, int num_segments = 12);
     void AddText(const vector2&in pos, const color&in col, const string&in text);
+    /// Big sizes use a larger copy of the UI font (Latin-1 only), so the text stays sharp.
+    void AddText(const vector2&in pos, const color&in col, const string&in text, float font_size);
     void AddImage(const Ogre::TexturePtr&in tex, const vector2&in p_min, const vector2&in p_max, const vector2&in uv_min, const vector2&in uv_max, const color&in col);
     void PathClear();
     void PathLineTo(const vector2&in pos);
