@@ -298,6 +298,12 @@ std::string DashBoardManager::determineTruckLayoutFromDashboardMod(Ogre::FileInf
     // 3. If there's no layout with Xrpm tag, Consider layouts without Xrpm tag, pick random .
     // ---------------------------------------------------------------------------------------
 
+    // A single layout (e.g. an empty one for a dashboard drawn by its script): nothing to choose, no warnings
+    if (filelist->size() == 1)
+    {
+        return filelist->begin()->filename;
+    }
+
     const int redlineRPM = (int)m_actor->ar_engine->getShiftUpRPM();
     const char desiredX = App::gfx_speedo_imperial->getBool() ? 'm' : 'k';
     std::vector<DashCandidateLayout> candidates;
