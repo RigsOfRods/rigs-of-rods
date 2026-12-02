@@ -635,7 +635,7 @@ static void ImGui_ValueFloat(const string& n, float v)
 
 static void ImGui_SetTooltip(const string& t)
 {
-    ImGui::SetTooltip(t.c_str());
+    ImGui::SetTooltip("%s", t.c_str());
 }
 
 // ---------------------------------------------------------------------------
