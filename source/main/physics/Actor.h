@@ -113,6 +113,8 @@ public:
     int               getShockNode2(int shock_number);
     float             getAirbrakeIntensity() { return ar_airbrake_intensity; }
     int               getAircraftFlaps() { return ar_aerial_flap; }
+    float             getAircraftWingAOA();                //!< Angle of attack [deg] of the 5th wing (the main wing by convention); 0 without wings.
+    Ogre::Vector3     getDirection();
     // not exported to scripting:
     void              resetPosition(Ogre::Vector3 translation, bool setInitPosition); //!< Moves the actor to given world coords (pivot point is node 0).
     void              resetPosition(float px, float pz, bool setInitPosition, float miny); //!< Moves the actor to given world coords (pivot point is node 0).
@@ -122,7 +124,6 @@ public:
     void              requestTranslation(Ogre::Vector3 translation) { m_translation_request += translation; };
     int               getShockCount() { return ar_num_shocks; }
     Ogre::Vector3     getVelocity() const { return m_avg_node_velocity; }; //!< average actor velocity, calculated using the actor positions of the last two frames
-    Ogre::Vector3     getDirection();
     Ogre::Vector3     getRotationCenter();
     float             getMinHeight(bool skip_virtual_nodes=true);
     float             getMaxHeight(bool skip_virtual_nodes=true);
@@ -183,6 +184,24 @@ public:
     int               getCameraPosNode(int camIndex) { return camIndex >= 0 && camIndex < ar_num_cameras ? ar_camera_node_pos[camIndex] : NODENUM_INVALID; }
     int               getCameraDirNode(int camIndex) { return camIndex >= 0 && camIndex < ar_num_cameras ? ar_camera_node_dir[camIndex] : NODENUM_INVALID; }
     int               getCameraRollNode(int camIndex) { return camIndex >= 0 && camIndex < ar_num_cameras ? ar_camera_node_roll[camIndex] : NODENUM_INVALID; }
+    float             getCruiseControlSpeed() const { return cc_target_speed; } //!< [m/s]
+    bool              getSpeedLimiterEnabled() const { return sl_enabled; }
+    float             getSpeedLimit() const { return sl_speed_limit; } //!< [m/s]
+    float             getTyrePressurePsi();                //!< [psi]; -1 = no adjustable tyre pressure.
+    int               getAxleDiffType();                   //!< Active inter-axle differential (DiffType: 0 = split, 1 = open, 2 = viscous, 3 = locked); -1 = none.
+    int               getWheelDiffType();                  //!< Active inter-wheel differential, same values as getAxleDiffType(); -1 = none.
+    int               getTransferCaseState();              //!< -1 = none; else bit 0 = 4WD, bit 1 = Lo ratio, bit 2 = 2WD/4WD switchable, bit 3 = Hi/Lo switchable.
+    bool              isCommandKeyInUse(int key);          //!< The command key (1 - MAX_COMMANDS) moves beams or rotators.
+    int               getCommandKeyPairCount() { return (int)ar_unique_commandkey_pairs.size(); }
+    std::string       getCommandKeyPairDescription(int index);
+    int               getCommandKeyPairKey1(int index);    //!< 1 - MAX_COMMANDS; -1 = invalid index.
+    int               getCommandKeyPairKey2(int index);    //!< 1 - MAX_COMMANDS; -1 = invalid index.
+    int               getHookCount() { return (int)ar_hooks.size(); }
+    int               getHookGroup(int index);             //!< Hook group (as in the truck file); -1 = invalid index.
+    int               getHookNode(int index);              //!< Hook node number; -1 = invalid index.
+    int               getHookLockState(int index);         //!< 0 = unlocked, 1 = prelock, 2 = locked; -1 = invalid index.
+    std::string       getHookLockedActorName(int index);
+    int               getPropAnimKeyState(events ev);      //!< Toggle-prop (with event lock) on the input event: -1 = none, 0 = off, 1 = on.
     // not exported to scripting:
     void              mouseMove(NodeNum_t node, Ogre::Vector3 pos, float force);
     void              tieToggle(int group=-1, ActorLinkingRequestType mode=ActorLinkingRequestType::TIE_TOGGLE, ActorInstanceID_t forceunlock_filter=ACTORINSTANCEID_INVALID);
@@ -243,18 +262,19 @@ public:
     bool              getReverseLightVisible() const { return m_lightmask & RoRnet::LIGHTMASK_REVERSE; }
     int               countCustomLights(int control_number);
     int               countFlaresByType(FlareType type);
-    // not exported to scripting:
-    void              toggleHeadlights();
-    BitMask_t         getLightStateMask() const { return m_lightmask; }
-    void              setLightStateMask(BitMask_t lightmask); //!< Does all the necessary toggling.
-    void              importLightStateMask(BitMask_t lightmask); //!< Only for linked (locked/tied) actors forwarding flare states; see 'flaregroups_no_import' in .truck format.
     bool              getSideLightsVisible() const { return m_lightmask & RoRnet::LIGHTMASK_SIDELIGHTS; }
     void              setSideLightsVisible(bool val) { BITMASK_SET(m_lightmask, RoRnet::LIGHTMASK_SIDELIGHTS, val); }
     bool              getHeadlightsVisible() const { return m_lightmask & RoRnet::LIGHTMASK_HEADLIGHT; }
     void              setHeadlightsVisible(bool val) { if (val != this->getHeadlightsVisible()) { this->toggleHeadlights(); } }
     bool              getHighBeamsVisible() const { return m_lightmask & RoRnet::LIGHTMASK_HIGHBEAMS; }
-    void              setHighBeamsVisible(bool val) { BITMASK_SET(m_lightmask, RoRnet::LIGHTMASK_HIGHBEAMS, val); }
     bool              getFogLightsVisible() const { return m_lightmask & RoRnet::LIGHTMASK_FOGLIGHTS; }
+    int               countBeaconProps();
+    // not exported to scripting:
+    void              toggleHeadlights();
+    BitMask_t         getLightStateMask() const { return m_lightmask; }
+    void              setLightStateMask(BitMask_t lightmask); //!< Does all the necessary toggling.
+    void              importLightStateMask(BitMask_t lightmask); //!< Only for linked (locked/tied) actors forwarding flare states; see 'flaregroups_no_import' in .truck format.
+    void              setHighBeamsVisible(bool val) { BITMASK_SET(m_lightmask, RoRnet::LIGHTMASK_HIGHBEAMS, val); }
     void              setFogLightsVisible(bool val) { BITMASK_SET(m_lightmask, RoRnet::LIGHTMASK_FOGLIGHTS, val); }
     void              setBeaconMode(bool val) { BITMASK_SET(m_lightmask, RoRnet::LIGHTMASK_BEACONS, val); }
     //! @}

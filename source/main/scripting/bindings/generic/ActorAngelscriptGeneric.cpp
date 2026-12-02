@@ -76,6 +76,8 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "int getShockNode2(int)", WRAP_MFN(Actor, getShockNode2), AngelScript::asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "float getAirbrakeIntensity()", WRAP_MFN(Actor,getAirbrakeIntensity), asCALL_GENERIC); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getAircraftFlaps()", WRAP_MFN(Actor,getAircraftFlaps), asCALL_GENERIC); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getAircraftWingAOA()", WRAP_MFN(Actor, getAircraftWingAOA), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "vector3 getDirection()", WRAP_MFN(Actor, getDirection), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "void wakeUp()", WRAP_MFN(Actor, wakeUp), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "void sendToSleep()", WRAP_MFN(Actor, sendToSleep), asCALL_GENERIC); ROR_ASSERT(result >= 0);
 
@@ -113,6 +115,24 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraPosNode(int) const", WRAP_MFN(Actor, getCameraPosNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraDirNode(int) const", WRAP_MFN(Actor, getCameraDirNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraRollNode(int) const", WRAP_MFN(Actor, getCameraRollNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getCruiseControlSpeed()", WRAP_MFN(Actor, getCruiseControlSpeed), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool getSpeedLimiterEnabled()", WRAP_MFN(Actor, getSpeedLimiterEnabled), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getSpeedLimit()", WRAP_MFN(Actor, getSpeedLimit), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getTyrePressurePsi()", WRAP_MFN(Actor, getTyrePressurePsi), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getAxleDiffType()", WRAP_MFN(Actor, getAxleDiffType), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getWheelDiffType()", WRAP_MFN(Actor, getWheelDiffType), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getTransferCaseState()", WRAP_MFN(Actor, getTransferCaseState), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isCommandKeyInUse(int)", WRAP_MFN(Actor, isCommandKeyInUse), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getCommandKeyPairCount()", WRAP_MFN(Actor, getCommandKeyPairCount), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "string getCommandKeyPairDescription(int)", WRAP_MFN(Actor, getCommandKeyPairDescription), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getCommandKeyPairKey1(int)", WRAP_MFN(Actor, getCommandKeyPairKey1), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getCommandKeyPairKey2(int)", WRAP_MFN(Actor, getCommandKeyPairKey2), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getHookCount()", WRAP_MFN(Actor, getHookCount), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getHookGroup(int)", WRAP_MFN(Actor, getHookGroup), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getHookNode(int)", WRAP_MFN(Actor, getHookNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getHookLockState(int)", WRAP_MFN(Actor, getHookLockState), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "string getHookLockedActorName(int)", WRAP_MFN(Actor, getHookLockedActorName), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getPropAnimKeyState(inputEvents)", WRAP_MFN(Actor, getPropAnimKeyState), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     
     // - input engine overrides (PLEASE maintain the same order as 'Actor.h' and 'doc/angelscript/.../BeamClass.h')
     result = engine->RegisterObjectMethod("BeamClass", "float getEventValue(inputEvents, bool = false, inputSourceType = inputSourceType::IST_ANY)", WRAP_MFN(Actor, getEventValue), asCALL_GENERIC); ROR_ASSERT(result >= 0);
@@ -149,6 +169,13 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool getReverseLightVisible()", WRAP_MFN(Actor, getReverseLightVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int countCustomLights(int)", WRAP_MFN(Actor, countCustomLights), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int countFlaresByType(FlareType)", WRAP_MFN(Actor, countFlaresByType), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool getSideLightsVisible()", WRAP_MFN(Actor, getSideLightsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setSideLightsVisible(bool)", WRAP_MFN(Actor, setSideLightsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool getHeadlightsVisible()", WRAP_MFN(Actor, getHeadlightsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setHeadlightsVisible(bool)", WRAP_MFN(Actor, setHeadlightsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool getHighBeamsVisible()", WRAP_MFN(Actor, getHighBeamsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool getFogLightsVisible()", WRAP_MFN(Actor, getFogLightsVisible), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int countBeaconProps()", WRAP_MFN(Actor, countBeaconProps), asCALL_GENERIC); ROR_ASSERT(result >= 0);
 
     // - organizational (PLEASE maintain the same ordering as 'Actor.h' and 'doc/angelscript/.../BeamClass.h')
     result = engine->RegisterObjectMethod("BeamClass", "string getTruckName()", WRAP_MFN(Actor,getTruckName), asCALL_GENERIC); ROR_ASSERT(result>=0);
