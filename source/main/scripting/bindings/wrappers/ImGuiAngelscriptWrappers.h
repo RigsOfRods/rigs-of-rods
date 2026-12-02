@@ -356,32 +356,32 @@ static unsigned ImGui_GetID(const string& n)
 
 static void ImGui_Text(const string& n)
 {
-    ImGui::Text(n.c_str());
+    ImGui::Text("%s", n.c_str());
 }
 
 static void ImGui_TextDisabled(const string& n)
 {
-    ImGui::TextDisabled(n.c_str());
+    ImGui::TextDisabled("%s", n.c_str());
 }
 
 static void ImGui_TextColored(ColourValue c, const string& n)
 {
-    ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), n.c_str());
+    ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), "%s", n.c_str());
 }
 
 static void ImGui_TextWrapped(const string& n)
 {
-    ImGui::TextWrapped(n.c_str());
+    ImGui::TextWrapped("%s", n.c_str());
 }
 
 static void ImGui_LabelText(const string& l, const string& n)
 {
-    ImGui::LabelText(l.c_str(), n.c_str());
+    ImGui::LabelText(l.c_str(), "%s", n.c_str());
 }
 
 static void ImGui_BulletText(const string& n)
 {
-    ImGui::BulletText(n.c_str());
+    ImGui::BulletText("%s", n.c_str());
 }
 
 // ---------------------------------------------------------------------------
