@@ -26,6 +26,11 @@ class ImDrawList
     void AddCircleFilled(const vector2&in center, float radius, const color&in col, int num_segments = 12);
     void AddText(const vector2&in pos, const color&in col, const string&in text);
     void AddImage(const Ogre::TexturePtr&in tex, const vector2&in p_min, const vector2&in p_max, const vector2&in uv_min, const vector2&in uv_max, const color&in col);
+    void PathClear();
+    void PathLineTo(const vector2&in pos);
+    void PathArcTo(const vector2&in center, float radius, float a_min, float a_max, int num_segments = 10);
+    void PathFillConvex(const color&in col);
+    void PathStroke(const color&in col, bool closed, float thickness = 1.f);
 }
 
 /// @}    //addtogroup Script2Game
