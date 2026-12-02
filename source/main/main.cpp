@@ -359,6 +359,7 @@ int main(int argc, char *argv[])
                         if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
                         {
                             App::GetGameContext()->SaveScene("autosave.sav");
+                            App::GetGameContext()->GetActorManager()->StoreAllOdometers(); // the vehicles are not deleted when quitting
                         }
                         App::GetConsole()->saveConfig(); // RoR.cfg
                         App::GetDiscordRpc()->Shutdown();

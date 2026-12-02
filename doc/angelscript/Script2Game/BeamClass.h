@@ -158,11 +158,12 @@ public:
 
     /**
      * @return Distance the vehicle has driven [m] (counted from the wheel speed, so spinning wheels count too).
+     *         Vehicles on wheels keep it across sessions, one value per truck file.
      */
     double getOdometerTotal();
 
     /**
-     * @return Trip meter [m].
+     * @return Trip meter [m]; also kept across sessions.
      */
     double getOdometerUser();
 
