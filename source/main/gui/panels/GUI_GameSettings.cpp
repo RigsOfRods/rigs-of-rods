@@ -722,7 +722,7 @@ void GameSettings::DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, Cach
     }
 
     ImGui::AlignTextToFramePadding();
-    std::string caption = fmt::format("{}##truck_dash", entry ? entry->dname : cvar->getStr());
+    std::string caption = fmt::format("{}##default_dash{}", entry ? entry->dname : cvar->getStr(), (int)category_id); // unique ID per button
     if (ImGui::Button(caption.c_str(), ImVec2(UI_SELECTOR_WIDTH * ImGui::GetFontSize(), 0.f)))
     {
         default_dash_being_selected = category_id;
