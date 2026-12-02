@@ -21,7 +21,7 @@ string RudderDeflection(float rudderDefl)
         direction = "centre";
     else
         direction = rudderDefl > 0 ? "left" : "right";
-    return formatFloat(rudderDefl * 100, '', 0, 1) + " %% (" + direction + ")";
+    return formatFloat(rudderDefl * 100, '', 0, 1) + " % (" + direction + ")";
 }
 
 void main()
@@ -66,7 +66,7 @@ void frameStep(float dt)
                         originalScrewpropPowers.insertLast(maxForce);
 
                     ImGui::Text("Screwprop #" + formatInt(i + 1) + ":");
-                    ImGui::BulletText("Throttle: " + formatFloat(screwprop.getThrottle() * 100, '', 0, 1) + " %%");
+                    ImGui::BulletText("Throttle: " + formatFloat(screwprop.getThrottle() * 100, '', 0, 1) + " %");
                     ImGui::BulletText("Rudder deflection: " + RudderDeflection(screwprop.getRudder()));
                     ImGui::BulletText("Max force: " + formatFloat(maxForce / 1000, '', 0, 1) + " kN");
                     ImGui::BulletText("Reverser: " + YesOrNo(screwprop.getReverse()));
