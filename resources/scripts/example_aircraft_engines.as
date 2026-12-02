@@ -72,8 +72,8 @@ void frameStep(float dt)
 
                     ImGui::Text("Engine #" + formatInt(i + 1) + ":");
                     ShowEngineType(engine);
-                    ImGui::BulletText("Throttle: " + formatFloat(engine.getThrottle() * 100, '', 0, 1) + " %%");
-                    ImGui::BulletText("RPM %%: " + formatFloat(engine.getRPMPercent(), '', 0, 1) + " %%");
+                    ImGui::BulletText("Throttle: " + formatFloat(engine.getThrottle() * 100, '', 0, 1) + " %");
+                    ImGui::BulletText("RPM %: " + formatFloat(engine.getRPMPercent(), '', 0, 1) + " %");
                     ImGui::BulletText("Failed: " + YesOrNo(engine.isFailed()));
                     ImGui::BulletText("Ignition: " + YesOrNo(engine.getIgnition()));
                     ImGui::BulletText("Warmup: " + YesOrNo(engine.getWarmup()));
