@@ -116,7 +116,7 @@ void RoR::RegisterGameScriptGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "float getGroundHeight(vector3 &in)", WRAP_MFN(GameScript, getGroundHeight), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float getWaterHeight()", WRAP_MFN(GameScript, getWaterHeight), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setWaterHeight(float)", WRAP_MFN(GameScript, setWaterHeight), asCALL_GENERIC); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("GameScriptClass", "void spawnObject(const string &in, const string &in, vector3 &in, vector3 &in, const string &in, bool)", WRAP_MFN(GameScript, spawnObject), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void spawnObject(const string &in, const string &in, vector3 &in, vector3 &in, const string &in evHandler = string(), bool uniqMat = false)", WRAP_MFN(GameScript, spawnObject), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void moveObjectVisuals(const string &in, vector3 &in)", WRAP_MFN(GameScript, moveObjectVisuals), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void destroyObject(const string &in)", WRAP_MFN(GameScript, destroyObject), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "array<TerrainEditorObjectClassPtr@>@ getEditorObjects()", WRAP_MFN(GameScript, getEditorObjects), asCALL_GENERIC); ROR_ASSERT(result >= 0);
