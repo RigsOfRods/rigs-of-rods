@@ -157,6 +157,22 @@ public:
     float getWheelSpeed();   
 
     /**
+     * @return Distance the vehicle has driven [m] (counted from the wheel speed, so spinning wheels count too).
+     *         Vehicles on wheels keep it across sessions, one value per truck file.
+     */
+    double getOdometerTotal();
+
+    /**
+     * @return Trip meter [m]; also kept across sessions.
+     */
+    double getOdometerUser();
+
+    /**
+     * Sets the trip meter to 0 (done in the next physics step).
+     */
+    void resetOdometerUser();
+
+    /**
      * Resets the truck.
      * @param reset_position true if you want to keep the truck at the current position.
      *        (otherwise, it will be moved to its origin position)

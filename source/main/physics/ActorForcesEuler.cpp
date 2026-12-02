@@ -553,8 +553,11 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
     }
 
     // calculate driven distance
-    float distance_driven = fabs(ar_wheel_speed * PHYSICS_DT);
+    // a physics step adds only about 1 cm at 72 km/h: count in double, see `m_odometer_total`
+    const double distance_driven = fabs(ar_wheel_speed * PHYSICS_DT);
     m_odometer_total += distance_driven;
+    if (m_odometer_reset_request.exchange(false))
+        m_odometer_user = 0.0;
     m_odometer_user += distance_driven;
 }
 

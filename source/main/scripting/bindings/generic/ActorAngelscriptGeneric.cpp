@@ -67,6 +67,9 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool isNodeWheelTire(int)", WRAP_MFN(Actor,isNodeWheelTire), asCALL_GENERIC); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelNodeCount()", WRAP_MFN(Actor,getWheelNodeCount), asCALL_GENERIC); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getWheelSpeed()", WRAP_MFN(Actor,getWheelSpeed), asCALL_GENERIC); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "double getOdometerTotal()", WRAP_MFN(Actor, getOdometerTotal), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "double getOdometerUser()", WRAP_MFN(Actor, getOdometerUser), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "void resetOdometerUser()", WRAP_MFN(Actor, resetOdometerUser), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "void reset(bool)", WRAP_MFN(Actor,reset), asCALL_GENERIC); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getShockCount()", WRAP_MFN(Actor,getShockCount), AngelScript::asCALL_GENERIC); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getShockSpringRate(int)", WRAP_MFN(Actor,getShockSpringRate), AngelScript::asCALL_GENERIC); ROR_ASSERT(result>=0);

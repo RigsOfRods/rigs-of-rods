@@ -56,6 +56,13 @@ public:
     void           DeleteActorInternal(ActorPtr actor); //!< Do not call directly; use `GameContext::DeleteActor()`
     /// @}
 
+    /// @name Odometer: the mileage of each vehicle (by truck file), kept across sessions in 'odometers.json' (savegames folder)
+    /// @{
+    void           LoadOdometer(ActorPtr actor);  //!< On spawn: mileage and trip meter of the vehicle
+    void           StoreOdometer(ActorPtr actor); //!< Adds the distance driven since the last store; keeps the trip meter
+    void           StoreAllOdometers();           //!< All local vehicles, e.g. before quitting
+    /// @}
+
     /// @name Actor lookup
     /// @{
     const ActorPtr& GetActorById(ActorInstanceID_t actor_id);
@@ -144,6 +151,9 @@ private:
     void           ForwardCommands(ActorPtr source_actor); //!< Fowards things to trailers
     void           UpdateTruckFeatures(ActorPtr vehicle, float dt);
     void           CalcFreeForces();                             //!< Apply FreeForces - intentionally as a separate pass over all actors
+    bool           HasOdometer(const ActorPtr& actor);
+    void           LoadOdometerFile();
+    void           SaveOdometerFile();
 
     // Networking
     std::map<int, std::set<int>> m_stream_mismatches; //!< Networking: A set of streams without a corresponding actor in the actor-array for each stream source
@@ -164,6 +174,15 @@ private:
     float               m_total_sim_time         = 0.f;
     FreeForceVec_t      m_free_forces;                    //!< Global forces added ad-hoc by scripts
     FreeForceID_t       m_free_force_next_id     = 0;     //!< Unique ID for each FreeForce
+
+    // Odometer
+    struct OdometerRecord
+    {
+        double total_m = 0.0;
+        double trip_m = 0.0;
+    };
+    std::map<std::string, OdometerRecord> m_odometers; //!< By truck file name
+    bool                m_odometers_loaded       = false;
 
     // Utils
     std::unique_ptr<ThreadPool> m_sim_thread_pool;
