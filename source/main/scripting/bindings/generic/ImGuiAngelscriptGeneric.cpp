@@ -49,7 +49,13 @@ void RoR::RegisterImGuiGenericBindings(AngelScript::asIScriptEngine* engine)
     engine->RegisterObjectMethod("ImDrawList", "void AddCircle(const vector2&in center, float radius, const color&in col, int num_segments = 12, float thickness = 1.f)", WRAP_OBJ_FIRST(ImDrawList_AddCircle), asCALL_GENERIC);
     engine->RegisterObjectMethod("ImDrawList", "void AddCircleFilled(const vector2&in center, float radius, const color&in col, int num_segments = 12)", WRAP_OBJ_FIRST(ImDrawList_AddCircleFilled), asCALL_GENERIC);
     engine->RegisterObjectMethod("ImDrawList", "void AddText(const vector2&in pos, const color&in col, const string&in text)", WRAP_OBJ_FIRST(ImDrawList_AddText), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void AddText(const vector2&in pos, const color&in col, const string&in text, float font_size)", WRAP_OBJ_FIRST(ImDrawList_AddTextSized), asCALL_GENERIC);
     engine->RegisterObjectMethod("ImDrawList", "void AddImage(const Ogre::TexturePtr&in tex, const vector2&in p_min, const vector2&in p_max, const vector2&in uv_min, const vector2&in uv_max, const color&in col)", WRAP_OBJ_FIRST(ImDrawList_AddImage), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void PathClear()", WRAP_OBJ_FIRST(ImDrawList_PathClear), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void PathLineTo(const vector2&in pos)", WRAP_OBJ_FIRST(ImDrawList_PathLineTo), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void PathArcTo(const vector2&in center, float radius, float a_min, float a_max, int num_segments = 10)", WRAP_OBJ_FIRST(ImDrawList_PathArcTo), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void PathFillConvex(const color&in col)", WRAP_OBJ_FIRST(ImDrawList_PathFillConvex), asCALL_GENERIC);
+    engine->RegisterObjectMethod("ImDrawList", "void PathStroke(const color&in col, bool closed, float thickness = 1.f)", WRAP_OBJ_FIRST(ImDrawList_PathStroke), asCALL_GENERIC);
     // FUNCTIONS (namespace ImGui)
     engine->SetDefaultNamespace("ImGui");
 
@@ -193,6 +199,7 @@ void RoR::RegisterImGuiGenericBindings(AngelScript::asIScriptEngine* engine)
 
     // Widgets: Sliders (tip: ctrl+click on a slider to input with keyboard. manually input values aren't clamped, can go off-bounds)
     engine->RegisterGlobalFunction("bool SliderFloat(const string&in, float&inout, float = 0.0f, float = 0.0f)", WRAP_FN(ImGui_SliderFloat), asCALL_GENERIC);
+    engine->RegisterGlobalFunction("bool SliderFloat(const string&in, float&inout, float, float, const string&in)", WRAP_FN(ImGui_SliderFloatFormat), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderFloat2(const string&in, vector2&inout, float, float)", WRAP_FN(ImGui_SliderFloat2), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderFloat3(const string&in, vector3&inout, float, float)", WRAP_FN(ImGui_SliderFloat3), asCALL_GENERIC);
     engine->RegisterGlobalFunction("bool SliderInt(const string&in, int&inout, int = 0, int = 0)", WRAP_FN(ImGui_SliderInt), asCALL_GENERIC);

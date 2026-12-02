@@ -18,7 +18,10 @@ public:
 
     /// add font from ogre .fontdef file
     /// must be called before first show() or followed by rebuildFontTexture()
-    ImFont* addFont(const String& name, const String& group OGRE_RESOURCE_GROUP_INIT, float size_scale = 1.f);
+    /// RIGSOFRODS: 'glyph_ranges' (zero terminated, must stay valid until the font texture is built) replaces the
+    /// code point ranges of the font definition
+    ImFont* addFont(const String& name, const String& group OGRE_RESOURCE_GROUP_INIT, float size_scale = 1.f,
+                    const ImWchar* glyph_ranges = nullptr);
 
     /// RIGSOFRODS: re-create the font texture after fonts were changed (i.e. `io.Fonts->Clear()` + `addFont()`)
     void rebuildFontTexture();

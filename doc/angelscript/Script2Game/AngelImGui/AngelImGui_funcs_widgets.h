@@ -55,6 +55,7 @@ namespace AngelImGui { // Dummy namespace, just to distinguish AngelScript from 
 
     // Widgets: Sliders (tip: ctrl+click on a slider to input with keyboard. manually input values aren't clamped, can go off-bounds)
     bool SliderFloat(const string&in, float&inout, float = 0.0f, float = 0.0f);                           
+    bool SliderFloat(const string&in, float&inout, float, float, const string&in format); // format with exactly one float conversion, e.g. "%.2f"; otherwise "%.3f" is used
     bool SliderFloat2(const string&in, vector2&inout, float, float);                                       
     bool SliderFloat3(const string&in, vector3&inout, float, float);                
     bool SliderInt(const string&in, int&inout, int = 0, int = 0);    
