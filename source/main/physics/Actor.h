@@ -699,8 +699,8 @@ private:
     node_t*           m_fusealge_front = nullptr;        //!< Physics attr; defined in truckfile
     node_t*           m_fusealge_back = nullptr;         //!< Physics attr; defined in truckfile
     float             m_fusealge_width = 0.f;        //!< Physics attr; defined in truckfile
-    float             m_odometer_total = 0.f;        //!< GUI state
-    float             m_odometer_user = 0.f;         //!< GUI state
+    double            m_odometer_total = 0.0;        //!< Sim state; driven distance [m]. Double: in a float the tiny per-step increments get lost after a few hundred km
+    double            m_odometer_user = 0.0;         //!< Sim state; trip meter [m]
     int               m_num_command_beams = 0;     //!< TODO: Remove! Spawner context only; likely unused feature
 
     Skidmark*         m_skid_trails[MAX_WHEELS*2] = {};
