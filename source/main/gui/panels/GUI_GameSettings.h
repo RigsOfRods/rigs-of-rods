@@ -28,6 +28,8 @@ namespace GUI {
 class GameSettings
 {
 public:
+    GameSettings();
+
     void Draw();
 
     bool IsVisible() const { return m_is_visible; }
@@ -48,10 +50,14 @@ private:
     // UI settings
     const float UI_SELECTOR_WIDTH = 17.1875f; //!< Relative to font size
     void DrawUiPresetCombo();
-    void DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, CacheCategoryId category_id, const std::string& label);
+    void DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, CacheCategoryId category_id, const std::string& label, CacheEntry* none_entry = nullptr);
     void DrawUiScaleSlider();
     CacheEntryPtr m_ui_known_dash_truck;
     CacheEntryPtr m_ui_known_dash_boat;
+    CacheEntryPtr m_ui_known_dash_airplane;
+    CacheEntryPtr m_ui_known_dash_train;
+    CacheEntryPtr m_ui_dash_none_airplane; //!< Faux "(none)" selector entry - clears the CVar, airplanes fall back to the classic overlay.
+    CacheEntryPtr m_ui_dash_none_train;    //!< Faux "(none)" selector entry - clears the CVar, trains fall back to the default truck dashboard.
     float m_ui_scale_slider_temp = 1.f;
 
     // GUI state
