@@ -639,7 +639,26 @@ namespace Hydrax
 		}
 
 		// If the camera is under the current water x/z position
-		if (getHeigth(mCamera->getDerivedPosition()) > mCamera->getDerivedPosition().y-mUnderwaterCameraSwitchDelta)
+		bool CameraUnderwater = getHeigth(mCamera->getDerivedPosition()) > mCamera->getDerivedPosition().y-mUnderwaterCameraSwitchDelta;
+
+		// Switching between the water and the underwater setup rebuilds RTTs, materials and the compositor.
+		// Don't flip back and forth every frame when the camera sits at the wave surface: after a switch,
+		// keep the current setup for at least one second (real time, also works while the simulation is paused).
+		if (CameraUnderwater != mCurrentFrameUnderwater)
+		{
+			const unsigned long now = Ogre::Root::getSingleton().getTimer()->getMilliseconds();
+			if (mUnderwaterSwitchValid && now - mUnderwaterSwitchTime < 1000)
+			{
+				CameraUnderwater = mCurrentFrameUnderwater;
+			}
+			else
+			{
+				mUnderwaterSwitchTime = now;
+				mUnderwaterSwitchValid = true;
+			}
+		}
+
+		if (CameraUnderwater)
 		{
 			mCurrentFrameUnderwater = true;
 
@@ -665,10 +684,7 @@ namespace Hydrax
 					mRttManager->remove(RttManager::RTT_REFLECTION);
 				}
 
-				if (isComponent(HYDRAX_COMPONENT_DEPTH) && isComponent(HYDRAX_COMPONENT_UNDERWATER_REFLECTIONS))
-				{
-				    mRttManager->initialize(RttManager::RTT_DEPTH_REFLECTION);
-				}
+				// (the depth reflection RTT is already initialized above - a second initialize() recreated the texture)
 
 				mMaterialManager->reload(MaterialManager::MAT_UNDERWATER);
 
@@ -759,6 +775,14 @@ namespace Hydrax
     void Hydrax::setPlanesError(const Ogre::Real &PlanesError)
     {
         mPlanesError = PlanesError;
+
+        // The depth shaders got the value when they were created, keep them in sync with the reflection/refraction planes
+        if (mCreated && isComponent(HYDRAX_COMPONENT_DEPTH))
+        {
+            mMaterialManager->setGpuProgramParameter(
+                MaterialManager::GPUP_VERTEX, MaterialManager::MAT_DEPTH,
+                "uPlanesError", static_cast<float>(PlanesError));
+        }
     }
 
     void Hydrax::_setStrength(const Ogre::Real &Strength)
@@ -921,6 +945,22 @@ namespace Hydrax
 			    MaterialManager::GPUP_FRAGMENT, MaterialManager::MAT_UNDERWATER,
 			    "uSunStrength", SunStrength);
 		}
+    }
+
+    void Hydrax::setBrightness(Ogre::Real Brightness)
+    {
+        if (Brightness == mBrightness)
+        {
+            return;
+        }
+        mBrightness = Brightness;
+        if (!mCreated)
+        {
+            return;
+        }
+        mMaterialManager->setGpuProgramParameter(
+            MaterialManager::GPUP_FRAGMENT, MaterialManager::MAT_WATER,
+            "uBrightness", mBrightness);
     }
 
     void Hydrax::setSunArea(const Ogre::Real &SunArea)

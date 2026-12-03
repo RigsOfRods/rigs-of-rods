@@ -25,6 +25,7 @@ http://www.gnu.org/copyleft/lesser.txt.
 #ifndef _Hydrax_Hydrax_H_
 #define _Hydrax_Hydrax_H_
 
+#include <functional>
 #include "Prerequisites.h"
 #include "Application.h"
 
@@ -177,6 +178,11 @@ namespace Hydrax
             @param SunStrength Sun strength
          */
         void setSunStrength(const Ogre::Real &SunStrength);
+
+        /** Overall brightness of the water surface (1 = day, <1 darkens, used for night)
+         */
+        void setBrightness(Ogre::Real Brightness);
+        inline Ogre::Real getBrightness() const { return mBrightness; }
 
         /** Set sun area
             @param SunArea Sun area
@@ -415,12 +421,43 @@ namespace Hydrax
             return mPosition;
         }
 
+        /// Terrain height lookup (world x, world z) -> height
+        typedef std::function<Ogre::Real(Ogre::Real, Ogre::Real)> TerrainHeightFunction;
+
+        /** Optional: lets the wave generator flatten the waves where the water is shallow, so that wave crests
+            don't rise over the beach and hide characters/objects standing at the shore. */
+        inline void setTerrainHeightFunction(const TerrainHeightFunction& Function)
+        {
+            mTerrainHeightFunction = Function;
+        }
+
+        inline const TerrainHeightFunction& getTerrainHeightFunction() const
+        {
+            return mTerrainHeightFunction;
+        }
+
 		/** Get current clip planes error
 		    @return Current clip planes error
 		 */
 		inline const Ogre::Real& getPlanesError() const
 		{
 			return mPlanesError;
+		}
+
+		/** Set the visibility mask of the depth map viewports (Ogre::Viewport::setVisibilityMask),
+			objects whose visibility flags do not match are not rendered into the depth maps
+			@param Mask Visibility mask (default: all objects)
+		 */
+		inline void setDepthVisibilityMask(const Ogre::uint32& Mask)
+		{
+			mDepthVisibilityMask = Mask;
+		}
+
+		/** Get the visibility mask of the depth map viewports
+		 */
+		inline const Ogre::uint32& getDepthVisibilityMask() const
+		{
+			return mDepthVisibilityMask;
 		}
 
 		/** Get the current heigth at a especified world-space point
@@ -664,6 +701,9 @@ namespace Hydrax
 		/// Current shader mode
 		MaterialManager::ShaderMode mShaderMode;
 
+		/// Terrain height lookup used to flatten the waves at the shore
+		TerrainHeightFunction mTerrainHeightFunction;
+
 		/// Device listener
 		DeviceListener mDeviceListener;
 
@@ -673,6 +713,8 @@ namespace Hydrax
         Ogre::Vector3 mPosition;
         /// Planes error, y axis clipplanes displacement
         Ogre::Real mPlanesError;
+        /// Visibility mask of the depth map viewports
+        Ogre::uint32 mDepthVisibilityMask = 0xFFFFFFFF;
 
         /// Full reflection distance param
         Ogre::Real mFullReflectionDistance;
@@ -687,6 +729,8 @@ namespace Hydrax
         Ogre::Vector3 mSunPosition;
         /// Sun strength param
         Ogre::Real mSunStrength;
+        /// Overall water brightness (night dimming)
+        Ogre::Real mBrightness = 1.f;
         /// Sun area
         Ogre::Real mSunArea;
         /// Sun color
@@ -726,6 +770,9 @@ namespace Hydrax
 
 		/// Is current frame underwater?
 		bool mCurrentFrameUnderwater;
+		/// Time of the last switch between the water and the underwater setup (Ogre root timer, ms)
+		unsigned long mUnderwaterSwitchTime = 0;
+		bool mUnderwaterSwitchValid = false;
 
         /// Our Hydrax::Mesh pointer
         Mesh *mMesh;
