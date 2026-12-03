@@ -34,6 +34,19 @@
 using namespace RoR;
 using namespace GUI;
 
+GameSettings::GameSettings()
+{
+    // Airplane and train dashboards are optional, so their selectors offer a faux "(none)" entry on top.
+    // Picking it writes its empty filename to the CVar, which restores the fallback described below.
+    m_ui_dash_none_airplane = new CacheEntry();
+    m_ui_dash_none_airplane->dname = _LC("GameSettings", "(none)");
+    m_ui_dash_none_airplane->description = _LC("GameSettings", "No default airplane dashboard - airplanes without their own dashboard use the classic overlay.");
+
+    m_ui_dash_none_train = new CacheEntry();
+    m_ui_dash_none_train->dname = _LC("GameSettings", "(none)");
+    m_ui_dash_none_train->description = _LC("GameSettings", "No default train dashboard - trains without their own dashboard use the default truck dashboard.");
+}
+
 void GameSettings::Draw()
 {
     const int flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar;
@@ -370,8 +383,8 @@ void GameSettings::DrawUiSettings()
 
     this->DrawUiDefaultDashboard(m_ui_known_dash_truck, App::ui_default_truck_dash, CID_DashboardsTruck, _LC("GameSettings", "Default truck dashboard"));
     this->DrawUiDefaultDashboard(m_ui_known_dash_boat, App::ui_default_boat_dash, CID_DashboardsBoat, _LC("GameSettings", "Default boat dashboard"));
-    this->DrawUiDefaultDashboard(m_ui_known_dash_airplane, App::ui_default_airplane_dash, CID_DashboardsAirplane, _LC("GameSettings", "Default airplane dashboard"));
-    this->DrawUiDefaultDashboard(m_ui_known_dash_train, App::ui_default_train_dash, CID_DashboardsTrain, _LC("GameSettings", "Default train dashboard"));
+    this->DrawUiDefaultDashboard(m_ui_known_dash_airplane, App::ui_default_airplane_dash, CID_DashboardsAirplane, _LC("GameSettings", "Default airplane dashboard"), m_ui_dash_none_airplane.GetRef());
+    this->DrawUiDefaultDashboard(m_ui_known_dash_train, App::ui_default_train_dash, CID_DashboardsTrain, _LC("GameSettings", "Default train dashboard"), m_ui_dash_none_train.GetRef());
 
     this->DrawUiScaleSlider();
 
@@ -716,7 +729,7 @@ void GameSettings::DrawUiPresetCombo()
     ImGui::PopID(); //"uiPreset"
 }
 
-void GameSettings::DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, CacheCategoryId category_id, const std::string& label)
+void GameSettings::DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, CacheCategoryId category_id, const std::string& label, CacheEntry* none_entry)
 {
     if (!entry || entry->fname != cvar->getStr())
     {
@@ -731,17 +744,9 @@ void GameSettings::DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, Cach
     if (ImGui::Button(caption.c_str(), ImVec2(UI_SELECTOR_WIDTH * ImGui::GetFontSize(), 0.f)))
     {
         default_dash_being_selected = category_id;
-        if (category_id == CID_DashboardsAirplane || category_id == CID_DashboardsTrain)
+        if (none_entry)
         {
-            // Optional dashboards: offer a faux "(none)" entry on top (same trick as the default skin).
-            // Its empty filename is written to the CVar, which restores the classic behaviour.
-            if (!m_ui_dash_none_entry)
-            {
-                m_ui_dash_none_entry = new CacheEntry();
-                m_ui_dash_none_entry->dname = _LC("GameSettings", "(none)");
-                m_ui_dash_none_entry->description = _LC("GameSettings", "No default dashboard - airplanes use the classic overlay, trains the truck dashboard.");
-            }
-            App::GetGuiManager()->MainSelector.Show(LT_DashBoard, "", m_ui_dash_none_entry); // Intentionally not using MSG_ (it can't pass the faux entry)
+            App::GetGuiManager()->MainSelector.Show(LT_DashBoard, "", none_entry); // Intentionally not using MSG_ (it can't pass the faux entry)
         }
         else
         {
