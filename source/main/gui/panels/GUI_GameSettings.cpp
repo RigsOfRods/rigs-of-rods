@@ -440,6 +440,11 @@ void GameSettings::DrawGraphicsSettings()
     DrawGIntSlider(App::gfx_fps_limit,       _LC("GameSettings", "FPS limit"), 0, 240);
 
     DrawGIntCheck(App::gfx_particles_mode,   _LC("GameSettings", "Enable particle gfx"));
+    DrawGCheckbox(App::gfx_heathaze,         _LC("GameSettings", "Heat haze behind jet/turboprop engines (applies on next terrain load)"));
+    if (App::gfx_particles_mode->getInt() == 0 && App::gfx_heathaze->getBool())
+    {
+        App::gfx_heathaze->setVal(false); // Heat haze is a particle effect
+    }
     DrawGIntCheck(App::gfx_skidmarks_mode,   _LC("GameSettings", "Enable skidmarks"));
 
     DrawGCheckbox(App::gfx_auto_lod,      _LC("GameSettings", "Enable automatic mesh LOD generator (Increases loading times)"));
@@ -454,7 +459,6 @@ void GameSettings::DrawGraphicsSettings()
 
     DrawGCheckbox(App::gfx_enable_videocams, _LC("GameSettings", "Render video cameras"));
     DrawGCheckbox(App::gfx_water_waves,      _LC("GameSettings", "Waves on water"));
-    DrawGCheckbox(App::gfx_heathaze,         _LC("GameSettings", "Heat haze behind jet/turboprop engines (applies on next terrain load)"));
     DrawGCheckbox(App::gfx_alt_actor_materials,      _LC("GameSettings", "Use alternate vehicle materials"));
 
     DrawGCombo(App::gfx_extcam_mode, "Exterior camera mode",

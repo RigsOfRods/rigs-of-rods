@@ -94,9 +94,15 @@ public:
     }
 };
 
+static bool IsHeatHazeEnabled()
+{
+    // Heat haze is a particle effect - off together with 'Enable particle gfx'
+    return App::gfx_heathaze->getBool() && App::gfx_particles_mode->getInt() != 0;
+}
+
 void GfxScene::SetupHeatHaze()
 {
-    if (m_heathaze_compositor || !App::gfx_heathaze->getBool())
+    if (m_heathaze_compositor || !IsHeatHazeEnabled())
         return;
 
     Ogre::Viewport* vp = App::GetAppContext()->GetViewport();
@@ -133,7 +139,7 @@ void GfxScene::SetupHeatHaze()
 
 Ogre::ParticleSystem* GfxScene::CreateHeatHazeParticle(std::string const& name, std::string const& templ)
 {
-    if (!m_heathaze_compositor || !App::gfx_heathaze->getBool())
+    if (!m_heathaze_compositor || !IsHeatHazeEnabled())
         return nullptr;
 
     Ogre::ParticleSystem* psys = nullptr;
