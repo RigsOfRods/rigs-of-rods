@@ -323,6 +323,12 @@ void Turbojet::setAfterburnThrust(float abThrust)
 
 void Turbojet::reset()
 {
+    // kill instead of stop: SoundScriptInstance::stop() would let a running start sound play to its end
+    SOUND_KILL(m_actor, m_sound_src);
+    SOUND_STOP(m_actor, m_sound_ab);
+    SOUND_MODULATE(m_actor, m_sound_thr, 0);
+    SOUND_MODULATE(m_actor, m_sound_mod, 0);
+    m_warmup = false;
     m_rpm_percent = 0;
     m_throtle = 0;
     m_propwash = 0;
