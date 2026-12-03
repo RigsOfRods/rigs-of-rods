@@ -537,7 +537,7 @@ void MainSelector::UpdateDisplayLists()
 
     App::GetCacheSystem()->Query(query);
 
-    m_selected_entry = -1;
+    m_selected_entry = (m_advertised_entry) ? 0 : -1; // keep the advertised entry selectable even if the query finds nothing
     for (CacheQueryResult const& res: query.cqy_results)
     {
         if (res.cqr_entry != m_advertised_entry)
