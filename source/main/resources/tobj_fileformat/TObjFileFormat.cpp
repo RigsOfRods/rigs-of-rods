@@ -359,6 +359,7 @@ void TObjParser::ProcessGrassLine()
     }
 
     grass.technique = Forests::ValidateGrassTech(grass.technique);
+    grass.fadetech = Forests::ValidateFadeTech(grass.fadetech);
     grass.origin_tobj_line_number = m_line_number;
     m_def->grass.push_back(grass);
 }

@@ -1390,6 +1390,9 @@ void GrassLayer::_updateShaders()
 				Pass *pass = tmpMat->getTechnique(0)->getPass(0);
 				pass->setVertexProgram(vsName);
 				GpuProgramParametersSharedPtr params = pass->getVertexProgramParameters();
+				// RoR: the shader compiler drops uniforms the generated shader doesn't use (e.g. 'camPos'
+				// without fading) - setting them must not abort the terrain loading.
+				params->setIgnoreMissingParams(true);
                 params->setNamedAutoConstant("worldViewProj", GpuProgramParameters::ACT_WORLDVIEWPROJ_MATRIX);
 				params->setNamedAutoConstant("camPos", GpuProgramParameters::ACT_CAMERA_POSITION_OBJECT_SPACE);
 				params->setNamedAutoConstant("fadeRange", GpuProgramParameters::ACT_CUSTOM, 1);

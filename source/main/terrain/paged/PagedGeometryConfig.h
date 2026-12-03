@@ -59,8 +59,25 @@ namespace Forests
         /// Grass that fades in by "growing" up out of the ground. Very effective when grass fades in against the sky, or with alpha-rejected grass.
         FADETECH_GROW = 0,
         /// Grass that fades in by slowly becoming opaque while it "grows" up out of the ground. Effective with alpha grass fading in against the sky.
-        FADETECH_ALPHAGROW = 1
+        FADETECH_ALPHAGROW = 1,
+
+        // RIGSOFRODS: Limits for checking.
+        FADETECH_MIN = 0,
+        FADETECH_MAX = 2
     };
+
+    inline FadeTechnique ValidateFadeTech(FadeTechnique src)
+    {
+        if (src >= FADETECH_MIN && src <= FADETECH_MAX)
+        {
+            return src;
+        }
+        else
+        {
+            LOG("[RoR] Invalid grass param 'fadetech', falling back to default '0' (FADETECH_GROW)");
+            return FADETECH_GROW;
+        }
+    }
 
 
 } // namespace Forests
