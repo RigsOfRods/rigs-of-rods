@@ -466,6 +466,11 @@ void Turboprop::setMaxPower(float power)
 
 void Turboprop::reset()
 {
+    // kill instead of stop: SoundScriptInstance::stop() would let a running start sound play to its end
+    SOUND_KILL(m_actor, src_id);
+    SOUND_MODULATE(m_actor, thr_id, 0);
+    SOUND_MODULATE(m_actor, mod_id, 0);
+    warmup = false;
     rpm = 0;
     throtle = 0;
     failed = false;
