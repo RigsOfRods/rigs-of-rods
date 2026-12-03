@@ -199,6 +199,7 @@ public:
     Ogre::String getFileName() { return file_name; }
     Ogre::String getGroupName() { return group_name; }
     bool isBaseTemplate() { return base_template; }
+    int getTriggerSource() const { return trigger_source; }
 
 private:
 
