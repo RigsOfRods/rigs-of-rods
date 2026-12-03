@@ -21,6 +21,7 @@
 #include "DustPool.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <Ogre.h>
 
@@ -205,16 +206,32 @@ void DustPool::AdjustDustPoolSpeedFactor(GfxActor* gfx_actor /* = nullptr */)
 
 /// The 'DeflectorPlane' affector of the water particle scripts sits at world y=0. On maps with another water level (or with waves)
 /// the particles used to fall through the water surface; this moves the plane to the current water surface.
-void DustPool::SetDeflectorHeight(Ogre::ParticleSystem* ps, float height)
+/// Returns false if the particle system has no deflector plane.
+bool DustPool::SetDeflectorHeight(Ogre::ParticleSystem* ps, float height)
 {
+    // The plane is set through a string parameter - skip it while the height hardly changes (called every frame)
+    static const Ogre::String LAST_HEIGHT_KEY = "RoR_DeflectorHeight";
+    const Ogre::Any& last = ps->getUserObjectBindings().getUserAny(LAST_HEIGHT_KEY);
+    const bool unchanged = last.has_value() && std::abs(Ogre::any_cast<float>(last) - height) < 0.01f;
+
+    bool found = false;
     for (unsigned short a = 0; a < ps->getNumAffectors(); a++)
     {
         Ogre::ParticleAffector* affector = ps->getAffector(a);
         if (affector->getType() == "DeflectorPlane")
         {
-            affector->setParameter("plane_point", "0 " + Ogre::StringConverter::toString(height) + " 0");
+            found = true;
+            if (!unchanged)
+            {
+                affector->setParameter("plane_point", "0 " + Ogre::StringConverter::toString(height) + " 0");
+            }
         }
     }
+    if (found && !unchanged)
+    {
+        ps->getUserObjectBindings().setUserAny(LAST_HEIGHT_KEY, Ogre::Any(height));
+    }
+    return found;
 }
 
 // The particle materials are unlit ('lighting off'): without this, smoke/dust/spray glow white at night.

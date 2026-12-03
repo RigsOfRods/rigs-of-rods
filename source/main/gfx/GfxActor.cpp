@@ -2046,9 +2046,10 @@ void RoR::GfxActor::UpdateCParticles()
             const float surface = water->CalcWavesHeight(pos);
             if (pos.y < surface + 5.f)
             {
-                DustPool::SetDeflectorHeight(cparticle.psys, surface);
                 // Particles born below the plane are not deflected and sink: emit from the surface instead.
-                if (pos.y < surface + 0.05f)
+                // Only for systems with a deflector plane - others may be meant to emit under water (e.g. bubbles).
+                const bool has_deflector = DustPool::SetDeflectorHeight(cparticle.psys, surface);
+                if (has_deflector && pos.y < surface + 0.05f)
                 {
                     pos.y = surface + 0.05f;
                 }
