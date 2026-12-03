@@ -404,7 +404,7 @@ Ogre::RenderWindow* AppContext::CreateCustomRenderWindow(std::string const& wind
 {
     Ogre::NameValuePairList misc;
     Ogre::ConfigOptionMap ropts = m_ogre_root->getRenderSystem()->getConfigOptions();
-    misc["FSAA"] = Ogre::StringConverter::parseInt(ropts["FSAA"].currentValue, 0);
+    misc["FSAA"] = ropts["FSAA"].currentValue;
 
     Ogre::RenderWindow* rw = Ogre::Root::getSingleton().createRenderWindow(window_name, width, height, false, &misc);
     return rw;

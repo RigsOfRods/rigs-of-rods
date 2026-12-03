@@ -55,7 +55,7 @@ bool SurveyMapTextureCreator::init(int res, int fsaa)
 {
     mTexture = Ogre::TextureManager::getSingleton().createManual(mTextureName,
         Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_2D, res, res,
-        Ogre::TU_RENDERTARGET, Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);
+        /*numMipmaps=*/0, Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);
 
     if (!mTexture)
         return false;

@@ -54,7 +54,7 @@ material managed/flexmesh_transparent/speculardamage
 			{
 					// This pass will use this 2D texture as its input
 					texture unknown.dds 2d
-					tex_coord_set 2
+					tex_coord_set 0
 			}
 		}
 		pass SpecularMapping1: Texture/managed/SpecularMapping

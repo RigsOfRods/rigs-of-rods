@@ -249,6 +249,8 @@ Mesh *GrassLoader::generateGrass_QUAD(PageInfo &page, GrassLayer *layer, const f
 	size_t offset = 0;
 	dcl->addElement(0, offset, VET_FLOAT3, VES_POSITION);
 	offset += VertexElement::getTypeSize(VET_FLOAT3);
+	dcl->addElement(0, offset, VET_FLOAT3, VES_NORMAL);
+	offset += VertexElement::getTypeSize(VET_FLOAT3);
 	dcl->addElement(0, offset, VET_COLOUR, VES_DIFFUSE);
 	offset += VertexElement::getTypeSize(VET_COLOUR);
 	dcl->addElement(0, offset, VET_FLOAT2, VES_TEXTURE_COORDINATES);
@@ -310,6 +312,7 @@ Mesh *GrassLoader::generateGrass_QUAD(PageInfo &page, GrassLayer *layer, const f
       *pReal++ = float(x1 - page.centerPoint.x);
       *pReal++ = float(y1 + scaleY);
       *pReal++ = float(z1 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 
       *((uint32*)pReal++) = color;                 //color
       *pReal++ = 0.f; *pReal++ = 0.f;              //uv
@@ -317,18 +320,21 @@ Mesh *GrassLoader::generateGrass_QUAD(PageInfo &page, GrassLayer *layer, const f
       *pReal++ = float(x2 - page.centerPoint.x);
       *pReal++ = float(y2 + scaleY);
       *pReal++ = float(z2 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
       *((uint32*)pReal++) = color;                 //color
       *pReal++ = 1.f; *pReal++ = 0.f;              //uv
 
       *pReal++ = float(x1 - page.centerPoint.x);
       *pReal++ = float(y1);
       *pReal++ = float(z1 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
       *((uint32*)pReal++) = color;                 //color
       *pReal++ = 0.f; *pReal++ = 1.f;              //uv
 
       *pReal++ = float(x2 - page.centerPoint.x);
       *pReal++ = float(y2);
       *pReal++ = float(z2 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
       *((uint32*)pReal++) = color;                 //color
       *pReal++ = 1.f; *pReal++ = 1.f;              //uv
 
@@ -414,6 +420,8 @@ Mesh *GrassLoader::generateGrass_CROSSQUADS(PageInfo &page, GrassLayer *layer, c
 	size_t offset = 0;
 	dcl->addElement(0, offset, VET_FLOAT3, VES_POSITION);
 	offset += VertexElement::getTypeSize(VET_FLOAT3);
+	dcl->addElement(0, offset, VET_FLOAT3, VES_NORMAL);
+	offset += VertexElement::getTypeSize(VET_FLOAT3);
 	dcl->addElement(0, offset, VET_COLOUR, VES_DIFFUSE);
 	offset += VertexElement::getTypeSize(VET_COLOUR);
 	dcl->addElement(0, offset, VET_FLOAT2, VES_TEXTURE_COORDINATES);
@@ -476,24 +484,28 @@ Mesh *GrassLoader::generateGrass_CROSSQUADS(PageInfo &page, GrassLayer *layer, c
 		*pReal++ = float(x1 - page.centerPoint.x);
       *pReal++ = float(y1 + scaleY);
       *pReal++ = float(z1 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 0.f; *pReal++ = 0.f;              //uv
 
 		*pReal++ = float(x2 - page.centerPoint.x);
       *pReal++ = float(y2 + scaleY);
       *pReal++ = float(z2 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 1.f; *pReal++ = 0.f;              //uv
 
 		*pReal++ = float(x1 - page.centerPoint.x);
       *pReal++ = float(y1);
       *pReal++ = float(z1 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 0.f; *pReal++ = 1.f;              //uv
 
 		*pReal++ = float(x2 - page.centerPoint.x);
       *pReal++ = float(y2);
       *pReal++ = float(z2 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 1.f; *pReal++ = 1.f;              //uv
 
@@ -526,24 +538,28 @@ Mesh *GrassLoader::generateGrass_CROSSQUADS(PageInfo &page, GrassLayer *layer, c
 		*pReal++ = float(x3 - page.centerPoint.x);
       *pReal++ = float(y3 + scaleY);
       *pReal++ = float(z3 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 0.f; *pReal++ = 0.f;              //uv
 
 		*pReal++ = float(x4 - page.centerPoint.x);
       *pReal++ = float(y4 + scaleY);
       *pReal++ = float(z4 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 1.f; *pReal++ = 0.f;              //uv
 
 		*pReal++ = float(x3 - page.centerPoint.x);
       *pReal++ = float(y3); 
       *pReal++ = float(z3 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 0.f; *pReal++ = 1.f;              //uv
 
 		*pReal++ = float(x4 - page.centerPoint.x);
       *pReal++ = float(y4);
       *pReal++ = float(z4 - page.centerPoint.z);   //pos
+      *pReal++ = 0.f; *pReal++ = 1.f; *pReal++ = 0.f; //normal (up, see GrassSubRenderState; D3D11 needs every shader input)
 		*((uint32*)pReal++) = color;                 //color
 		*pReal++ = 1.f; *pReal++ = 1.f;              //uv
 

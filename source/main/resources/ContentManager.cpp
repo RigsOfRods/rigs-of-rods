@@ -50,6 +50,7 @@
 
 #include "Utils.h"
 
+#include <OgreCodec.h>
 #include <OgreFileSystem.h>
 #include <regex>
 #include <rapidjson/stringbuffer.h>
@@ -273,6 +274,40 @@ Ogre::DataStreamPtr ContentManager::resourceLoading(const Ogre::String& name, co
 
 void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::String& group, Ogre::Resource* resource, Ogre::DataStreamPtr& dataStream)
 {
+
+    // DXT compressed DDS without mimaps (which old mods did... like Greece). AFG encountered this a long time ago.
+    // OGRE 14 only generates mipmaps for compressed textures where the render subsystem can (RSC_AUTOMIPMAP_COMPRESSED),
+    // otherwise the textures get none which results in full resolution at every distance, a grainy/shimmering mess.
+    // Older OGRE got away with it through D3DX. This costs a lot of memory btw. 
+    if (!dataStream || !Ogre::StringUtil::endsWith(name, ".dds"))
+        return;
+    Ogre::Codec* dds_codec = Ogre::Codec::getCodec("dds");
+    if (!dds_codec)
+        return;
+
+    bool decode = false;
+    Ogre::RenderSystem* rs = Ogre::Root::getSingleton().getRenderSystem();
+    if (resource && resource->getCreator() == Ogre::TextureManager::getSingletonPtr()
+        && rs && !rs->getCapabilities()->hasCapability(Ogre::RSC_AUTOMIPMAP_COMPRESSED))
+    {
+        // DDS file: magic "DDS ", header flags @8, mip count @28, pixel format flags @80, FourCC @84
+        Ogre::uint8 header[88];
+        const size_t pos = dataStream->tell();
+        const size_t got = dataStream->read(header, sizeof(header));
+        dataStream->seek(pos);
+
+        auto u32 = [&header](size_t off) { Ogre::uint32 v; std::memcpy(&v, header + off, 4); return v; };
+        const Ogre::uint32 DDSD_MIPMAPCOUNT = 0x20000, DDPF_FOURCC = 0x4;
+        if (got == sizeof(header) && std::memcmp(header, "DDS ", 4) == 0
+            && (u32(80) & DDPF_FOURCC) && std::memcmp(header + 84, "DXT", 3) == 0
+            && (!(u32(8) & DDSD_MIPMAPCOUNT) || u32(28) <= 1))
+        {
+            decode = true;
+            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed without mipmaps,"
+                " decompressing it so it gets mipmaps (mod authors: save it with mipmaps)", name, group));
+        }
+    }
+    dds_codec->setParameter("decode_enforce", decode ? "true" : "false");
 }
 
 bool ContentManager::resourceCollision(Ogre::Resource* resource, Ogre::ResourceManager* resourceManager)

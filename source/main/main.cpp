@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
 
         Ogre::TextureManager::getSingleton().createManual ("EnvironmentTexture",
             Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_CUBE_MAP, res / 4, res / 4, 0,
-            Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);
+            Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, /*fsaa=*/0); // D3D11 can't multisample cube maps (E_INVALIDARG)
         Ogre::TextureManager::getSingleton ().createManual ("Refraction",
             Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_2D, res / 2, res / 2, 0,
             Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);

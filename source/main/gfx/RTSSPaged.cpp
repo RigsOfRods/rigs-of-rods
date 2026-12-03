@@ -207,7 +207,7 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     if (!m_caster)
     {
         // Lit like the old shader: as if the blades faced straight up (sprites carry their corners in the normal,
-        // the other grass types have no normals at all). After the sprite code read it.
+        // QUAD/CROSSQUADS carry an up normal too, so D3D11 gets a NORMAL input). After the sprite code read it.
         auto normal = vsMain->resolveInputParameter(Parameter::SPC_NORMAL_OBJECT_SPACE);
         stage.assign(Vector3::UNIT_Y, normal);
     }
