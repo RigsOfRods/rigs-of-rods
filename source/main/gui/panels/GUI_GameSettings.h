@@ -54,6 +54,7 @@ private:
     CacheEntryPtr m_ui_known_dash_boat;
     CacheEntryPtr m_ui_known_dash_airplane;
     CacheEntryPtr m_ui_known_dash_train;
+    CacheEntryPtr m_ui_dash_none_entry; //!< Faux entry "(none)" offered on top of the airplane/train dashboard selector
     float m_ui_scale_slider_temp = 1.f;
 
     // GUI state

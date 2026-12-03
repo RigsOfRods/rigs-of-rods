@@ -731,8 +731,23 @@ void GameSettings::DrawUiDefaultDashboard(CacheEntryPtr& entry, CVar* cvar, Cach
     if (ImGui::Button(caption.c_str(), ImVec2(UI_SELECTOR_WIDTH * ImGui::GetFontSize(), 0.f)))
     {
         default_dash_being_selected = category_id;
-        LoaderType* payload = new LoaderType(LoaderType::LT_DashBoard);
-        App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_SELECTOR_REQUESTED, (void*)payload));
+        if (category_id == CID_DashboardsAirplane || category_id == CID_DashboardsTrain)
+        {
+            // Optional dashboards: offer a faux "(none)" entry on top (same trick as the default skin).
+            // Its empty filename is written to the CVar, which restores the classic behaviour.
+            if (!m_ui_dash_none_entry)
+            {
+                m_ui_dash_none_entry = new CacheEntry();
+                m_ui_dash_none_entry->dname = _LC("GameSettings", "(none)");
+                m_ui_dash_none_entry->description = _LC("GameSettings", "No default dashboard - airplanes use the classic overlay, trains the truck dashboard.");
+            }
+            App::GetGuiManager()->MainSelector.Show(LT_DashBoard, "", m_ui_dash_none_entry); // Intentionally not using MSG_ (it can't pass the faux entry)
+        }
+        else
+        {
+            LoaderType* payload = new LoaderType(LoaderType::LT_DashBoard);
+            App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_SELECTOR_REQUESTED, (void*)payload));
+        }
     }
     ImGui::SameLine();
     ImGui::Text("%s", label.c_str());
