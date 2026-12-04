@@ -204,6 +204,36 @@ FlexBody::FlexBody(
         }
     }
 
+    // These get rewritten every frame so make them dynamic. Writing a static buffer on D3D11 makes a temp staging
+    // buffer every time, that adds up on flexbody heavy vehicles. reorganiseBuffers() with usages is private in OGRE 14.
+    auto make_dynamic = [](VertexData* vertex_data)
+    {
+        for (VertexElementSemantic semantic : { VES_POSITION, VES_NORMAL, VES_DIFFUSE })
+        {
+            const VertexElement* elem = vertex_data->vertexDeclaration->findElementBySemantic(semantic);
+            if (!elem)
+                continue;
+            HardwareVertexBufferSharedPtr old_buf = vertex_data->vertexBufferBinding->getBuffer(elem->getSource());
+            if (old_buf->getUsage() & HBU_DETAIL_WRITE_ONLY && !(old_buf->getUsage() & HBU_GPU_TO_CPU))
+                continue; // Already dynamic (blend colour buffers from above)
+            // Keep a CPU copy, we read these back below and D3D9 can't read GPU only buffers
+            HardwareVertexBufferSharedPtr new_buf = HardwareBufferManager::getSingleton().createVertexBuffer(
+                old_buf->getVertexSize(), old_buf->getNumVertices(), HBU_CPU_TO_GPU, /*useShadowBuffer=*/true);
+            // Not copyData(), it can copy on the GPU only and leave the CPU copy empty
+            std::vector<uint8> data(old_buf->getSizeInBytes());
+            old_buf->readData(0, data.size(), data.data());
+            new_buf->writeData(0, data.size(), data.data(), /*discardWholeBuffer=*/true);
+            vertex_data->vertexBufferBinding->setBinding(elem->getSource(), new_buf);
+        }
+    };
+    if (mesh->sharedVertexData)
+        make_dynamic(mesh->sharedVertexData);
+    for (int i = 0; i < num_submeshes; i++)
+    {
+        if (!mesh->getSubMesh(i)->useSharedVertices)
+            make_dynamic(mesh->getSubMesh(i)->vertexData);
+    }
+
     //print mesh information
     //LOG("FLEXBODY Printing modififed mesh informations:");
     //printMeshInfo(ent->getMesh().get());

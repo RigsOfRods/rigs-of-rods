@@ -72,7 +72,9 @@ FlexBody* FlexFactory::CreateFlexBody(
     const std::string& mesh_name,
     const std::string& resource_group_name)
 {
-    Ogre::MeshPtr common_mesh = Ogre::MeshManager::getSingleton().load(mesh_name, resource_group_name);
+    // Keep a CPU copy like OGRE 1.x did. FlexBody reads the buffers back at spawn and D3D9 can't do that with GPU only buffers.
+    Ogre::MeshPtr common_mesh = Ogre::MeshManager::getSingleton().load(mesh_name, resource_group_name,
+        Ogre::HBU_GPU_ONLY, Ogre::HBU_GPU_ONLY, /*vertexBufferShadowed=*/true, /*indexBufferShadowed=*/true);
     const std::string mesh_unique_name = m_rig_spawner->ComposeName(fmt::format("{}_FlexBody", mesh_name).c_str(), flexbody_id);
     Ogre::MeshPtr mesh = common_mesh->clone(mesh_unique_name);
     const std::string flexbody_name = m_rig_spawner->ComposeName("Flexbody", flexbody_id);
