@@ -31,9 +31,6 @@ Please refer to https://github.com/RigsOfRods/rigs-of-rods/wiki
   `affector FireExtinguisher {	effectiveness 	1 }`
 * SocketW
   * Required for network play
-* nvidia-cg-toolkit
-  * Required for Cg shader effects which some mods use
-  * Not libre software
 * PagedGeometry
   * Required to display vegetation
 * discord_rpc
