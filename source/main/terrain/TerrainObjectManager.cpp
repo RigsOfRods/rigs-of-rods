@@ -444,7 +444,7 @@ void TerrainObjectManager::ProcessGrass(
         grassLoader->setHeightFunction(&getTerrainHeight);
 
         // render grass at first
-        grassLoader->setRenderQueueGroup(RENDER_QUEUE_MAIN-1);
+        grassLoader->setRenderQueueGroup(RENDER_QUEUE_MAIN+1); // After the terrain, blended grass edges would mix with the sky otherwise
 
         GrassLayer* grassLayer = grassLoader->addLayer(grassmat);
         grassLayer->setHeightRange(minH, maxH);

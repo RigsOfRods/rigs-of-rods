@@ -5,7 +5,7 @@ material hangarskin: RoR/Managed_Mats/BaseDiffuse
 	set $diffuse_tex hangarskindiffuse.dds
 }
 
-material hangarskintrans: RoR/Managed_Mats/Transparent
+material hangarskintrans: RoR/Managed_Mats/TransparentDiffuse
 {
 	set $diffuse_tex hangarskindiffuse.dds
 }

@@ -17,6 +17,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 #include <OgreRenderSystem.h>
 #include <OgreString.h>
 #include <OgreStringConverter.h>
+#include <OgreCodec.h>
+#include <OgreImage.h>
 
 #include "PropertyMaps.h"
 #include "PagedGeometry.h"
@@ -24,6 +26,35 @@ Permission is granted to anyone to use this software for any purpose, including 
 using namespace Ogre;
 
 namespace Forests {
+
+// RoR: OGRE 14's blitToMemory() can't decompress (1.11 could with D3DX) and some mods use DXT maps
+// (BadlandsRally Tarmac tree density). Decode those from the file instead.
+static void readMapPixels(const TexturePtr& map, const PixelBox& dst)
+{
+	if (!PixelUtil::isCompressed(map->getFormat()))
+	{
+		map->getBuffer()->blitToMemory(dst);
+		return;
+	}
+
+	Codec* dds = Codec::getCodec("dds");
+	Image img;
+	if (dds) dds->setParameter("decode_enforce", "true");
+	try
+	{
+		img.load(map->getName(), map->getGroup());
+	}
+	catch (...)
+	{
+		if (dds) dds->setParameter("decode_enforce", "false");
+		throw;
+	}
+	if (dds) dds->setParameter("decode_enforce", "false");
+
+	if (img.getWidth() != dst.getWidth() || img.getHeight() != dst.getHeight())
+		img.resize(dst.getWidth(), dst.getHeight());
+	PixelUtil::bulkPixelConversion(img.getPixelBox(), dst);
+}
 
 std::map<String, DensityMap*> DensityMap::selfList;
 
@@ -75,9 +106,8 @@ DensityMap::DensityMap(TexturePtr map, MapChannel channel)
 	assert(map.isNull() == false);
 	filter = MAPFILTER_BILINEAR;
 
-	//Add self to selfList
+	// RoR: add to selfList at the end so a failed read doesn't leave a dead pointer in the cache
 	selfKey = map->getName() + StringConverter::toString((int)channel);
-	selfList.insert(std::pair<String, DensityMap*>(selfKey, this));
 	refCount = 0;
 
 	//Get the texture buffer
@@ -89,13 +119,13 @@ DensityMap::DensityMap(TexturePtr map, MapChannel channel)
 
 	if (channel == CHANNEL_COLOR){
 		//Copy to the greyscale density map directly if no channel extraction is necessary
-		buff->blitToMemory(*pixels);
+		readMapPixels(map, *pixels);
 	} else {
 		//If channel extraction is necessary, first convert to a PF_R8G8B8A8 format PixelBox
 		//This is necessary for the code below to properly extract the desired channel
 		PixelBox tmpPixels(Box(0, 0, buff->getWidth(), buff->getHeight()), PF_R8G8B8A8);
 		tmpPixels.data = new uint8[tmpPixels.getConsecutiveSize()];
-		buff->blitToMemory(tmpPixels);
+		readMapPixels(map, tmpPixels);
 
 		//Pick out a channel from the pixel buffer
 		size_t channelOffset;
@@ -119,6 +149,8 @@ DensityMap::DensityMap(TexturePtr map, MapChannel channel)
 		//Finally, delete the temporary PF_R8G8B8A8 pixel buffer
 		delete[] static_cast<uint8*>(tmpPixels.data);
 	}
+
+	selfList.insert(std::pair<String, DensityMap*>(selfKey, this));
 }
 
 
@@ -250,9 +282,8 @@ ColorMap::ColorMap(TexturePtr map, MapChannel channel)
 	assert(map.isNull() == false);
 	filter = MAPFILTER_BILINEAR;
 
-	//Add self to selfList
+	// RoR: add to selfList at the end so a failed read doesn't leave a dead pointer in the cache
 	selfKey = map->getName() + StringConverter::toString((int)channel);
-	selfList.insert(std::pair<String, ColorMap*>(selfKey, this));
 	refCount = 0;
 
 	//Get the texture buffer
@@ -269,13 +300,13 @@ ColorMap::ColorMap(TexturePtr map, MapChannel channel)
 
 	if (channel == CHANNEL_COLOR){
 		//Copy to the color map directly if no channel extraction is necessary
-		buff->blitToMemory(*pixels);
+		readMapPixels(map, *pixels);
 	} else {
 		//If channel extraction is necessary, first convert to a PF_R8G8B8A8 format PixelBox
 		//This is necessary for the code below to properly extract the desired channel
 		PixelBox tmpPixels(Box(0, 0, buff->getWidth(), buff->getHeight()), PF_R8G8B8A8);
 		tmpPixels.data = new uint8[tmpPixels.getConsecutiveSize()];
-		buff->blitToMemory(tmpPixels);
+		readMapPixels(map, tmpPixels);
 
 		//Pick out a channel from the pixel buffer
 		size_t channelOffset;
@@ -302,6 +333,8 @@ ColorMap::ColorMap(TexturePtr map, MapChannel channel)
 		//Finally, delete the temporary PF_R8G8B8A8 pixel buffer
 		delete[] static_cast<uint8*>(tmpPixels.data);
 	}
+
+	selfList.insert(std::pair<String, ColorMap*>(selfKey, this));
 }
 
 //Returns the color map value at the given location

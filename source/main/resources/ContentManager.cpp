@@ -33,6 +33,7 @@
 #include "SkinFileFormat.h"
 #include "Language.h"
 #include "PlatformUtils.h"
+#include "RTSSManager.h"
 
 #include "CacheSystem.h"
 
@@ -285,12 +286,19 @@ void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::
     if (!dds_codec)
         return;
 
-    bool decode = false;
+    // Only texture loads. PropertyMaps.cpp sets the flag itself for density maps and we can't reset it here.
+    if (!resource || resource->getCreator() != Ogre::TextureManager::getSingletonPtr())
+        return;
+
+    // Also DXT where the size isn't a multiple of 4. D3D11 refuses those, D3D9 was fine with them (Community Map's chainlink fence).
     Ogre::RenderSystem* rs = Ogre::Root::getSingleton().getRenderSystem();
-    if (resource && resource->getCreator() == Ogre::TextureManager::getSingletonPtr()
-        && rs && !rs->getCapabilities()->hasCapability(Ogre::RSC_AUTOMIPMAP_COMPRESSED))
+    const bool check_mips = rs && !rs->getCapabilities()->hasCapability(Ogre::RSC_AUTOMIPMAP_COMPRESSED);
+    const bool check_size = rs && rs->getName() == "Direct3D11 Rendering Subsystem";
+
+    bool decode = false;
+    if (check_mips || check_size)
     {
-        // DDS file: magic "DDS ", header flags @8, mip count @28, pixel format flags @80, FourCC @84
+        // DDS header offsets. 8 flags, 12 height, 16 width, 28 mip count, 80 pixel format flags, 84 FourCC
         Ogre::uint8 header[88];
         const size_t pos = dataStream->tell();
         const size_t got = dataStream->read(header, sizeof(header));
@@ -298,13 +306,19 @@ void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::
 
         auto u32 = [&header](size_t off) { Ogre::uint32 v; std::memcpy(&v, header + off, 4); return v; };
         const Ogre::uint32 DDSD_MIPMAPCOUNT = 0x20000, DDPF_FOURCC = 0x4;
-        if (got == sizeof(header) && std::memcmp(header, "DDS ", 4) == 0
-            && (u32(80) & DDPF_FOURCC) && std::memcmp(header + 84, "DXT", 3) == 0
-            && (!(u32(8) & DDSD_MIPMAPCOUNT) || u32(28) <= 1))
+        const bool is_dxt = got == sizeof(header) && std::memcmp(header, "DDS ", 4) == 0
+            && (u32(80) & DDPF_FOURCC) && std::memcmp(header + 84, "DXT", 3) == 0;
+        if (is_dxt && check_mips && (!(u32(8) & DDSD_MIPMAPCOUNT) || u32(28) <= 1))
         {
             decode = true;
             LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed without mipmaps,"
                 " decompressing it so it gets mipmaps (mod authors: save it with mipmaps)", name, group));
+        }
+        else if (is_dxt && check_size && (u32(16) % 4 != 0 || u32(12) % 4 != 0))
+        {
+            decode = true;
+            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed with a size of {}x{}, not a"
+                " multiple of 4 as D3D11 requires - decompressing it (mod authors: resize it)", name, group, u32(16), u32(12)));
         }
     }
     dds_codec->setParameter("decode_enforce", decode ? "true" : "false");
@@ -322,8 +336,46 @@ bool ContentManager::resourceCollision(Ogre::Resource* resource, Ogre::ResourceM
     return false; // Instruct OGRE to drop the new resource and keep the original.
 }
 
+/// ET materials put their splat scale on Cg programs and OGRE drops those params, so grab them here for the ET rescue.
+/// Inheritance is already resolved here so derived materials (Gravel : ETTerrainMaterial) have the base passes.
+static void CollectETSplatScales(const AbstractNodeList& nodes, const std::string& material)
+{
+    for (const AbstractNodePtr& node : nodes)
+    {
+        if (node->type != ANT_OBJECT)
+            continue;
+        auto* obj = static_cast<ObjectAbstractNode*>(node.get());
+        const std::string mat = (obj->cls == "material") ? obj->name : material;
+
+        if (!mat.empty() && obj->cls == "fragment_program_ref" && obj->name.find("PSSplat") != std::string::npos)
+        {
+            Ogre::Vector2 scale(-1.f, -1.f);
+            for (const AbstractNodePtr& child : obj->children)
+            {
+                if (child->type != ANT_PROPERTY)
+                    continue;
+                auto* prop = static_cast<PropertyAbstractNode*>(child.get());
+                if (prop->name != "param_named" || prop->values.size() < 3)
+                    continue;
+                // param_named <name> <type> <value>
+                auto it = prop->values.begin();
+                const std::string name = (*it)->getValue();
+                const float value = StringConverter::parseReal((*std::next(it, 2))->getValue(), -1.f);
+                if (name == "splatScaleX") scale.x = value;
+                if (name == "splatScaleZ") scale.y = value;
+            }
+            if (scale.x > 0.f && scale.y > 0.f)
+                RTSSManager::SetETSplatScale(mat, scale);
+        }
+        CollectETSplatScales(obj->children, mat);
+    }
+}
+
 bool ContentManager::postConversion(ScriptCompiler *compiler, const AbstractNodeListPtr& nodes)
 {
+    if (nodes)
+        CollectETSplatScales(*nodes, "");
+
     // old mods break with OGRE 14 reading them as the short form (see OgreScriptCompat.h)
     std::vector<std::string> messages;
     ApplyOgre111AnimTextureCompat(nodes, messages);

@@ -67,6 +67,10 @@ public:
     /// @return True if a fallback was added.
     static bool RescueMaterial(Ogre::Material& mat);
 
+    /// ET splat scale of a material. OGRE drops the params of programs it can't run (Cg), so ContentManager
+    /// grabs them from the script.
+    static void SetETSplatScale(const std::string& material_name, Ogre::Vector2 scale);
+
     /// Shadow caster rules: invisible materials (`colour_write off`) and see-through ones (blended, no depth write -
     /// e.g. headlight beam cones) cast no shadow; alpha-tested materials get an own caster (texture + alpha test,
     /// shaded by RTSS) so their shadows keep the cut-out shapes. Applied by the material rules (see

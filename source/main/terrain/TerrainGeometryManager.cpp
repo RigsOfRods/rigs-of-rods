@@ -495,6 +495,26 @@ void TerrainGeometryManager::configureTerrainDefaults()
     }
 }
 
+/// Flat normal map for terrain layers that don't have a usable one
+static const std::string& GetFlatNormalHeightTexture()
+{
+    static const std::string name = "RoR/TerrainFlatNormalHeight";
+    if (!Ogre::TextureManager::getSingleton().resourceExists(name, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME))
+    {
+        const Ogre::uint32 size = 4;
+        Ogre::TexturePtr tex = Ogre::TextureManager::getSingleton().createManual(name,
+            ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_2D, size, size, 0, Ogre::PF_BYTE_RGBA);
+        Ogre::uint8 data[size * size * 4];
+        for (Ogre::uint32 i = 0; i < size * size; i++)
+        {
+            data[i * 4 + 0] = 128; data[i * 4 + 1] = 128; data[i * 4 + 2] = 255; // straight up
+            data[i * 4 + 3] = 0;                                                  // height
+        }
+        tex->getBuffer()->blitFromMemory(Ogre::PixelBox(size, size, 1, Ogre::PF_BYTE_RGBA, data));
+    }
+    return name;
+}
+
 // if terrain is set, we operate on the already loaded terrain
 void TerrainGeometryManager::SetupLayers(RoR::OTCPage& page, Ogre::Terrain *terrain)
 {
@@ -510,6 +530,16 @@ void TerrainGeometryManager::SetupLayers(RoR::OTCPage& page, Ogre::Terrain *terr
 
     for (OTCLayer& layer : page.layers)
     {
+        // Some terrains use the colour texture as the normal map too (BadlandsRally). That makes the ground face away
+        // from the sun so it only gets ambient. OGRE 1.11 got away with it, use a flat normal map instead.
+        if (!layer.normalheight_filename.empty()
+            && Ogre::StringUtil::match(layer.normalheight_filename, layer.diffusespecular_filename, /*caseSensitive=*/false))
+        {
+            LOG(fmt::format("[RoR|Terrain] Layer {} uses its colour texture '{}' as normal map too, using a flat normal map instead",
+                layer_idx, layer.diffusespecular_filename));
+            layer.normalheight_filename = GetFlatNormalHeightTexture();
+        }
+
         if (!terrain)
         {
             defaultimp.layerList[layer_idx].worldSize = layer.world_size;

@@ -19,6 +19,7 @@
 */
 
 #include "RTSSManager.h"
+#include "RTSSETSplat.h"
 #include "RTSSPaged.h"
 
 #include "Actor.h"
@@ -44,6 +45,7 @@ using namespace RoR;
 namespace {
 
 const char* CG_UNRUNNABLE_SCHEME = "RoR/OldCgDead"; //!< Scheme of the dead techniques of rescued materials
+std::map<std::string, Ogre::Vector2> g_et_splat_scales; //!< ET splat scales by material name
 
 const char* NO_SHADOW_CASTER_MAT = "RoR/NoShadowCaster";
 const char* SHADOW_CASTER_MAT = "RoR/ShadowCaster";
@@ -195,6 +197,34 @@ bool HasUnrunnableShaders(const Ogre::Technique* tech)
     return false;
 }
 
+/// True if a pass has no shaders but a texture layout that needs them, like a cubemap and a 2D texture on the same UV set.
+/// RTSS can't generate that and D3D11 has no fixed function to fall back to. Seen in FJ60v6, its FJ60dash shaders don't exist.
+bool HasShaderOnlyTextureLayout(const Ogre::Technique* tech)
+{
+    for (const Ogre::Pass* pass : tech->getPasses())
+    {
+        if (pass->hasVertexProgram() || pass->hasFragmentProgram())
+            continue;
+        std::map<unsigned int, int> coord_set_dims; // UV set and its size (2 or 3)
+        for (const Ogre::TextureUnitState* tus : pass->getTextureUnitStates())
+        {
+            bool generated_coords = false; // env_map or projective, no UVs needed
+            for (const auto& effect : tus->getEffects())
+                generated_coords = generated_coords || effect.second.type == Ogre::TextureUnitState::ET_ENVIRONMENT_MAP
+                    || effect.second.type == Ogre::TextureUnitState::ET_PROJECTIVE_TEXTURE;
+            if (generated_coords)
+                continue;
+            const int dims = (tus->getTextureType() == Ogre::TEX_TYPE_CUBE_MAP || tus->getTextureType() == Ogre::TEX_TYPE_3D) ? 3 : 2;
+            auto found = coord_set_dims.find(tus->getTextureCoordSet());
+            if (found == coord_set_dims.end())
+                coord_set_dims[tus->getTextureCoordSet()] = dims;
+            else if (found->second != dims)
+                return true;
+        }
+    }
+    return false;
+}
+
 /// Picks the texture unit most likely to hold the color (diffuse) texture, searching all passes of the technique:
 /// * the texture named in the material name by the Blender exporter (.../SOLID/TEX/<texture>);
 /// * the first 2D texture whose name doesn't suggest data (specular, normal, environment, damage, masks...),
@@ -281,7 +311,19 @@ public:
         // Materials created in code after loading (RTSS copies the caster setting into its technique)
         RTSSManager::SetupShadowCaster(*mat);
 
-        Ogre::Technique* tech = SGTechniqueResolverListener::handleSchemeNotFound(schemeIndex, schemeName, mat, lodIndex, rend);
+        // This can throw (type mismatch etc) and would kill every frame. Log the material and let it use its own technique.
+        Ogre::Technique* tech = nullptr;
+        try
+        {
+            tech = SGTechniqueResolverListener::handleSchemeNotFound(schemeIndex, schemeName, mat, lodIndex, rend);
+        }
+        catch (Ogre::Exception& e)
+        {
+            LOG(fmt::format("[RoR|RTSS] Shader generation failed for material '{}' (group '{}'): {}",
+                mat->getName(), mat->getGroup(), e.getDescription()));
+            RTShader::ShaderGenerator::getSingleton().removeAllShaderBasedTechniques(*mat);
+            tech = nullptr;
+        }
 
         if (tech && (tech->getNumPasses() == 0 || !tech->getPass(0)->isProgrammable()))
         {
@@ -426,6 +468,118 @@ void RTSSManager::InstallMaterialRules()
     ApplyMaterialRules("", "RoR's resource packs");
 }
 
+void RTSSManager::SetETSplatScale(const std::string& material_name, Ogre::Vector2 scale)
+{
+    g_et_splat_scales[material_name] = scale;
+}
+
+/// Rescue for ET (Editable Terrain) materials, they splat up to 9 textures with 3 coverage maps in Cg.
+/// The generic rescue would just keep a coverage map. Pass 0 does the splatting (ETSplatSubRenderState) and
+/// pass 1 multiplies ET's colour map over it. One pass would need 17 texture units with the 4 shadow cascades.
+/// ET's normal mapped lighting isn't kept.
+/// @return True if it was an ET material and got rescued.
+bool RescueETSplat(Ogre::Material& mat)
+{
+    // Check every technique, a base material can add one first (ETTerrainMaterial_PSSM)
+    Ogre::Pass* splat = nullptr;
+    Ogre::Pass* colour = nullptr;
+    for (Ogre::Technique* tech : mat.getTechniques())
+    {
+        if (tech->getSchemeName() != Ogre::MaterialManager::DEFAULT_SCHEME_NAME)
+            continue;
+        for (Ogre::Pass* pass : tech->getPasses())
+        {
+            if (!splat)
+            {
+                if (pass->hasFragmentProgram() && pass->getFragmentProgramName().find("PSSplat") != std::string::npos)
+                    splat = pass;
+            }
+            else if (!colour && pass->getParent() == splat->getParent() && pass->getNumTextureUnitStates() == 1
+                && pass->getSourceBlendFactor() == Ogre::SBF_DEST_COLOUR
+                && pass->getDestBlendFactor() == Ogre::SBF_ZERO) // scene_blend modulate
+            {
+                colour = pass; // First one only, later ones can come from a base material
+            }
+        }
+    }
+    if (!splat)
+        return false;
+
+    // Coverage maps first, then 3 splat textures per coverage map (4, 8 or 12 units)
+    const size_t num_units = splat->getNumTextureUnitStates();
+    const int num_coverage = (int)num_units / 4;
+    if (num_units % 4 != 0 || num_coverage < 1 || num_coverage > ETSplatSubRenderState::MAX_COVERAGE_MAPS)
+        return false;
+    // Coverage maps are required, splat textures can be missing (HillwayRoad_2_ground has no BMap3_DIF)
+    Ogre::uint32 splat_mask = 0;
+    for (size_t i = 0; i < num_units; i++)
+    {
+        const bool present = !splat->getTextureUnitState(i)->getTextureName().empty();
+        if (i < (size_t)num_coverage && !present)
+            return false;
+        if (i >= (size_t)num_coverage && present)
+            splat_mask |= 1u << (i - num_coverage);
+    }
+    if (splat_mask == 0)
+        return false;
+
+    Ogre::Vector2 scale(20.f, 20.f); // ET default
+    auto found = g_et_splat_scales.find(mat.getName());
+    if (found != g_et_splat_scales.end())
+        scale = found->second;
+
+    // Move the dead techniques out of the default scheme, same as the generic rescue
+    for (Ogre::Technique* dead : mat.getTechniques())
+    {
+        if (dead->getSchemeName() == Ogre::MaterialManager::DEFAULT_SCHEME_NAME)
+            dead->setSchemeName(CG_UNRUNNABLE_SCHEME);
+    }
+    RTShader::ShaderGenerator::getSingleton().removeAllShaderBasedTechniques(mat);
+
+    Ogre::Technique* tech = mat.createTechnique();
+    tech->setName("RoR/ETSplat");
+    Ogre::Pass* pass = tech->createPass();
+    pass->setLightingEnabled(true);
+    pass->setCullingMode(splat->getCullingMode());
+    for (const Ogre::TextureUnitState* src_tus : splat->getTextureUnitStates())
+    {
+        // Unset splat textures keep their unit so the indices stay the same. Can't pass an empty name, TextureManager throws.
+        Ogre::TextureUnitState* tus = src_tus->getTextureName().empty()
+            ? pass->createTextureUnitState() : pass->createTextureUnitState(src_tus->getTextureName());
+        tus->setTextureCoordSet(0);
+        RTShader::ShaderGenerator::_markNonFFP(tus); // Sampled by ETSplatSubRenderState
+    }
+
+    std::string colour_name;
+    if (colour && !colour->getTextureUnitState(0)->getTextureName().empty())
+    {
+        colour_name = colour->getTextureUnitState(0)->getTextureName();
+        Ogre::Pass* colour_pass = tech->createPass();
+        colour_pass->setLightingEnabled(false);
+        colour_pass->setSceneBlending(Ogre::SBT_MODULATE);
+        colour_pass->setDepthWriteEnabled(false);
+        colour_pass->setDepthFunction(Ogre::CMPF_LESS_EQUAL);
+        colour_pass->setCullingMode(splat->getCullingMode());
+        colour_pass->createTextureUnitState(colour_name)->setTextureCoordSet(0);
+    }
+
+    auto* srs = static_cast<ETSplatSubRenderState*>(
+        RTShader::ShaderGenerator::getSingleton().createSubRenderState(ETSplatSubRenderState::Type));
+    srs->setup(num_coverage, scale, splat_mask);
+    Ogre::MaterialPtr mat_ptr = Ogre::MaterialManager::getSingleton().getByName(mat.getName(), mat.getGroup());
+    if (!mat_ptr || !RTSSManager::AddSubRenderState(mat_ptr, 0, srs))
+    {
+        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): ET splatting could not be set up", mat.getName(), mat.getGroup()));
+        return true; // Still counts as rescued
+    }
+
+    LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): ET splatting, {} coverage maps, scale {}x{}{}{}",
+        mat.getName(), mat.getGroup(), num_coverage, scale.x, scale.y,
+        found != g_et_splat_scales.end() ? "" : " (default)",
+        colour_name.empty() ? "" : fmt::format(", colour map '{}'", colour_name)));
+    return true;
+}
+
 bool RTSSManager::RescueMaterial(Ogre::Material& mat)
 {
     Ogre::Technique* src = nullptr;
@@ -433,13 +587,25 @@ bool RTSSManager::RescueMaterial(Ogre::Material& mat)
     {
         if (tech->getSchemeName() != Ogre::MaterialManager::DEFAULT_SCHEME_NAME || tech->getNumPasses() == 0)
             continue;
-        if (!HasUnrunnableShaders(tech))
+        if (!HasUnrunnableShaders(tech) && !HasShaderOnlyTextureLayout(tech))
             return false; // Something can run, nothing to rescue
         if (!src)
             src = tech;
     }
     if (!src)
         return false;
+
+    try
+    {
+        if (RescueETSplat(mat))
+            return true;
+    }
+    catch (Ogre::Exception& e)
+    {
+        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): ET splatting failed: {}",
+            mat.getName(), mat.getGroup(), e.getDescription()));
+        return true; // Dead techniques are already out of the default scheme
+    }
 
     // The color texture may be in any pass (e.g. ET materials: pass 1 Ambient has none, it's in Splatting)
     Ogre::TextureUnitState* diffuse_src = FindDiffuseUnit(mat, src);
@@ -512,6 +678,7 @@ void RTSSManager::InstallSubRenderStates()
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new PagedFadeSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new GrassSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new SpriteSubRenderStateFactory());
+    RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new ETSplatSubRenderStateFactory());
 }
 
 bool RTSSManager::AddSubRenderState(const Ogre::MaterialPtr& mat, unsigned short pass_index, RTShader::SubRenderState* srs)

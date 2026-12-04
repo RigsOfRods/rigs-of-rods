@@ -213,7 +213,11 @@ CacheEntryPtr CacheSystem::FindEntryByFilename(LoaderType type, bool partial, co
         StringUtil::toLowerCase(fname);
         StringUtil::toLowerCase(fname_without_uid);
         StringUtil::toLowerCase(bname);
-        if (fname == filename || fname_without_uid == filename)
+        // OGRE 14 includes the zip subfolder in the name (sr-checkpoint-v1/sr-checkpoint-v1.assetpack) but mods use
+        // the plain name, so match without the folder too.
+        auto strip_dir = [](const String& s) { const size_t slash = s.find_last_of("/\\"); return (slash == String::npos) ? s : s.substr(slash + 1); };
+        if (fname == filename || fname_without_uid == filename
+            || strip_dir(fname) == filename || strip_dir(fname_without_uid) == filename)
         {
             if (bundlename == "" || bname == bundlename)
             {

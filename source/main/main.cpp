@@ -1104,7 +1104,8 @@ int main(int argc, char *argv[])
                             {
                                 SOUND_KILL(-1, SS_TRIG_MAIN_MENU);
                             }
-                            App::GetGfxScene()->GetSceneManager()->setAmbientLight(Ogre::ColourValue(0.7f, 0.7f, 0.7f));
+                            // 0.3 like with Caelum (the old default sky). 0.7 makes shadows really faint.
+                            App::GetGfxScene()->GetSceneManager()->setAmbientLight(Ogre::ColourValue(0.3f, 0.3f, 0.3f));
                             App::GetDiscordRpc()->UpdatePresence();
                             App::sim_state->setVal((int)SimState::RUNNING);
                             App::app_state->setVal((int)AppState::SIMULATION);

@@ -74,6 +74,7 @@ void BatchPage::init(PagedGeometry *geom_, const Any &data)
 	m_pSceneMgr    = m_pPagedGeom->getSceneManager();
    m_pBatchGeom   = new BatchedGeometry(m_pSceneMgr, m_pPagedGeom->getSceneNode());
    m_pBatchGeom->setVisibilityFlags(RoR::MID_SHADOW_CASTER); // RoR: no tree shadows in the far cascade
+   m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1); // RoR: see setFade()
    m_nLODLevel    = datacast;
 	m_bFadeEnabled = false;
 
@@ -195,8 +196,9 @@ void BatchPage::setFade(bool enabled, Real visibleDist, Real invisibleDist)
 			//Transparent batches should render after impostors
          m_pBatchGeom->setRenderQueueGroup(m_pPagedGeom ? m_pPagedGeom->getRenderQueue() : RENDER_QUEUE_6);
       else
-         //Opaque batches should render in the normal render queue
-         m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN);
+         //RoR: after the terrain. Leaves are blended but write depth so OGRE treats them as solid and they could
+         //draw before the terrain, then their edges blend with the sky and look blue
+         m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1);
 
 		m_fVisibleDist    = visibleDist;
 		m_fInvisibleDist  = invisibleDist;
