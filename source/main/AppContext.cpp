@@ -384,9 +384,13 @@ bool AppContext::SetUpRendering()
     LOG(fmt::format("[RoR|Startup|Rendering] Creating render window with settings:\n{}", miscParams_log.str()));
 
     // Create render window
+    const Ogre::String window_title = "Rigs of Rods version " + Ogre::String (ROR_VERSION_STRING);
+#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
+    // TODO:  WILL GO AWAY WITH SDL
+    miscParams["externalWindowHandle"] = std::to_string((size_t)MacOS_CreateWindow(width, height, window_title.c_str()));
+#endif
     m_render_window = Ogre::Root::getSingleton().createRenderWindow (
-        "Rigs of Rods version " + Ogre::String (ROR_VERSION_STRING),
-        width, height, ropts["Full Screen"].currentValue == "Yes", &miscParams);
+        window_title, width, height, ropts["Full Screen"].currentValue == "Yes", &miscParams);
     OgreBites::WindowEventUtilities::_addRenderWindow(m_render_window);
     OgreBites::WindowEventUtilities::addWindowEventListener(m_render_window, this);
 

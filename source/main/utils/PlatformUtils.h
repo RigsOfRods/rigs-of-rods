@@ -55,6 +55,12 @@ std::time_t GetFileLastModifiedTime(std::string const & path);
 
 void OpenUrlInDefaultBrowser(std::string const& url);
 
+// TODO: AT SOME POINT... THIS WILL BE HANDLED BY OGRE (SDL), AND NOT US
+#ifdef __APPLE__
+void* MacOS_CreateWindow(int width_px, int height_px, const char* title); //!< Returns NSWindow*, to be passed to OGRE
+bool MacOS_PumpEvents(); //!< Dispatches pending Cocoa events
+#endif
+
 /// @} // addtogroup Application
 
 } // namespace RoR

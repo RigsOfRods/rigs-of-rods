@@ -48,3 +48,4 @@ class RoR(ConanFile):
         bindir = os.path.join(self.build_folder, "bin")
         copy(self, "*.dll", src, bindir, False)
         copy(self, "*.so*", src, bindir, False)
+        copy(self, "*.dylib", src, bindir, False)

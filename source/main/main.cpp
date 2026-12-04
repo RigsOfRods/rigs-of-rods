@@ -365,6 +365,13 @@ int main(int argc, char *argv[])
         {
             App::GetAppContext()->PrepareProfiler();
             OgreBites::WindowEventUtilities::messagePump();
+            // TODO: WILL GO AWAY WITH SDL
+#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
+            if (MacOS_PumpEvents())
+            {
+                App::GetGameContext()->PushMessage(Message(MSG_APP_SHUTDOWN_REQUESTED));
+            }
+#endif
 
             // Halt physics (wait for async tasks to finish)
             if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)

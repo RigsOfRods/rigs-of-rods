@@ -37,6 +37,12 @@
     #include <unistd.h> // readlink()
 #endif
 
+#ifdef __APPLE__
+    #include <mach-o/dyld.h> // _NSGetExecutablePath()
+    #include <climits> // PATH_MAX
+    #include <cstdlib> // realpath()
+#endif
+
 #include <OgrePlatform.h>
 #include <OgreFileSystem.h>
 #include <string>
@@ -184,6 +190,21 @@ std::string GetUserHomeDirectory()
 
 std::string GetExecutablePath()
 {
+#ifdef __APPLE__
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string raw(size, 0);
+    if (_NSGetExecutablePath(&raw[0], &size) != 0)
+    {
+        return std::string();
+    }
+    char resolved[PATH_MAX];
+    if (realpath(raw.c_str(), resolved) == nullptr)
+    {
+        return std::string(raw.c_str());
+    }
+    return std::string(resolved);
+#else
     const int BUF_SIZE = 500;
     std::string buf_str(BUF_SIZE, 0);
     // Linux or POSIX assumed; http://stackoverflow.com/a/625523
@@ -194,11 +215,16 @@ std::string GetExecutablePath()
     }
 
     return std::move(buf_str);
+#endif // __APPLE__
 }
 
 void OpenUrlInDefaultBrowser(std::string const& url)
 {
+#ifdef __APPLE__
+    std::string buf = "open " + url;
+#else
     std::string buf = "xdg-open " + url;
+#endif
     ::system(buf.c_str());
 }
 

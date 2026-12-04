@@ -283,6 +283,12 @@ include(SourceFileUtils)
 # Expand file extensions (i.e. path/to/file.{h,cpp} becomes path/to/file.h;path/to/file.cpp)
 expand_file_extensions(SOURCE_FILES ${SOURCE_FILES})
 
+if (APPLE)
+    enable_language(OBJCXX)
+    list(APPEND SOURCE_FILES utils/MacOSWindow.mm)
+    set_source_files_properties(utils/MacOSWindow.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+endif ()
+
 # Generate source groups for use in IDEs
 source_group(TREE ${CMAKE_CURRENT_LIST_DIR} FILES ${SOURCE_FILES})
 
@@ -418,6 +424,8 @@ target_include_directories(${BINNAME} PRIVATE
 
 if (WIN32)
     set(OS_LIBS "Ws2_32")
+elseif (APPLE)
+    set(OS_LIBS "-framework Cocoa" "-framework IOKit" "-framework Carbon")
 else ()
     #  include_directories(${GTK_INCLUDE_DIRS})
     set(OS_LIBS "X11 -l${CMAKE_DL_LIBS} -lrt")
@@ -487,6 +495,10 @@ extract_pot("${SOURCE_FILES}")
 if (NOT WIN32)
     set(CFG_COMMENT_RENDERSYSTEM_D3D9 "# ")
     set(CFG_COMMENT_RENDERSYSTEM_D3D11 "# ")
+endif ()
+if (APPLE)
+    # macOS caps legacy OpenGL at 2.1; only GL3+ (4.1 core) is usable.
+    set(CFG_COMMENT_RENDERSYSTEM_GL "# ")
 endif ()
 
 if (DEFINED OGRE_PLUGIN_DIR AND NOT WIN32)
