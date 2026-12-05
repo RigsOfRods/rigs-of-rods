@@ -86,6 +86,15 @@
 
 using namespace RoR;
 
+/// Beacon lights are moved through their scene node, so each one needs its own
+static Ogre::Light* CreateBeaconLight(const std::string& name = "")
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    Ogre::Light* light = name.empty() ? sm->createLight() : sm->createLight(name);
+    sm->getRootSceneNode()->createChildSceneNode()->attachObject(light);
+    return light;
+}
+
 /* -------------------------------------------------------------------------- */
 // Prepare for loading
 /* -------------------------------------------------------------------------- */
@@ -1077,7 +1086,7 @@ void ActorSpawner::ProcessWing(RigDef::Wing & def)
                 left_flash_prop.pp_beacon_rot_rate[0]=1.0;
                 left_flash_prop.pp_beacon_type='w';
                 //light
-                left_flash_prop.pp_beacon_light[0]=App::GetGfxScene()->GetSceneManager()->createLight(this->ComposeName("left flash light @ wing", m_actor->ar_num_wings));
+                left_flash_prop.pp_beacon_light[0]=CreateBeaconLight(this->ComposeName("left flash light @ wing", m_actor->ar_num_wings));
                 left_flash_prop.pp_beacon_light[0]->setType(Ogre::Light::LT_POINT);
                 left_flash_prop.pp_beacon_light[0]->setDiffuseColour( Ogre::ColourValue(1.0, 1.0, 1.0));
                 left_flash_prop.pp_beacon_light[0]->setSpecularColour( Ogre::ColourValue(1.0, 1.0, 1.0));
@@ -1140,7 +1149,7 @@ void ActorSpawner::ProcessWing(RigDef::Wing & def)
                 right_flash_prop.pp_beacon_rot_rate[0]=1.0;
                 right_flash_prop.pp_beacon_type='w';
                 //light
-                right_flash_prop.pp_beacon_light[0]=App::GetGfxScene()->GetSceneManager()->createLight(this->ComposeName("right flash flare light @ wing", m_actor->ar_num_wings));
+                right_flash_prop.pp_beacon_light[0]=CreateBeaconLight(this->ComposeName("right flash flare light @ wing", m_actor->ar_num_wings));
                 right_flash_prop.pp_beacon_light[0]->setType(Ogre::Light::LT_POINT);
                 right_flash_prop.pp_beacon_light[0]->setDiffuseColour( Ogre::ColourValue(1.0, 1.0, 1.0));
                 right_flash_prop.pp_beacon_light[0]->setSpecularColour( Ogre::ColourValue(1.0, 1.0, 1.0));
@@ -1787,7 +1796,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
             prop.pp_beacon_rot_angle[0] = 2.0 * 3.14 * frand();
             prop.pp_beacon_rot_rate[0] = 4.0 * 3.14 + frand() - 0.5;
             /* the light */
-            auto pp_beacon_light = App::GetGfxScene()->GetSceneManager()->createLight();
+            auto pp_beacon_light = CreateBeaconLight();
             pp_beacon_light->setType(Ogre::Light::LT_SPOTLIGHT);
             pp_beacon_light->setDiffuseColour(def.special_prop_beacon.color);
             pp_beacon_light->setSpecularColour(def.special_prop_beacon.color);
@@ -1819,7 +1828,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
             prop.pp_beacon_rot_rate[0] = 1.0;
             prop.pp_beacon_type = 'r';
             //the light
-            auto pp_beacon_light=App::GetGfxScene()->GetSceneManager()->createLight();//propname);
+            auto pp_beacon_light=CreateBeaconLight();//propname);
             pp_beacon_light->setType(Ogre::Light::LT_POINT);
             pp_beacon_light->setDiffuseColour( Ogre::ColourValue(1.0, 0.0, 0.0));
             pp_beacon_light->setSpecularColour( Ogre::ColourValue(1.0, 0.0, 0.0));
@@ -1855,7 +1864,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
                 prop.pp_beacon_rot_rate[k] = 4.0 * 3.14 + frand() - 0.5;
                 prop.pp_beacon_bbs[k] = nullptr;
                 //the light
-                prop.pp_beacon_light[k]=App::GetGfxScene()->GetSceneManager()->createLight();
+                prop.pp_beacon_light[k]=CreateBeaconLight();
                 prop.pp_beacon_light[k]->setType(Ogre::Light::LT_SPOTLIGHT);
                 if (k>1)
                 {

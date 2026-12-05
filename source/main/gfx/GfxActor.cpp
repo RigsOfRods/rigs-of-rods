@@ -188,6 +188,8 @@ RoR::GfxActor::~GfxActor()
                 }
                 if (prop.pp_beacon_light[k])
                 {
+                    if (Ogre::SceneNode* light_node = prop.pp_beacon_light[k]->getParentSceneNode())
+                        App::GetGfxScene()->GetSceneManager()->destroySceneNode(light_node);
                     App::GetGfxScene()->GetSceneManager()->destroyLight(prop.pp_beacon_light[k]);
                 }
             }
