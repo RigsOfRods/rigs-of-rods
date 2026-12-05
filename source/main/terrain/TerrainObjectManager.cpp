@@ -652,6 +652,8 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         if (mo->getEntity())
         {
             mo->getEntity()->setCastShadows(odef->header.cast_shadows);
+            if (mo->getEntity()->getMesh()->getBoundingSphereRadius() > GfxScene::HUGE_OBJECT_RADIUS)
+                mo->getEntity()->setListener(App::GetGfxScene()->GetCameraLightsListener());
             // 0 = unlimited; otherwise scaled by the LOD range factor (gfx_lod_range)
             mo->getEntity()->setRenderingDistance(rendering_distance * Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f));
             m_mesh_objects.push_back(mo);

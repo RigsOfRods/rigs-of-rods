@@ -316,6 +316,23 @@ bool TerrainGeometryManager::InitTerrain(std::string otc_filename)
     App::GetGuiManager()->LoadingWindow.SetProgress(44, _L("Loading terrain pages ..."));
     m_ogre_terrain_group->loadAllTerrains(true);
 
+    // Big terrain chunks get the lights nearest the camera, like huge terrain objects (see CameraLightsListener)
+    TerrainGroup::TerrainIterator chunk_it = m_ogre_terrain_group->getTerrainIterator();
+    while (chunk_it.hasMoreElements())
+    {
+        Ogre::Terrain* page = chunk_it.getNext()->instance;
+        if (!page)
+            continue;
+        for (Ogre::Node* node : page->_getRootSceneNode()->getChildren())
+        {
+            for (Ogre::MovableObject* chunk : static_cast<Ogre::SceneNode*>(node)->getAttachedObjects())
+            {
+                if (chunk->getBoundingRadius() > GfxScene::HUGE_OBJECT_RADIUS)
+                    chunk->setListener(App::GetGfxScene()->GetCameraLightsListener());
+            }
+        }
+    }
+
     Ogre::Terrain* terrain = m_ogre_terrain_group->getTerrain(0, 0);
 
     if (terrain == nullptr)

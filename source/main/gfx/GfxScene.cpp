@@ -221,6 +221,29 @@ void GfxScene::ClearScene()
     m_gfx_freebeams_grouping_node = m_scene_manager->getRootSceneNode()->createChildSceneNode("FreeBeam Visuals");
 }
 
+const Ogre::LightList* CameraLightsListener::objectQueryLights(const Ogre::MovableObject* obj)
+{
+    // TODO: This feels like more of a hack than a proper solution, but it works for now. I think.
+    // Rebuilt once per frame with shadow casters (the sun) first, then nearest to the camera
+    const unsigned long frame = Ogre::Root::getSingleton().getNextFrameNumber();
+    if (frame != m_frame)
+    {
+        m_frame = frame;
+        m_lights = App::GetGfxScene()->GetSceneManager()->_getLightsAffectingFrustum(); // terrain chunks have no manager
+        const Ogre::Vector3 cam_pos = App::GetCameraManager()->GetCameraNode()->_getDerivedPosition();
+        std::stable_sort(m_lights.begin(), m_lights.end(), [&](const Ogre::Light* a, const Ogre::Light* b)
+        {
+            if (a->getCastShadows() != b->getCastShadows())
+                return a->getCastShadows();
+            const bool a_dir = a->getType() == Ogre::Light::LT_DIRECTIONAL, b_dir = b->getType() == Ogre::Light::LT_DIRECTIONAL;
+            if (a_dir != b_dir)
+                return a_dir;
+            return a->getDerivedPosition().squaredDistance(cam_pos) < b->getDerivedPosition().squaredDistance(cam_pos);
+        });
+    }
+    return &m_lights;
+}
+
 void GfxScene::Init()
 {
     ROR_ASSERT(!m_scene_manager);
