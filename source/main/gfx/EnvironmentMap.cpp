@@ -51,11 +51,12 @@ void RoR::GfxEnvmap::SetupEnvMap()
         m_cameras[face]->setProjectionType(Ogre::PT_PERSPECTIVE);
         m_cameras[face]->setFOVy(Ogre::Degree(90));
         m_cameras[face]->setNearClipDistance(0.1f);
-        m_cameras[face]->setFarClipDistance(App::GetCameraManager()->GetCamera()->getFarClipDistance());
+        m_cameras[face]->setFarClipDistance(500.f); // Far objects are invisible in the small cube map, and each face draws them again
 
         Ogre::Viewport* v = m_render_targets[face]->addViewport(m_cameras[face]);
         v->setMaterialScheme(Ogre::MSN_SHADERGEN);
         v->setOverlaysEnabled(false);
+        v->setShadowsEnabled(false); // Otherwise every face renders all shadow cascades again
         v->setClearEveryFrame(true);
         v->setBackgroundColour(App::GetCameraManager()->GetCamera()->getViewport()->getBackgroundColour());
         m_render_targets[face]->setAutoUpdated(false);
