@@ -2394,16 +2394,10 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light->setCastShadows(false);
         }
     }
+    // Tail lights, blinkers, side lights and user flares are billboards only and lights are capped per object
     if ((App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::ALL_VEHICLES_ALL_LIGHTS) && size > 0.001 && !is_placeholder)
     {
-        if (flare.fl_type == FlareType::TAIL_LIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
-        }
-        else if (flare.fl_type == FlareType::REVERSE_LIGHT)
+        if (flare.fl_type == FlareType::REVERSE_LIGHT)
         {
             flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
             flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
@@ -2416,27 +2410,6 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
             flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
             flare.light->setAttenuation(10.0, 1.0, 0, 0);
-        }
-        else if (flare.fl_type == FlareType::BLINKER_LEFT || (flare.fl_type == FlareType::BLINKER_RIGHT))
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 0));
-            flare.light->setAttenuation(10.0, 1, 1, 0);
-        }
-        else if (flare.fl_type == FlareType::USER)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(1.0, 1.0, 1, 0.2);
-        }
-        else if (flare.fl_type == FlareType::SIDELIGHT)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(5.0, 1.0, 1, 0.2);
         }
     }
 

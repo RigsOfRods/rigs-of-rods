@@ -731,8 +731,8 @@ struct ShadowPreset
 const ShadowPreset SHADOW_PRESETS[] = {
     { { 1024, 1024,  512,  512 }, 150.f, 1, 2, "pcf4"  }, // Low
     { { 2048, 1024, 1024, 1024 }, 250.f, 2, 3, "pcf4"  }, // Medium
-    { { 2048, 2048, 2048, 1024 }, 400.f, 2, 3, "pcf16" }, // High
-    { { 4096, 4096, 2048, 2048 }, 600.f, 2, 4, "pcf16" }, // Ultra
+    { { 2048, 2048, 2048, 1024 }, 400.f, 3, 3, "pcf16" }, // High
+    { { 4096, 4096, 2048, 2048 }, 600.f, 3, 4, "pcf16" }, // Ultra
 };
 
 /// Limits grass and batched trees to the nearer shadow cascades (see ShadowPreset)
