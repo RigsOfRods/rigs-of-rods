@@ -475,7 +475,8 @@ void TerrainGeometryManager::configureTerrainDefaults()
 
     // Enable multiple lights in RTSS Terrain.
     // See https://ogrecave.github.io/ogre/api/13/class_ogre_1_1_r_t_shader_1_1_render_state.html#acb10ca9d88182aa3051086c5acee656f for light types 
-    static_cast<TerrainMaterialGeneratorA*>(terrainOptions->getDefaultMaterialGenerator().get())->getMainRenderState()->setLightCount(16);
+    if (auto* generator = dynamic_cast<TerrainMaterialGeneratorA*>(terrainOptions->getDefaultMaterialGenerator().get()))
+        generator->getMainRenderState()->setLightCount(16);
     terrainOptions->setLayerBlendMapSize   (m_spec->layer_blendmap_size);
     terrainOptions->setCompositeMapSize    (m_spec->composite_map_size);
     terrainOptions->setCompositeMapDistance(m_spec->composite_map_distance * lod_range); // gfx_lod_range
