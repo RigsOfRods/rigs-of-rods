@@ -21,15 +21,15 @@ Components=Foam|Depth|Smooth|Caustics|Underwater|UnderwaterReflections
 <float>FoamTransparency=1
 
 #Depth parameters
-<float>DepthLimit=70
-<float>DistLimit=90
+<float>DepthLimit=20
+<float>DistLimit=70
 
 #Smooth transitions parameters
 <float>SmoothPower=5
 
 #Caustics parameters
 <float>CausticsScale=8.5
-<float>CausticsPower=5.5
+<float>CausticsPower=5
 <float>CausticsEnd=0.7
 
 #God rays parameters
