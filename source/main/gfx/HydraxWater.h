@@ -48,6 +48,7 @@ public:
     void UpdateWater() override;
     bool GetWaveHeightAt(float x, float z, float& out_height) override;
     float GetMaxWaveAmplitude() override;
+    void SetSurveyMapRenderMode(bool active) override;
 
     Hydrax::Hydrax* GetHydrax() { return mHydrax; }
 
@@ -98,6 +99,13 @@ protected:
     std::unique_ptr<std::atomic<uint64_t>[]> mCellMaxCache;
     size_t mCellMaxCacheSize = 0;
     float mDeepMargin = 6.f; //!< Terrain this far below the water does not influence the waves (the fade distance of the wave height)
+
+    /// Survey map: flat stand-in for the water (the Hydrax projected grid only covers what the main camera sees)
+    Ogre::SceneNode* mMapPlaneNode = nullptr;
+    Ogre::Entity* mMapPlaneEntity = nullptr;
+    Ogre::MaterialPtr mMapPlaneMaterial;
+    Ogre::String mMapPlaneMeshName;
+    bool mMapPlaneHydraxWasVisible = true;
 
     Hydrax::Hydrax* mHydrax;
     float waveHeight;

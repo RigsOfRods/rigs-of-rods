@@ -57,6 +57,18 @@ HydraxWater::HydraxWater(float water_height, Ogre::String conf_file):
 
 HydraxWater::~HydraxWater()
 {
+    if (mMapPlaneNode != nullptr)
+    {
+        Ogre::SceneManager* scm = App::GetGfxScene()->GetSceneManager();
+        mMapPlaneNode->detachAllObjects();
+        scm->destroySceneNode(mMapPlaneNode);
+        scm->destroyEntity(mMapPlaneEntity);
+        Ogre::MeshManager::getSingleton().remove(mMapPlaneMeshName);
+        Ogre::MaterialManager::getSingleton().remove(mMapPlaneMaterial->getHandle());
+        mMapPlaneNode = nullptr;
+        mMapPlaneEntity = nullptr;
+    }
+
     // ~Hydrax() calls remove() and also deletes the module (ProjectedGrid) and its noise (Perlin)
     delete mHydrax;
     mHydrax = nullptr;
@@ -249,6 +261,70 @@ void HydraxWater::ResetToMapDefaults()
     if (d.has_noise && waternoise != nullptr)
     {
         waternoise->setOptions(d.noise);
+    }
+}
+
+void HydraxWater::SetSurveyMapRenderMode(bool active)
+{
+    if (mHydrax == nullptr || !mHydrax->isCreated())
+        return;
+
+    Ogre::SceneManager* scm = App::GetGfxScene()->GetSceneManager();
+    if (active && mMapPlaneNode == nullptr)
+    {
+        // A plane over the whole terrain (and some margin) at the water level, drawn semi-transparent over the sea bed
+        static int counter = 0;
+        counter++;
+        const Ogre::Vector3 terrn_size = App::GetGameContext()->GetTerrain()->getMaxTerrainSize();
+        const float size = std::max(terrn_size.x, terrn_size.z) * 3.f;
+        mMapPlaneMeshName = "HydraxSurveyMapPlane-" + Ogre::StringConverter::toString(counter);
+        Ogre::MeshManager::getSingleton().createPlane(mMapPlaneMeshName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+            Ogre::Plane(Ogre::Vector3::UNIT_Y, 0.f), size, size, 1, 1, /*normals:*/true, 1, 1.f, 1.f, Ogre::Vector3::UNIT_Z);
+
+        mMapPlaneMaterial = Ogre::MaterialManager::getSingleton().create(mMapPlaneMeshName + "-mat", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+        Ogre::Pass* pass = mMapPlaneMaterial->getTechnique(0)->getPass(0);
+        pass->setLightingEnabled(false);
+        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+        pass->setDepthWriteEnabled(false);
+        pass->setCullingMode(Ogre::CULL_NONE);
+        pass->createTextureUnitState(); // color set below
+
+        mMapPlaneEntity = scm->createEntity(mMapPlaneMeshName);
+        mMapPlaneEntity->setMaterial(mMapPlaneMaterial);
+        mMapPlaneEntity->setCastShadows(false);
+        mMapPlaneEntity->setRenderQueueGroup(Ogre::RENDER_QUEUE_MAIN + 1);
+        mMapPlaneNode = scm->getRootSceneNode()->createChildSceneNode();
+        mMapPlaneNode->attachObject(mMapPlaneEntity);
+        mMapPlaneNode->setVisible(false);
+        mMapPlaneNode->setPosition(terrn_size.x * 0.5f, 0.f, terrn_size.z * 0.5f);
+    }
+    if (mMapPlaneNode == nullptr)
+        return;
+
+    if (active)
+    {
+        // The Hydrax water color is meant to be seen through reflections, on the map it would be almost black: lighten it
+        const Ogre::Vector3 wc = mHydrax->getWaterColor();
+        const Ogre::ColourValue color(
+            std::min(wc.x * 1.6f + 0.05f, 1.f),
+            std::min(wc.y * 1.6f + 0.12f, 1.f),
+            std::min(wc.z * 1.6f + 0.18f, 1.f));
+        Ogre::TextureUnitState* tus = mMapPlaneMaterial->getTechnique(0)->getPass(0)->getTextureUnitState(0);
+        tus->setColourOperationEx(Ogre::LBX_SOURCE1, Ogre::LBS_MANUAL, Ogre::LBS_CURRENT, color);
+        tus->setAlphaOperation(Ogre::LBX_SOURCE1, Ogre::LBS_MANUAL, Ogre::LBS_CURRENT, 0.8f);
+
+        Ogre::Vector3 pos = mMapPlaneNode->getPosition();
+        pos.y = waterHeight;
+        mMapPlaneNode->setPosition(pos);
+
+        mMapPlaneHydraxWasVisible = mHydrax->isVisible();
+        mHydrax->setVisible(false);
+        mMapPlaneNode->setVisible(true);
+    }
+    else
+    {
+        mMapPlaneNode->setVisible(false);
+        mHydrax->setVisible(mMapPlaneHydraxWasVisible);
     }
 }
 

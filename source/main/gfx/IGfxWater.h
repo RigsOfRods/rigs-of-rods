@@ -57,6 +57,9 @@ public:
     // Only used by class Water for SurveyMap texture creation
     virtual void           SetForcedCameraTransform(Ogre::Radian /*fovy*/, Ogre::Vector3 /*pos*/, Ogre::Quaternion /*rot*/) {};
     virtual void           ClearForcedCameraTransform() {};
+    /// Survey map texture: called right before (true) and after (false) the top-down render. Water that can't be drawn
+    /// from that camera (Hydrax: the projected grid follows the main camera) shows a simple stand-in instead.
+    virtual void           SetSurveyMapRenderMode(bool /*active*/) {};
 };
 
 /// @} // addtogroup Gfx
