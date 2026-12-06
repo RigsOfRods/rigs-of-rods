@@ -1121,6 +1121,22 @@ void Collisions::findPotentialEventBoxes(Actor* actor, CollisionBoxPtrVec& out_b
     // ----------------------------------------------------------------------
 
     const AxisAlignedBox aabb = actor->ar_evboxes_bounding_box;
+
+    // Sanity check: an exploded actor has huge, infinite or NaN positions. Converted to cell numbers they
+    // overflow `int` and the loops below run (almost) forever - the game freezes. The box only covers nodes
+    // within 15m of the camera node (see `Actor::UpdateBoundingBoxes()`), so a valid box is small.
+    if (!aabb.isFinite())
+        return; // no eligible nodes
+    const Vector3 lo = aabb.getMinimum();
+    const Vector3 hi = aabb.getMaximum();
+    const float MAX_COORD = 1.0e6f;  // far beyond any terrain, still well inside `int` range in cells
+    const float MAX_EXTENT = 1000.f; // max. 500x500 cells
+    if (!(lo.x >= -MAX_COORD && hi.x <= MAX_COORD && lo.z >= -MAX_COORD && hi.z <= MAX_COORD && // also false for NaN
+          hi.x - lo.x <= MAX_EXTENT && hi.z - lo.z <= MAX_EXTENT))
+    {
+        return;
+    }
+
     const int cell_lo_x = (int)(aabb.getMinimum().x / (float)CELL_SIZE);
     const int cell_lo_z = (int)(aabb.getMinimum().z / (float)CELL_SIZE);
     const int cell_hi_x = (int)(aabb.getMaximum().x / (float)CELL_SIZE);
