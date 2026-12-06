@@ -537,7 +537,7 @@ void MainSelector::UpdateDisplayLists()
 
     App::GetCacheSystem()->Query(query);
 
-    m_selected_entry = -1;
+    m_selected_entry = (m_advertised_entry) ? 0 : -1; // keep the advertised entry selectable even if the query finds nothing
     for (CacheQueryResult const& res: query.cqy_results)
     {
         if (res.cqr_entry != m_advertised_entry)
@@ -712,6 +712,12 @@ void MainSelector::Apply()
             break;
         case CID_DashboardsBoat:
             App::ui_default_boat_dash->setStr(sd_entry.sde_entry->fname);
+            break;
+        case CID_DashboardsAirplane:
+            App::ui_default_airplane_dash->setStr(sd_entry.sde_entry->fname);
+            break;
+        case CID_DashboardsTrain:
+            App::ui_default_train_dash->setStr(sd_entry.sde_entry->fname);
             break;
         default:
             LOG(fmt::format("[RoR|GameSettings] INTERNAL ERROR - Unrecognized dashboard type being selected ({})!",
