@@ -104,6 +104,7 @@ void SurveyMapTextureCreator::preRenderTargetUpdate(const RenderTargetEvent &evt
             mCamera->getPosition(), mCamera->getOrientation()); // FIXME: Legacy OGRE API! Use camera node instead!
         water->UpdateWater();
         water->ClearForcedCameraTransform();
+        water->SetSurveyMapRenderMode(true);
     }
 }
 
@@ -112,6 +113,7 @@ void SurveyMapTextureCreator::postRenderTargetUpdate(const RenderTargetEvent &ev
     auto water = App::GetGameContext()->GetTerrain()->getGfxWater();
     if (water)
     {
+        water->SetSurveyMapRenderMode(false);
         water->UpdateWater();
     }
 }
