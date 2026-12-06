@@ -547,6 +547,7 @@ private:
 	std::shared_ptr<RoR::GrassShaderState> shaderState; //!< Updated every frame by GrassLoader::frameUpdate()
 	std::vector<Ogre::MaterialPtr> rtssMaterials;       //!< Created by this layer, removed with it
 	bool castShadows = false;
+	bool ownShaders = false; //!< The material keeps its own shaders, nothing to update per frame
 
 	PagedGeometry *geom;
 };

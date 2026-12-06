@@ -128,6 +128,9 @@ void GrassLoader::frameUpdate()
 			continue;
 		}
 
+		if (layer->ownShaders)
+			continue;
+
 		GpuProgramParametersSharedPtr params = layer->material->getTechnique(0)->getPass(0)->getVertexProgramParameters();
 		if (layer->animate){
 			//Increment animation frame
@@ -1137,6 +1140,7 @@ void GrassLayer::_updateShaders()
 {
 	if (shaderNeedsUpdate){
 		shaderNeedsUpdate = false;
+		ownShaders = false;
 
 		//Proceed only if there is no custom vertex shader and the user's computer supports vertex shaders
 		const RenderSystemCapabilities *caps = Root::getSingleton().getRenderSystem()->getCapabilities();
@@ -1177,6 +1181,7 @@ void GrassLayer::_updateShaders()
 			{
 				LogManager::getSingleton().logMessage("[PagedGeometry] Grass material '" + material->getName() +
 					"' has its own vertex program - waving and fading disabled for it");
+				ownShaders = true;
 				return;
 			}
 
