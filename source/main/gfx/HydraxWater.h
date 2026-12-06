@@ -70,7 +70,7 @@ protected:
         Hydrax::HydraxComponent components = Hydrax::HYDRAX_COMPONENTS_NONE;
         Ogre::uint32 depthMask = 0xFFFFFFFF;
         float globalTransparency = 0.f;
-        float normalDistortion = 0.075f;
+        float normalDistortion = 0.03f;
         float planesError = 3.5f;
         Ogre::Vector3 waterColor = Ogre::Vector3::ZERO;
         float foamScale = 0.1f, foamStart = 0.f, foamTransparency = 1.f, foamMaxDistance = 7.5e6f;

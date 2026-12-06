@@ -7,7 +7,7 @@ HydraxVersion=0.5.4
 <float>PlanesError=10.5
 <float>FullReflectionDistance=1e+011
 <float>GlobalTransparency=0
-<float>NormalDistortion=0.075
+<float>NormalDistortion=0.03
 <vector3>WaterColor=0.0886994x0.204166x0.238806
 
 #Components field
