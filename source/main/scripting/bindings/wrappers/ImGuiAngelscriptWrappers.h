@@ -31,6 +31,7 @@
 #include "scriptarray/scriptarray.h"
 
 #include <angelscript.h>
+#include <cctype>
 #include <Ogre.h>
 #include <string>
 
@@ -96,6 +97,47 @@ static void ImDrawList_AddCircleFilled(ImDrawList* drawlist, Ogre::Vector2 const
 static void ImDrawList_AddText(ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text)
 {
     drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
+}
+
+static void ImDrawList_AddTextSized(ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text, float font_size)
+{
+    // Big text from the largest loaded font (see `OgreImGui::AddFonts()`) - the normal font scaled up looks blocky
+    ImFont* font = ImGui::GetFont();
+    if (font_size > font->FontSize * 1.2f)
+    {
+        for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
+        {
+            if (f->FontSize > font->FontSize)
+                font = f;
+        }
+    }
+    drawlist->AddText(font, font_size, ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
+}
+
+static void ImDrawList_PathClear(ImDrawList* drawlist)
+{
+    drawlist->PathClear();
+}
+
+static void ImDrawList_PathLineTo(ImDrawList* drawlist, Ogre::Vector2 const& pos)
+{
+    drawlist->PathLineTo(ImVec2(pos.x, pos.y));
+}
+
+static void ImDrawList_PathArcTo(ImDrawList* drawlist, Ogre::Vector2 const& center, float radius, float a_min, float a_max, int num_segments)
+{
+    // At least 1 segment: ImGui divides by it
+    drawlist->PathArcTo(ImVec2(center.x, center.y), radius, a_min, a_max, (num_segments > 0) ? num_segments : 1);
+}
+
+static void ImDrawList_PathFillConvex(ImDrawList* drawlist, Ogre::ColourValue const& col)
+{
+    drawlist->PathFillConvex(ImColor(col.r, col.g, col.b, col.a));
+}
+
+static void ImDrawList_PathStroke(ImDrawList* drawlist, Ogre::ColourValue const& col, bool closed, float thickness)
+{
+    drawlist->PathStroke(ImColor(col.r, col.g, col.b, col.a), closed, thickness);
 }
 
 static void ImDrawList_AddImage(ImDrawList* drawlist, Ogre::TexturePtr const& tex, Ogre::Vector2 const& p_min, Ogre::Vector2 const& p_max, Ogre::Vector2 const& uv_min, Ogre::Vector2 const& uv_max, Ogre::ColourValue const& col)
@@ -512,6 +554,26 @@ static bool ImGui_InputInt(const string& id, int& val)
 static bool ImGui_SliderFloat(const string& n, float& v, float mn, float mx)
 {
     return ImGui::SliderFloat(n.c_str(), &v, mn, mx);
+}
+
+/// The format must hold exactly one float conversion (e.g. "%.2f"); anything else falls back to the default
+static bool ImGui_SliderFloatFormat(const string& n, float& v, float mn, float mx, const string& format)
+{
+    int conversions = 0;
+    bool valid = true;
+    for (size_t i = 0; i < format.size() && valid; i++)
+    {
+        if (format[i] != '%')
+            continue;
+        if (i + 1 < format.size() && format[i + 1] == '%') { i++; continue; } // "%%"
+        size_t j = i + 1;
+        while (j < format.size() && (isdigit((unsigned char)format[j]) || format[j] == '.' || format[j] == '+' || format[j] == '-' || format[j] == ' '))
+            j++;
+        valid = j < format.size() && (format[j] == 'f' || format[j] == 'e' || format[j] == 'g');
+        conversions++;
+        i = j;
+    }
+    return ImGui::SliderFloat(n.c_str(), &v, mn, mx, (valid && conversions == 1) ? format.c_str() : "%.3f");
 }
 
 static bool ImGui_SliderFloat2(const string& n, Vector2& v, float mn, float mx)
