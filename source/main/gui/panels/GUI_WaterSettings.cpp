@@ -212,7 +212,7 @@ void WaterControlsPanel::Draw()
                 }
             }
 
-            float planes_error = hydrax_active ? hx->getPlanesError() : 10.5f;
+            float planes_error = hydrax_active ? hx->getPlanesError() : 1.f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Planes error:"), &planes_error, 0.f, 12.f, "%.1f") && hydrax_active)
             {
                 hx->setPlanesError(planes_error);

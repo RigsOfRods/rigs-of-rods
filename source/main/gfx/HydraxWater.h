@@ -71,7 +71,7 @@ protected:
         Ogre::uint32 depthMask = 0xFFFFFFFF;
         float globalTransparency = 0.f;
         float normalDistortion = 0.03f;
-        float planesError = 3.5f;
+        float planesError = 1.f;
         Ogre::Vector3 waterColor = Ogre::Vector3::ZERO;
         float foamScale = 0.1f, foamStart = 0.f, foamTransparency = 1.f, foamMaxDistance = 7.5e6f;
         float depthLimit = 20.f, distLimit = 70.f, smoothPower = 5.f;

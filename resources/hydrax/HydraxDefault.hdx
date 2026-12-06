@@ -4,7 +4,7 @@
 HydraxVersion=0.5.4
 
 #Main options field
-<float>PlanesError=10.5
+<float>PlanesError=1
 <float>FullReflectionDistance=1e+011
 <float>GlobalTransparency=0
 <float>NormalDistortion=0.03
