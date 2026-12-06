@@ -135,6 +135,9 @@ private:
     // collision tris pool
     CollisionTriVec m_collision_tris; // Formerly MAX_COLLISION_TRIS = 100000
     CollisionMeshVec m_collision_meshes; // For diagnostics/editing only.
+    std::map<std::string, Ogre::MeshPtr> m_mesh_copies; // Collision meshes read while the terrain loads
+
+    void freeMeshCopies();
 
     Ogre::AxisAlignedBox m_collision_aab; // Tight bounding box around all collision meshes
 

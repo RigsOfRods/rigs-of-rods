@@ -153,6 +153,7 @@ Collisions::Collisions(Ogre::Vector3 terrn_size):
 Collisions::~Collisions()
 {
     if (landuse) delete landuse;
+    this->freeMeshCopies();
 }
 
 int Collisions::loadDefaultModels()
@@ -1452,11 +1453,26 @@ void Collisions::addCollisionMesh(Ogre::String const& srcname, Ogre::String cons
     // Temporary copy in system memory, reading GPU buffers back is very slow on legacy GL
     static Ogre::DefaultHardwareBufferManagerBase cpu_buffers;
     const Ogre::String group = Ogre::ResourceGroupManager::getSingleton().findGroupContainingResource(meshname);
-    MeshFileLoader loader;
-    loader.filename = meshname;
-    Ogre::MeshPtr mesh = Ogre::MeshManager::getSingleton().createManual(meshname + "-collision", group, &loader);
-    mesh->setHardwareBufferManager(&cpu_buffers);
-    mesh->load();
+    Ogre::MeshPtr& mesh = m_mesh_copies[group + "/" + meshname];
+    if (!mesh)
+    {
+        MeshFileLoader loader;
+        loader.filename = meshname;
+        Ogre::MeshPtr copy = Ogre::MeshManager::getSingleton().createManual(meshname + "-collision", group, &loader);
+        copy->setHardwareBufferManager(&cpu_buffers);
+        try
+        {
+            copy->load();
+        }
+        catch (...)
+        {
+            // Remove the broken copy, or the next object using this mesh crashes
+            Ogre::MeshManager::getSingleton().remove(copy);
+            m_mesh_copies.erase(group + "/" + meshname);
+            throw;
+        }
+        mesh = copy;
+    }
 
     if (!gm)
     {
@@ -1497,7 +1513,15 @@ void Collisions::addCollisionMesh(Ogre::String const& srcname, Ogre::String cons
     // Clean up
     delete[] vertices;
     delete[] indices;
-    Ogre::MeshManager::getSingleton().remove(mesh);
+}
+
+void Collisions::freeMeshCopies()
+{
+    for (auto& entry: m_mesh_copies)
+    {
+        Ogre::MeshManager::getSingleton().remove(entry.second);
+    }
+    m_mesh_copies.clear();
 }
 
 void Collisions::registerCollisionMesh(Ogre::String const& srcname, Ogre::String const& meshname, Ogre::Vector3 const& pos, AxisAlignedBox bounding_box, ground_model_t* gm, int ctri_start, int ctri_count)
@@ -1632,4 +1656,5 @@ void Collisions::getMeshInformation(Mesh* mesh,size_t &vertex_count,Ogre::Vector
 
 void Collisions::finishLoadingTerrain()
 {
+    this->freeMeshCopies();
 }
