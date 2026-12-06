@@ -48,6 +48,7 @@ public:
     void UpdateSimulation();
     void UpdateVisuals();
     void DiscardVisuals();
+    void ReleaseActor(ActorPtr actor); //!< Lets go of the actor if it's being dragged (it was reset, moved or deleted)
 
 protected:
 

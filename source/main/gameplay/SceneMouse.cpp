@@ -98,6 +98,17 @@ void SceneMouse::releaseMousePick()
     this->reset();
 }
 
+void SceneMouse::ReleaseActor(ActorPtr actor)
+{
+    // Unlike `releaseMousePick()` this also works while paused: the grab must never survive a reset,
+    // otherwise the mouse spring keeps pulling a node towards the old drag position and the actor explodes.
+    if (grab_truck == nullptr || grab_truck != actor)
+        return;
+
+    grab_truck->mouseMove(minnode, Vector3::ZERO, 0);
+    this->reset();
+}
+
 void SceneMouse::reset()
 {
     minnode = NODENUM_INVALID;

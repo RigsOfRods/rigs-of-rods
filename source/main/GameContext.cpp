@@ -412,6 +412,16 @@ void GameContext::ModifyActor(ActorModifyRequest& rq)
         return;
     }
 
+    // The actor jumps to another position: if the user is dragging it with the mouse, let go.
+    if (rq.amr_type == ActorModifyRequest::Type::SOFT_RESET ||
+        rq.amr_type == ActorModifyRequest::Type::RESET_ON_SPOT ||
+        rq.amr_type == ActorModifyRequest::Type::RESET_ON_INIT_POS ||
+        rq.amr_type == ActorModifyRequest::Type::RESTORE_SAVED ||
+        rq.amr_type == ActorModifyRequest::Type::SOFT_RESPAWN)
+    {
+        m_scene_mouse.ReleaseActor(actor);
+    }
+
     if (rq.amr_type == ActorModifyRequest::Type::SOFT_RESET)
     {
         actor->SoftReset();
@@ -492,6 +502,8 @@ void GameContext::DeleteActor(ActorPtr actor)
     {
         m_last_spawned_actor = nullptr;
     }
+
+    m_scene_mouse.ReleaseActor(actor);
 
     // Find linked actors and un-tie if tied
     for (auto actorx : m_actor_manager.GetLocalActors())
