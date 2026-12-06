@@ -583,17 +583,37 @@ bool RescueETSplat(Ogre::Material& mat)
 bool RTSSManager::RescueMaterial(Ogre::Material& mat)
 {
     Ogre::Technique* src = nullptr;
+    Ogre::Technique* no_shaders = nullptr;
+    std::vector<Ogre::Technique*> dead;
     for (Ogre::Technique* tech : mat.getTechniques())
     {
         if (tech->getSchemeName() != Ogre::MaterialManager::DEFAULT_SCHEME_NAME || tech->getNumPasses() == 0)
             continue;
         if (!HasUnrunnableShaders(tech) && !HasShaderOnlyTextureLayout(tech))
-            return false; // Something can run, nothing to rescue
+        {
+            if (tech->getPass(0)->isProgrammable())
+                return false; // Something can run, nothing to rescue
+            if (!no_shaders)
+                no_shaders = tech;
+            continue;
+        }
         if (!src)
             src = tech;
+        dead.push_back(tech);
     }
     if (!src)
         return false;
+
+    // Dead shaders plus a fallback without shaders: drop the dead ones so RTSS shades the fallback
+    if (no_shaders)
+    {
+        for (Ogre::Technique* tech : dead)
+            tech->setSchemeName(CG_UNRUNNABLE_SCHEME);
+        RTShader::ShaderGenerator::getSingleton().removeAllShaderBasedTechniques(mat);
+        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using its technique without shaders",
+            mat.getName(), mat.getGroup()));
+        return true;
+    }
 
     try
     {
