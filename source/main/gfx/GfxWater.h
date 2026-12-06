@@ -80,6 +80,8 @@ private:
 
     void           ShowWave(Ogre::Vector3 refpos);
     bool           IsCameraUnderWater();
+    Ogre::Camera*  CreateProjectorCamera(const char* name);
+    void           RenderWaterTexture(Ogre::Camera* cam, Ogre::Camera* proj_cam, Ogre::RenderTexture* target, Ogre::Vector3 pos, Ogre::Quaternion rot, Ogre::Radian fovy);
     void           PrepareWater();
 
     bool                  m_water_visible = true;
@@ -101,6 +103,8 @@ private:
     RefractionListener    m_refract_listener;
     Ogre::Camera*         m_reflect_cam = nullptr;
     Ogre::Camera*         m_refract_cam = nullptr;
+    Ogre::Camera*         m_reflect_proj_cam = nullptr; //!< Main camera pose the reflection was rendered from
+    Ogre::Camera*         m_refract_proj_cam = nullptr; //!< Main camera pose the refraction was rendered from
     Ogre::RenderTexture*  m_refract_rtt_target = nullptr;
     Ogre::RenderTexture*  m_reflect_rtt_target = nullptr;
     Ogre::TexturePtr      m_refract_rtt_texture;

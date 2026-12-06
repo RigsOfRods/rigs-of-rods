@@ -50,6 +50,14 @@ GfxWater::GfxWater(Ogre::Vector3 terrn_size, float initial_water_height) :
 
 GfxWater::~GfxWater()
 {
+    for (Ogre::Camera* proj_cam : { m_reflect_proj_cam, m_refract_proj_cam })
+    {
+        if (proj_cam)
+            App::GetGfxScene()->GetSceneManager()->destroyCamera(proj_cam);
+    }
+    m_reflect_proj_cam = nullptr;
+    m_refract_proj_cam = nullptr;
+
     if (m_refract_cam != nullptr)
     {
         App::GetGfxScene()->GetSceneManager()->destroyCamera(m_refract_cam);
@@ -182,6 +190,7 @@ void GfxWater::PrepareWater()
 
                 m_refract_rtt_viewport = m_refract_rtt_target->addViewport(m_refract_cam);
                 m_refract_rtt_viewport->setMaterialScheme(Ogre::MSN_SHADERGEN);
+                m_refract_rtt_viewport->setShadowsEnabled(false); // Otherwise each update renders all shadow cascades again
                 m_refract_rtt_viewport->setClearEveryFrame(true);
                 m_refract_rtt_viewport->setBackgroundColour(App::GetGfxScene()->GetSceneManager()->getFogColour());
 
@@ -219,6 +228,7 @@ void GfxWater::PrepareWater()
 
             m_reflect_rtt_viewport = m_reflect_rtt_target->addViewport(m_reflect_cam);
             m_reflect_rtt_viewport->setMaterialScheme(Ogre::MSN_SHADERGEN);
+            m_reflect_rtt_viewport->setShadowsEnabled(false); // Otherwise each update renders all shadow cascades again
             m_reflect_rtt_viewport->setClearEveryFrame(true);
             m_reflect_rtt_viewport->setBackgroundColour(App::GetGfxScene()->GetSceneManager()->getFogColour());
 
@@ -255,14 +265,19 @@ void GfxWater::PrepareWater()
             m_water_plane,
             m_map_size.x * m_waterplane_mesh_scale, m_map_size.z * m_waterplane_mesh_scale, WAVEREZ, WAVEREZ, true, 1, 50, 50, Vector3::UNIT_Z, HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY_DISCARDABLE);
 
-        // The Fresnel shaders (OGRE 14.6 sample) project the reflection/refraction textures with texture unit 0's
-        // projector (`texture_worldviewproj_matrix 0`), which is the main camera
+        // Each texture is projected from the pose it was rendered from; speed optimized mode alternates them
+        m_reflect_proj_cam = this->CreateProjectorCamera("ReflectProjCam");
+        m_refract_proj_cam = this->CreateProjectorCamera("RefractProjCam");
         for (const char* mat_name : { "Examples/FresnelReflectionRefraction", "Examples/FresnelReflectionRefractioninverted",
                                       "Examples/FresnelReflection", "Examples/FresnelReflectioninverted" })
         {
             MaterialPtr mat = MaterialManager::getSingleton().getByName(mat_name);
-            if (mat)
-                mat->getTechnique(0)->getPass(0)->getTextureUnitState(0)->setProjectiveTexturing(true, App::GetCameraManager()->GetCamera());
+            if (!mat)
+                continue;
+            Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+            pass->getTextureUnitState(1)->setProjectiveTexturing(true, m_reflect_proj_cam);
+            if (pass->getNumTextureUnitStates() > 2)
+                pass->getTextureUnitState(2)->setProjectiveTexturing(true, m_refract_proj_cam);
         }
 
         m_waterplane_entity = App::GetGfxScene()->GetSceneManager()->createEntity("plane", "ReflectPlane");
@@ -421,44 +436,42 @@ void GfxWater::UpdateWater()
     }
 
     m_frame_counter++;
-    if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::FULL_FAST)
+    const auto mode = App::gfx_water_mode->getEnum<GfxWaterMode>();
+    const bool fast = mode == GfxWaterMode::FULL_FAST;
+    if (mode == GfxWaterMode::REFLECT || mode == GfxWaterMode::FULL_HQ ||
+        (fast && (m_frame_counter % 2 == 1 || m_waterplane_force_update_pos)))
     {
-        if (m_frame_counter % 2 == 1 || m_waterplane_force_update_pos)
-        {
-            m_reflect_cam->getParentSceneNode()->setOrientation(camera_rot);
-            m_reflect_cam->getParentSceneNode()->setPosition(camera_pos);
-            m_reflect_cam->setFOVy(camera_fov);
-            m_reflect_rtt_target->update();
-        }
-        if (m_frame_counter % 2 == 0 || m_waterplane_force_update_pos)
-        {
-            m_refract_cam->getParentSceneNode()->setOrientation(camera_rot);
-            m_refract_cam->getParentSceneNode()->setPosition(camera_pos);
-            m_refract_cam->setFOVy(camera_fov);
-            m_refract_rtt_target->update();
-        }
+        this->RenderWaterTexture(m_reflect_cam, m_reflect_proj_cam, m_reflect_rtt_target, camera_pos, camera_rot, camera_fov);
     }
-    else if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::FULL_HQ)
+    if (mode == GfxWaterMode::FULL_HQ ||
+        (fast && (m_frame_counter % 2 == 0 || m_waterplane_force_update_pos)))
     {
-        m_reflect_cam->getParentSceneNode()->setOrientation(camera_rot);
-        m_reflect_cam->getParentSceneNode()->setPosition(camera_pos);
-        m_reflect_cam->setFOVy(camera_fov);
-        m_reflect_rtt_target->update();
-
-        m_refract_cam->getParentSceneNode()->setOrientation(camera_rot);
-        m_refract_cam->getParentSceneNode()->setPosition(camera_pos);
-        m_refract_cam->setFOVy(camera_fov);
-        m_refract_rtt_target->update();
-    }
-    else if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::REFLECT)
-    {
-        m_reflect_cam->getParentSceneNode()->setOrientation(camera_rot);
-        m_reflect_cam->getParentSceneNode()->setPosition(camera_pos);
-        m_reflect_cam->setFOVy(camera_fov);
-        m_reflect_rtt_target->update();
+        this->RenderWaterTexture(m_refract_cam, m_refract_proj_cam, m_refract_rtt_target, camera_pos, camera_rot, camera_fov);
     }
 
     m_waterplane_force_update_pos = false;
+}
+
+Ogre::Camera* GfxWater::CreateProjectorCamera(const char* name)
+{
+    Ogre::Camera* main_cam = App::GetCameraManager()->GetCamera();
+    Ogre::Camera* cam = App::GetGfxScene()->GetSceneManager()->createCamera(name);
+    cam->setNearClipDistance(main_cam->getNearClipDistance());
+    cam->setFarClipDistance(main_cam->getFarClipDistance());
+    cam->setAspectRatio(main_cam->getAspectRatio());
+    App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode()->attachObject(cam);
+    return cam;
+}
+
+void GfxWater::RenderWaterTexture(Ogre::Camera* cam, Ogre::Camera* proj_cam, Ogre::RenderTexture* target, Ogre::Vector3 pos, Ogre::Quaternion rot, Ogre::Radian fovy)
+{
+    for (Ogre::Camera* c : { cam, proj_cam })
+    {
+        c->getParentSceneNode()->setOrientation(rot);
+        c->getParentSceneNode()->setPosition(pos);
+        c->setFOVy(fovy);
+    }
+    target->update();
 }
 
 void GfxWater::WaterPrepareShutdown()

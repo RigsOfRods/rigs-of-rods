@@ -318,22 +318,6 @@ void GfxScene::UpdateScene(float dt)
     // Terrain - lightmap; TODO: ported as-is from Terrain::update(), is it needed? ~ only_a_ptr, 05/2018
     App::GetGameContext()->GetTerrain()->getGeometryManager()->UpdateMainLightPosition(); // TODO: Is this necessary? I'm leaving it here just in case ~ only_a_ptr, 04/2017
 
-    // Terrain - water
-    auto water = App::GetGameContext()->GetTerrain()->getWater();
-    auto gfx_water = App::GetGameContext()->GetTerrain()->getGfxWater();
-    if (water)
-    {
-        if (player_gfx_actor != nullptr)
-        {
-            gfx_water->SetReflectionPlaneHeight(water->CalcWavesHeight(player_gfx_actor->GetSimDataBuffer().simbuf_pos));
-        }
-        else
-        {
-            gfx_water->SetReflectionPlaneHeight(water->GetStaticWaterHeight());
-        }
-        gfx_water->FrameStepWater(dt);
-    }
-
     // GUI - race
     if (m_simbuf.simbuf_race_in_progress != m_simbuf.simbuf_race_in_progress_prev)
     {
@@ -412,6 +396,22 @@ void GfxScene::UpdateScene(float dt)
     {
         gfx_actor->FinishWheelUpdates();
         gfx_actor->FinishFlexbodyTasks();
+    }
+
+    // Terrain - water; last, so the reflections see this frame's characters and actors
+    auto water = App::GetGameContext()->GetTerrain()->getWater();
+    auto gfx_water = App::GetGameContext()->GetTerrain()->getGfxWater();
+    if (water)
+    {
+        if (player_gfx_actor != nullptr)
+        {
+            gfx_water->SetReflectionPlaneHeight(water->CalcWavesHeight(player_gfx_actor->GetSimDataBuffer().simbuf_pos));
+        }
+        else
+        {
+            gfx_water->SetReflectionPlaneHeight(water->GetStaticWaterHeight());
+        }
+        gfx_water->FrameStepWater(dt);
     }
 }
 
