@@ -49,9 +49,17 @@ public:
     virtual void           WaterPrepareShutdown() {}
     virtual void           UpdateWater() = 0;
 
+    /// Visible wave surface height at (x, z); lets physics (character, vehicles) follow the rendered waves. Returns false if not supported.
+    virtual bool           GetWaveHeightAt(float /*x*/, float /*z*/, float& /*out_height*/) { return false; }
+    /// Upper bound of |GetWaveHeightAt() - static water level|, lets physics skip the lookup far above/below the surface. Negative = unknown.
+    virtual float          GetMaxWaveAmplitude() { return -1.f; }
+
     // Only used by class Water for SurveyMap texture creation
     virtual void           SetForcedCameraTransform(Ogre::Radian /*fovy*/, Ogre::Vector3 /*pos*/, Ogre::Quaternion /*rot*/) {};
     virtual void           ClearForcedCameraTransform() {};
+    /// Survey map texture: called right before (true) and after (false) the top-down render. Water that can't be drawn
+    /// from that camera (Hydrax: the projected grid follows the main camera) shows a simple stand-in instead.
+    virtual void           SetSurveyMapRenderMode(bool /*active*/) {};
 };
 
 /// @} // addtogroup Gfx

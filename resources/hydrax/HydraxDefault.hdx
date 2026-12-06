@@ -4,10 +4,10 @@
 HydraxVersion=0.5.4
 
 #Main options field
-<float>PlanesError=10.5
+<float>PlanesError=1
 <float>FullReflectionDistance=1e+011
 <float>GlobalTransparency=0
-<float>NormalDistortion=0.075
+<float>NormalDistortion=0.03
 <vector3>WaterColor=0.0886994x0.204166x0.238806
 
 #Components field
@@ -21,15 +21,15 @@ Components=Foam|Depth|Smooth|Caustics|Underwater|UnderwaterReflections
 <float>FoamTransparency=1
 
 #Depth parameters
-<float>DepthLimit=70
-<float>DistLimit=90
+<float>DepthLimit=7
+<float>DistLimit=17.5
 
 #Smooth transitions parameters
 <float>SmoothPower=5
 
 #Caustics parameters
 <float>CausticsScale=8.5
-<float>CausticsPower=5.5
+<float>CausticsPower=5
 <float>CausticsEnd=0.7
 
 #God rays parameters

@@ -20,6 +20,9 @@
 
 #include "DustPool.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <Ogre.h>
 
 #include "Application.h"
@@ -27,6 +30,7 @@
 #include "GfxScene.h"
 #include "Terrain.h"
 #include "GfxWater.h"
+#include "Wavefield.h"
 
 using namespace Ogre;
 using namespace RoR;
@@ -200,8 +204,53 @@ void DustPool::AdjustDustPoolSpeedFactor(GfxActor* gfx_actor /* = nullptr */)
     }
 }
 
+/// The 'DeflectorPlane' affector of the water particle scripts sits at world y=0. On maps with another water level (or with waves)
+/// the particles used to fall through the water surface; this moves the plane to the current water surface.
+/// Returns false if the particle system has no deflector plane.
+bool DustPool::SetDeflectorHeight(Ogre::ParticleSystem* ps, float height)
+{
+    // The plane is set through a string parameter - skip it while the height hardly changes (called every frame)
+    static const Ogre::String LAST_HEIGHT_KEY = "RoR_DeflectorHeight";
+    const Ogre::Any& last = ps->getUserObjectBindings().getUserAny(LAST_HEIGHT_KEY);
+    const bool unchanged = last.has_value() && std::abs(Ogre::any_cast<float>(last) - height) < 0.01f;
+
+    bool found = false;
+    for (unsigned short a = 0; a < ps->getNumAffectors(); a++)
+    {
+        Ogre::ParticleAffector* affector = ps->getAffector(a);
+        if (affector->getType() == "DeflectorPlane")
+        {
+            found = true;
+            if (!unchanged)
+            {
+                affector->setParameter("plane_point", "0 " + Ogre::StringConverter::toString(height) + " 0");
+            }
+        }
+    }
+    if (found && !unchanged)
+    {
+        ps->getUserObjectBindings().setUserAny(LAST_HEIGHT_KEY, Ogre::Any(height));
+    }
+    return found;
+}
+
+// The particle materials are unlit ('lighting off'): without this, smoke/dust/spray glow white at night.
+// Uses the SkyX ambient light ('Light1'); maps without SkyX keep full brightness.
+static float CalcParticleBrightness()
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    if (sm == nullptr || !sm->hasLight("Light1"))
+        return 1.f;
+    const Ogre::ColourValue c = sm->getLight("Light1")->getDiffuseColour();
+    const float lum = std::min(std::max((c.r + c.g + c.b) / 3.f, 0.f), 1.f);
+    return 0.12f + 0.88f * lum;
+}
+
 void DustPool::update()
 {
+    Wavefield* water = (RoR::App::GetGameContext()->GetTerrain() != nullptr) ? RoR::App::GetGameContext()->GetTerrain()->getWater() : nullptr;
+    const float brightness = CalcParticleBrightness();
+
     for (int i = 0; i < allocated; i++)
     {
         ParticleEmitter* emit = pss[i]->getEmitter(0);
@@ -268,25 +317,61 @@ void DustPool::update()
         else if (types[i] == DUST_DRIP)
         {
             emit->setEmissionRate(rates[i]);
+            // Drips stop on the water surface (the deflector plane of the script sits at y=0 - they used to sink
+            // to the sea floor and show up as a bright column under the boat).
+            const float surface = (water != nullptr) ? water->CalcWavesHeight(positions[i]) : 0.f;
+            SetDeflectorHeight(pss[i], surface);
+            if (water != nullptr)
+            {
+                // The deflector plane alone doesn't hold them: it follows the waves, so drops resting on it end up
+                // below it when it moves up, and sink. Let each drop die when it reaches the surface instead -
+                // fall time from the drip point with the script's gravity (9.8).
+                const float height = positions[i].y - surface;
+                if (height <= 0.f)
+                {
+                    emit->setEnabled(false); // drip point is under water: no drops
+                }
+                else
+                {
+                    const float g = 9.8f;
+                    const float vy = velocities[i].y; // drops start with the node velocity
+                    emit->setTimeToLive((vy + std::sqrt(vy * vy + 2.f * g * height)) / g);
+                }
+            }
         }
         else if (types[i] == DUST_SPLASH)
         {
-            if (ndir.y < 0)
-                ndir.y = -ndir.y / 2.0;
+            // Particles born below the water surface are not caught by the deflector plane and sink:
+            // spawn them just above the surface.
+            const float surface = (water != nullptr) ? water->CalcWavesHeight(positions[i]) : 0.f;
+            if (positions[i].y < surface + 0.05f)
+            {
+                positions[i].y = surface + 0.05f;
+                sns[i]->setPosition(positions[i]);
+            }
+
+            // Spray: thrown up (and a bit along the movement), not shot ahead with the full boat speed
+            ndir.y = 0.0;
+            ndir = ndir * 0.5;
+            ndir.y = 1.0;
+            ndir.normalise();
 
             emit->setDirection(ndir);
+            emit->setParticleVelocity(std::min<Real>(std::max<Real>(vel * 0.3, 1.0), 6.0));
+            SetDeflectorHeight(pss[i], surface);
 
             col.a = sqrt(vel) * 0.04;
             col.b = 0.9;
             col.g = 0.9;
             col.r = 0.9;
 
-            emit->setTimeToLive(vel * 0.025 / 0.1);
+            emit->setTimeToLive(std::min<Real>(vel * 0.025 / 0.1, 1.5));
         }
         else if (types[i] == DUST_RIPPLE)
         {
-            positions[i].y = RoR::App::GetGameContext()->GetTerrain()->getWater()->GetStaticWaterHeight() - 0.02;
+            positions[i].y = ((water != nullptr) ? water->CalcWavesHeight(positions[i]) : 0.f) - 0.02;
             sns[i]->setPosition(positions[i]);
+            SetDeflectorHeight(pss[i], positions[i].y);
 
             col.a = vel * 0.04;
             col.b = 0.9;
@@ -296,6 +381,12 @@ void DustPool::update()
             emit->setTimeToLive(vel * 0.04 / 0.1);
         }
 
+        if (types[i] != DUST_SPARKS) // sparks glow by themselves
+        {
+            col.r *= brightness;
+            col.g *= brightness;
+            col.b *= brightness;
+        }
         emit->setColour(col);
     }
     for (int i = allocated; i < size; i++)

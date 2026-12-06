@@ -27,6 +27,8 @@ Contributors:
 --------------------------------------------------------------------------------
 */
 
+#include <algorithm>
+#include <cmath>
 #include <OgreString.h>
 
 #include <MaterialManager.h>
@@ -97,6 +99,12 @@ namespace Hydrax
 
 		if (Ogre::MaterialManager::getSingleton().resourceExists(_def_Depth_Material_Name))
 		{
+			// Forget the animated caustics texture units of the depth material that is about to be destroyed,
+			// otherwise updateAnimatedTextures() would use dangling pointers after the components were changed
+			mCausticsAnimTexVec.erase(std::remove_if(mCausticsAnimTexVec.begin(), mCausticsAnimTexVec.end(),
+				[](Ogre::TextureUnitState* tus) { return tus->getParent()->getParent()->getParent()->getName() == _def_Depth_Material_Name; }),
+				mCausticsAnimTexVec.end());
+
 			Ogre::MaterialManager::getSingleton().remove(_def_Depth_Material_Name);
 
 			Ogre::HighLevelGpuProgramManager::getSingleton().unload(_def_Depth_Shader_VP_Name);
@@ -148,7 +156,19 @@ namespace Hydrax
 	{
 		if (Ogre::MaterialManager::getSingleton().resourceExists(_def_Underwater_Compositor_Material_Name))
 		{
-			setCompositorEnable(COMP_UNDERWATER, false);
+			// The compositor must also leave the viewport's compositor chain. Removing only the resource left a dead
+			// instance in the chain, and the next enable/disable call crashed (e.g. after Hydrax was re-created).
+			Ogre::CompositorManager& cm = Ogre::CompositorManager::getSingleton();
+			Ogre::Viewport* vp = mHydrax->getViewport();
+			if (vp != nullptr && cm.hasCompositorChain(vp) && cm.getCompositorChain(vp)->getCompositor(_def_Underwater_Compositor_Name) != nullptr)
+			{
+				cm.setCompositorEnabled(vp, _def_Underwater_Compositor_Name, false);
+				cm.removeCompositor(vp, _def_Underwater_Compositor_Name);
+			}
+			mCompositorsEnable[COMP_UNDERWATER] = false;
+			mCompositors[COMP_UNDERWATER].reset();
+			mDistortTimeParams.reset();
+
 			Ogre::CompositorManager::getSingleton().remove(_def_Underwater_Compositor_Name);
 
 			Ogre::MaterialManager::getSingleton().remove(_def_Underwater_Compositor_Material_Name);
@@ -210,8 +230,7 @@ namespace Hydrax
 		{
 			if (!(*TechIt))
 			{
-				mDepthTechniques.erase(TechIt);
-				// TechIt-- ?
+				// (erase(TechIt) here invalidated the loop iterator - null entries are just skipped)
 				continue;
 			}
 
@@ -666,7 +685,8 @@ namespace Hydrax
 	                            "uniform float3       uEyePosition,\n" +
 	                            "uniform float        uFullReflectionDistance,\n" +
 	                            "uniform float        uGlobalTransparency,\n" +
-	                            "uniform float        uNormalDistortion,\n";
+	                            "uniform float        uNormalDistortion,\n" +
+	                            "uniform float        uBrightness,\n";
 
 						if (cDepth)
 						{
@@ -844,7 +864,7 @@ namespace Hydrax
 						if (cFoam)
 						{
 							FragmentProgramData += Ogre::String(
-							    "float hmap = iPosition.y/uFoamRange*foamVisibility;\n") +
+							    "float hmap = iPosition.y/max(uFoamRange,0.5)*foamVisibility;\n") +
 								"float2 foamTex=iWorldPosition.xz*uFoamScale+pixelNormalModified;\n" +
 								"float foam=tex2D(uFoamMap,foamTex).r;\n" +
 								"float foamTransparency=saturate(hmap-uFoamStart)*uFoamTransparency;\n" +
@@ -858,6 +878,7 @@ namespace Hydrax
 						}
 
 						FragmentProgramData +=
+							"oColor.xyz *= uBrightness;\n"
 							"}\n";
 					}
 					break;
@@ -869,6 +890,7 @@ namespace Hydrax
                             "uniform float uFullReflectionDistance;\n" +
                             "uniform float uGlobalTransparency;\n" +
                             "uniform float uNormalDistortion;\n" +
+                            "uniform float uBrightness;\n" +
                             "uniform vec3  uWaterColor;\n";
 
                             if (cSmooth)
@@ -1054,7 +1076,7 @@ namespace Hydrax
                                 if (cFoam)
                                 {
                                     FragmentProgramData += Ogre::String(
-                                    "float hmap = Position_.y/uFoamRange*foamVisibility;\n") +
+                                    "float hmap = Position_.y/max(uFoamRange,0.5)*foamVisibility;\n") +
                                     "vec2 foamTex=WorldPosition.xz*uFoamScale+pixelNormalModified;\n" +
                                     "float foam=texture2D(uFoamMap,foamTex).x;\n" +
                                     "float foamTransparency=clamp(hmap-uFoamStart, 0.0, 1.0)*uFoamTransparency;\n" +
@@ -1066,6 +1088,7 @@ namespace Hydrax
                                         "gl_FragColor.xyz = mix(texture2D(uRefractionMap,ProjectionCoord.xy).xyz,gl_FragColor.xyz,clamp((1.0-texture2D(uDepthMap,ProjectionCoord.xy).x)*uSmoothPower, 0.0, 1.0));\n";
                                 }
                             FragmentProgramData +=
+							"gl_FragColor.xyz *= uBrightness;\n"
 							"}\n";
 					break;
 				}
@@ -1101,7 +1124,9 @@ namespace Hydrax
 		fillGpuProgramsToPass(WM_Technique0_Pass0, GpuProgramNames, Options.SM, EntryPoints, GpuProgramsData);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = WM_Technique0_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = WM_Technique0_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(Options.SM != SM_GLSL)
         {
@@ -1116,6 +1141,7 @@ namespace Hydrax
 		FP_Parameters->setNamedConstant("uFullReflectionDistance", mHydrax->getFullReflectionDistance());
 		FP_Parameters->setNamedConstant("uGlobalTransparency",     mHydrax->getGlobalTransparency());
 		FP_Parameters->setNamedConstant("uNormalDistortion",       mHydrax->getNormalDistortion());
+		FP_Parameters->setNamedConstant("uBrightness",             mHydrax->getBrightness());
 
         FP_Parameters->setNamedConstant("uWaterColor", mHydrax->getWaterColor());
 		if (cSmooth)
@@ -1504,7 +1530,9 @@ namespace Hydrax
 		fillGpuProgramsToPass(DM_Technique0_Pass0, GpuProgramNames, Options.SM, EntryPoints, GpuProgramsData);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = DM_Technique0_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = DM_Technique0_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(Options.SM != SM_GLSL)
         {
@@ -1546,6 +1574,13 @@ namespace Hydrax
 
     void MaterialManager::updateAnimatedTextures(float dt)
     {
+        // Underwater distortion: wrapped, so the float keeps its precision in long sessions
+        mDistortTime = std::fmod(mDistortTime + dt * 0.1f, 1000.f);
+        if (mDistortTimeParams)
+        {
+            mDistortTimeParams->setNamedConstant("uTime", mDistortTime);
+        }
+
         mCausticsAnimCurrentFrameElapsedTime += dt;
         while (mCausticsAnimCurrentFrameElapsedTime > CAUSTICS_FRAME_DURATION)
         {
@@ -2375,7 +2410,7 @@ namespace Hydrax
                                 if (cFoam)
                                 {
                                     FragmentProgramData += Ogre::String(
-                                    "float hmap = iPosition.y/uFoamRange*foamVisibility;\n") +
+                                    "float hmap = iPosition.y/max(uFoamRange,0.5)*foamVisibility;\n") +
                                     "float2 foamTex=iWorldPosition.xz*uFoamScale+pixelNormalModified;\n" +
                                     "float foam=tex2D(uFoamMap,foamTex).r;\n" +
                                     "float foamTransparency=saturate(hmap-uFoamStart)*uFoamTransparency;\n" +
@@ -2615,7 +2650,7 @@ namespace Hydrax
                                 if (cFoam)
                                 {
                                     FragmentProgramData += Ogre::String(
-                                    "float hmap = Position_.y/uFoamRange*foamVisibility;\n") +
+                                    "float hmap = Position_.y/max(uFoamRange,0.5)*foamVisibility;\n") +
                                     "vec2 foamTex=WorldPosition.xz*uFoamScale+pixelNormalModified;\n" +
                                     "float foam=texture2D(uFoamMap,foamTex).x;\n" +
                                     "float foamTransparency=clamp(hmap-uFoamStart, 0.0, 1.0)*uFoamTransparency;\n" +
@@ -2658,7 +2693,9 @@ namespace Hydrax
 		fillGpuProgramsToPass(UM_Technique0_Pass0, GpuProgramNames, Options.SM, EntryPoints, GpuProgramsData);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = UM_Technique0_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = UM_Technique0_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(Options.SM != SM_GLSL)
         {
@@ -3046,14 +3083,19 @@ namespace Hydrax
 		fillGpuProgramsToPass(DM_Technique0_Pass0, GpuProgramNames, Options.SM, EntryPoints, GpuProgramsData);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = DM_Technique0_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = DM_Technique0_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(Options.SM != SM_GLSL)
         {
             VP_Parameters->setNamedAutoConstant("uWorldViewProj", Ogre::GpuProgramParameters::ACT_WORLDVIEWPROJ_MATRIX);
         }
 
-		FP_Parameters->setNamedConstantFromTime("uTime", 0.1f);
+		// Not setNamedConstantFromTime(): that time grows without limit (losing float precision) and kept
+		// the distortion moving while the simulation was paused. See updateAnimatedTextures().
+		FP_Parameters->setNamedConstant("uTime", mDistortTime);
+		mDistortTimeParams = FP_Parameters;
         FP_Parameters->setNamedConstant("uWaterColor", mHydrax->getWaterColor());
 
 		if (cCaustics)
@@ -3065,7 +3107,7 @@ namespace Hydrax
 		{
 			FP_Parameters->setNamedConstant("uSunColor", mHydrax->getSunColor());
 			FP_Parameters->setNamedConstant("uLightDirection",
-				(mHydrax->getMesh()->getObjectSpacePosition(mHydrax->getCamera()->getPosition()) -
+				(mHydrax->getMesh()->getObjectSpacePosition(mHydrax->getCamera()->getDerivedPosition()) -
 				 mHydrax->getMesh()->getObjectSpacePosition(mHydrax->getSunPosition()))
 			     .normalisedCopy());
 		    FP_Parameters->setNamedConstant("uIntensity", mHydrax->getGodRaysIntensity());
@@ -3218,7 +3260,9 @@ namespace Hydrax
 				}
 
 				Ogre::GpuProgramParametersSharedPtr VP_Parameters = M_Technique0_Pass0->getVertexProgramParameters();
+				VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 				Ogre::GpuProgramParametersSharedPtr FP_Parameters = M_Technique0_Pass0->getFragmentProgramParameters();
+				FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
                 if(mOptions.SM != SM_GLSL)
                 {
@@ -3233,6 +3277,7 @@ namespace Hydrax
 				FP_Parameters->setNamedConstant("uFullReflectionDistance", mHydrax->getFullReflectionDistance());
 				FP_Parameters->setNamedConstant("uGlobalTransparency",     mHydrax->getGlobalTransparency());
 				FP_Parameters->setNamedConstant("uNormalDistortion",       mHydrax->getNormalDistortion());
+				FP_Parameters->setNamedConstant("uBrightness",             mHydrax->getBrightness());
 
                 FP_Parameters->setNamedConstant("uWaterColor", mHydrax->getWaterColor());
 				if (cSmooth)
@@ -3266,7 +3311,9 @@ namespace Hydrax
 				Ogre::Pass *M_Technique0_Pass0 = Mat->getTechnique(0)->getPass(0);
 
 				Ogre::GpuProgramParametersSharedPtr VP_Parameters = M_Technique0_Pass0->getVertexProgramParameters();
+				VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 				Ogre::GpuProgramParametersSharedPtr FP_Parameters = M_Technique0_Pass0->getFragmentProgramParameters();
+				FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
                 if(mOptions.SM != SM_GLSL)
                 {
@@ -3332,7 +3379,9 @@ namespace Hydrax
 				}
 
 				Ogre::GpuProgramParametersSharedPtr VP_Parameters = M_Technique0_Pass0->getVertexProgramParameters();
+				VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 				Ogre::GpuProgramParametersSharedPtr FP_Parameters = M_Technique0_Pass0->getFragmentProgramParameters();
+				FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
                 if(mOptions.SM != SM_GLSL)
                 {
@@ -3402,6 +3451,11 @@ namespace Hydrax
 			_createDepthMaterial(mComponents, mOptions);
 		}
 
+		// The passes (and their animated caustics texture units) are destroyed below
+		mCausticsAnimTexVec.erase(std::remove_if(mCausticsAnimTexVec.begin(), mCausticsAnimTexVec.end(),
+			[Technique](Ogre::TextureUnitState* tus) { return tus->getParent()->getParent() == Technique; }),
+			mCausticsAnimTexVec.end());
+
 		Technique->removeAllPasses();
 		Technique->createPass();
 		Technique->setName("_Hydrax_Depth_Technique");
@@ -3413,7 +3467,9 @@ namespace Hydrax
 		DM_Technique_Pass0->setFragmentProgram(_def_Depth_Shader_FP_Name);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = DM_Technique_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = DM_Technique_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(mOptions.SM != SM_GLSL)
         {
@@ -3457,6 +3513,11 @@ namespace Hydrax
 			_createDepthTextureGPUPrograms(mComponents, mOptions, AlphaChannel);
 		}
 
+		// The passes (and their animated caustics texture units) are destroyed below
+		mCausticsAnimTexVec.erase(std::remove_if(mCausticsAnimTexVec.begin(), mCausticsAnimTexVec.end(),
+			[Technique](Ogre::TextureUnitState* tus) { return tus->getParent()->getParent() == Technique; }),
+			mCausticsAnimTexVec.end());
+
 		Technique->removeAllPasses();
 		Technique->createPass();
 		Technique->setName("_Hydrax_DepthTexture_Technique");
@@ -3475,7 +3536,9 @@ namespace Hydrax
 		DM_Technique_Pass0->setDepthWriteEnabled(false);
 
 		Ogre::GpuProgramParametersSharedPtr VP_Parameters = DM_Technique_Pass0->getVertexProgramParameters();
+		VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = DM_Technique_Pass0->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
         if(mOptions.SM != SM_GLSL)
         {
@@ -3579,6 +3642,8 @@ namespace Hydrax
 			break;
 		}
 
+		// A uniform can be missing when the shader compiler optimized it out (e.g. GLSL), don't throw then
+		Parameters->setIgnoreMissingParams(true);
 		Parameters->setNamedConstant(Name, Value);
 
 		if (MType == MAT_DEPTH)
@@ -3589,7 +3654,7 @@ namespace Hydrax
 			{
 				if (!(*TechIt))
 				{
-					mDepthTechniques.erase(TechIt);
+					// (erase(TechIt) here invalidated the loop iterator - null entries are just skipped)
 					continue;
 				}
 
@@ -3608,6 +3673,8 @@ namespace Hydrax
 				    break;
 			    }
 
+				// A uniform can be missing when the shader compiler optimized it out (e.g. GLSL), don't throw then
+				Parameters->setIgnoreMissingParams(true);
 				Parameters->setNamedConstant(Name, Value);
 			}
 		}
@@ -3647,7 +3714,7 @@ namespace Hydrax
 			{
 				if (!(*TechIt))
 				{
-					mDepthTechniques.erase(TechIt);
+					// (erase(TechIt) here invalidated the loop iterator - null entries are just skipped)
 					continue;
 				}
 
@@ -3666,6 +3733,8 @@ namespace Hydrax
 				    break;
 			    }
 
+				// A uniform can be missing when the shader compiler optimized it out (e.g. GLSL), don't throw then
+				Parameters->setIgnoreMissingParams(true);
 				Parameters->setNamedConstant(Name, Value_, 1, 2);
 			}
 		}
@@ -3695,6 +3764,8 @@ namespace Hydrax
 			break;
 		}
 
+		// A uniform can be missing when the shader compiler optimized it out (e.g. GLSL), don't throw then
+		Parameters->setIgnoreMissingParams(true);
 		Parameters->setNamedConstant(Name, Value);
 
 		if (MType == MAT_DEPTH)
@@ -3705,7 +3776,7 @@ namespace Hydrax
 			{
 				if (!(*TechIt))
 				{
-					mDepthTechniques.erase(TechIt);
+					// (erase(TechIt) here invalidated the loop iterator - null entries are just skipped)
 					continue;
 				}
 
@@ -3724,6 +3795,8 @@ namespace Hydrax
 				    break;
 			    }
 
+				// A uniform can be missing when the shader compiler optimized it out (e.g. GLSL), don't throw then
+				Parameters->setIgnoreMissingParams(true);
 				Parameters->setNamedConstant(Name, Value);
 			}
 		}
@@ -3745,6 +3818,7 @@ namespace Hydrax
 		UnderwaterCompositor->getTechnique(0)->getTargetPass(0)->getPass(0)->setClearColour(Ogre::ColourValue(WC.x, WC.y, WC.z));
 
 		Ogre::GpuProgramParametersSharedPtr FP_Parameters = mat->getTechnique(0)->getPass(0)->getFragmentProgramParameters();
+		FP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
 		if (mMaterialManager->mHydrax->isComponent(HYDRAX_COMPONENT_DEPTH))
 		{
@@ -3764,7 +3838,7 @@ namespace Hydrax
 				setNamedConstant("uSunColor", mMaterialManager->mHydrax->getSunColor());
 
 			FP_Parameters->setNamedConstant("uLightDirection",
-				   (mMaterialManager->mHydrax->getMesh()->getObjectSpacePosition(mMaterialManager->mHydrax->getCamera()->getPosition()) -
+				   (mMaterialManager->mHydrax->getMesh()->getObjectSpacePosition(mMaterialManager->mHydrax->getCamera()->getDerivedPosition()) -
 				    mMaterialManager->mHydrax->getMesh()->getObjectSpacePosition(mMaterialManager->mHydrax->getSunPosition()))
 					.normalisedCopy());
 
@@ -3772,6 +3846,7 @@ namespace Hydrax
 		    FP_Parameters->setNamedConstant("uHGg", mMaterialManager->mHydrax->getGodRaysExposure());
 
 			Ogre::GpuProgramParametersSharedPtr VP_Parameters = mat->getTechnique(0)->getPass(0)->getVertexProgramParameters();
+			VP_Parameters->setIgnoreMissingParams(true); // uniforms depend on the enabled components
 
 		    // FAR_LEFT_TOP
 		    VP_Parameters->

@@ -462,6 +462,7 @@ enum VisibilityMasks
     DEPTHMAP_ENABLED  = BITMASK(1),
     DEPTHMAP_DISABLED = BITMASK(2),
     HIDE_MIRROR       = BITMASK(3),
+    DEPTHMAP_VEGETATION = BITMASK(4), //!< Paged vegetation, kept out of the Hydrax depth map unless the mask contains this bit
 };
 
 enum LoaderType //!< Search mode for `ModCache::Query()` & Operation mode for `GUI::MainSelector`
@@ -797,6 +798,7 @@ extern CVar* gfx_vegetation_mode;
 extern CVar* gfx_water_mode;
 extern CVar* gfx_anisotropy;
 extern CVar* gfx_water_waves;
+extern CVar* gfx_water_multithread;
 extern CVar* gfx_particles_mode;
 extern CVar* gfx_enable_videocams;
 extern CVar* gfx_window_videocams;
