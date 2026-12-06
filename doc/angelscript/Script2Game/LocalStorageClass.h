@@ -23,8 +23,10 @@ public:
 	 * The constructor for the class.
 	 * This will return a reference to the newly created object.
 	 * @param filename The name of the file that should be used to save the data.
-     * @param filename The name of the resource group where the file should be created.
 	 * @param sectionname Which section should be used by default.
+	 * @param resource_group_name The resource group where the file is loaded from and saved to.
+	 *      Use "Persistence" ('Rigs of Rods/persistence' directory) for data that must survive, like race records or settings.
+	 *      The default "Cache" ('Rigs of Rods/cache') is kept for backwards compatibility, but the cache may be cleared by the user.
 	 * @return A reference to the new object.
 	 */
 	LocalStorage(string filename, const string&in sectionname = "common", const string&in resource_group_name = "Cache");
