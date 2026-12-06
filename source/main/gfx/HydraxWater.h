@@ -74,7 +74,7 @@ protected:
         float planesError = 1.f;
         Ogre::Vector3 waterColor = Ogre::Vector3::ZERO;
         float foamScale = 0.1f, foamStart = 0.f, foamTransparency = 1.f, foamMaxDistance = 7.5e6f;
-        float depthLimit = 20.f, distLimit = 70.f, smoothPower = 5.f;
+        float depthLimit = 7.f, distLimit = 17.5f, smoothPower = 5.f;
         float causticsScale = 8.5f, causticsPower = 5.f, causticsEnd = 0.7f;
         float sunStrength = 1.75f, sunArea = 150.f;
         Ogre::Vector3 sunColor = Ogre::Vector3(1.f, 0.9f, 0.6f);

@@ -21,8 +21,8 @@ Components=Foam|Depth|Smooth|Caustics|Underwater|UnderwaterReflections
 <float>FoamTransparency=1
 
 #Depth parameters
-<float>DepthLimit=20
-<float>DistLimit=70
+<float>DepthLimit=7
+<float>DistLimit=17.5
 
 #Smooth transitions parameters
 <float>SmoothPower=5

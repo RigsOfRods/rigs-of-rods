@@ -290,13 +290,13 @@ void WaterControlsPanel::Draw()
 
         BeginGreyed(!depth_on);
         {
-            float depth_limit = depth_on ? hx->getDepthLimit() : 20.f;
+            float depth_limit = depth_on ? hx->getDepthLimit() : 7.f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Depth limit:"), &depth_limit, 1.f, 200.f, "%.1f") && depth_on)
             {
                 hx->setDepthLimit(depth_limit);
             }
 
-            float dist_limit = depth_on ? hx->getDistLimit() : 70.f;
+            float dist_limit = depth_on ? hx->getDistLimit() : 17.5f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Distance limit:"), &dist_limit, 1.f, 300.f, "%.1f") && depth_on)
             {
                 hx->setDistLimit(dist_limit);
