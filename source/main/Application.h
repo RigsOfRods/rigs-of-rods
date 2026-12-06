@@ -49,6 +49,7 @@
 #define RGN_CONFIG "Config"
 #define RGN_CONTENT "Content"
 #define RGN_SAVEGAMES "Savegames"
+#define RGN_PERSISTENCE "Persistence" // Data scripts keep between sessions (LocalStorage), unlike the cache it's not meant to be cleared
 #define RGN_MANAGED_MATS "ManagedMaterials"
 #define RGN_SCRIPTS "Scripts"
 #define RGN_SERVER_SCRIPTS "ServerScripts"
@@ -727,6 +728,7 @@ extern CVar* sys_logs_dir;
 extern CVar* sys_resources_dir;
 extern CVar* sys_profiler_dir;
 extern CVar* sys_savegames_dir;
+extern CVar* sys_persistence_dir;
 extern CVar* sys_screenshot_dir;
 extern CVar* sys_scripts_dir;
 extern CVar* sys_server_scripts_dir;

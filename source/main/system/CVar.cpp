@@ -119,6 +119,7 @@ void Console::cVarSetupBuiltins()
     App::sys_resources_dir       = this->cVarCreate("sys_resources_dir",       "Resources Path",             0);
     App::sys_profiler_dir        = this->cVarCreate("sys_profiler_dir",        "Profiler output dir",        0);
     App::sys_savegames_dir       = this->cVarCreate("sys_savegames_dir",       "",                           0);
+    App::sys_persistence_dir     = this->cVarCreate("sys_persistence_dir",     "",                           0);
     App::sys_screenshot_dir      = this->cVarCreate("sys_screenshot_dir",      "",                           0);
     App::sys_scripts_dir         = this->cVarCreate("sys_scripts_dir",         "",                           0);
     App::sys_server_scripts_dir  = this->cVarCreate("sys_server_scripts_dir",  "",                           0);
