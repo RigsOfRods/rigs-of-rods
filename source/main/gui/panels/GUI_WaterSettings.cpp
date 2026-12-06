@@ -290,13 +290,13 @@ void WaterControlsPanel::Draw()
 
         BeginGreyed(!is_depth_on);
         {
-            float depth_limit = is_depth_on ? hx->getDepthLimit() : 70.f;
+            float depth_limit = is_depth_on ? hx->getDepthLimit() : 20.f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Depth limit:"), &depth_limit, 1.f, 200.f, "%.1f") && is_depth_on)
             {
                 hx->setDepthLimit(depth_limit);
             }
 
-            float dist_limit = is_depth_on ? hx->getDistLimit() : 90.f;
+            float dist_limit = is_depth_on ? hx->getDistLimit() : 70.f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Distance limit:"), &dist_limit, 1.f, 300.f, "%.1f") && is_depth_on)
             {
                 hx->setDistLimit(dist_limit);
@@ -322,7 +322,7 @@ void WaterControlsPanel::Draw()
                 hx->setCausticsScale(scale);
             }
 
-            float power = is_caustics_on ? hx->getCausticsPower() : 5.5f;
+            float power = is_caustics_on ? hx->getCausticsPower() : 5.f;
             if (ImGui::SliderFloat(_LC("WaterSettings", "Caustics power:"), &power, 0.f, 20.f, "%.2f") && is_caustics_on)
             {
                 hx->setCausticsPower(power);
