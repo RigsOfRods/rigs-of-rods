@@ -1,6 +1,8 @@
 import * from "shadows.material"
 import * from "texture_manager.material"
 
+// Shaded by the RoR/NiceMetal sub render state (RTSSNiceMetal.h): the specular map blends
+// towards the highlight and masks the environment reflection
 
 material managed/flexmesh_standard/specularonly
 {
@@ -8,14 +10,15 @@ material managed/flexmesh_standard/specularonly
 	{
 		pass BaseRender
 		{
+			specular 1 1 1 1 127
 			texture_unit Diffuse_Map
 			{
-                texture FilledAtSpawn
+				texture FilledAtSpawn
 			}
-		}
-		pass SpecularMapping1: Texture/managed/SpecularMapping
-		{
-
+			texture_unit Specular_Map
+			{
+				texture FilledAtSpawn
+			}
 		}
 	}
 }
@@ -27,21 +30,19 @@ material managed/flexmesh_standard/speculardamage
 	{
 		pass BaseRender
 		{
-			diffuse vertexcolour
+			specular 1 1 1 1 127
 			texture_unit Diffuse_Map
 			{
-                texture FilledAtSpawn
-				colour_op_ex source1 src_texture src_current
+				texture FilledAtSpawn
 			}
 			texture_unit Dmg_Diffuse_Map
 			{
-                texture FilledAtSpawn
-				colour_op_ex blend_diffuse_alpha src_texture src_current 
+				texture FilledAtSpawn
 			}
-		}
-		pass SpecularMapping1: Texture/managed/SpecularMapping
-		{
-
+			texture_unit Specular_Map
+			{
+				texture FilledAtSpawn
+			}
 		}
 	}
 }
@@ -53,15 +54,15 @@ material managed/mesh_standard/specular
 	{
 		pass BaseRender
 		{
+			specular 1 1 1 1 127
 			texture_unit Diffuse_Map
 			{
-                texture FilledAtSpawn
+				texture FilledAtSpawn
 			}
-		}
-		pass SpecularMapping1: Texture/managed/SpecularMapping
-		{
-		
+			texture_unit Specular_Map
+			{
+				texture FilledAtSpawn
+			}
 		}
 	}
 }
-

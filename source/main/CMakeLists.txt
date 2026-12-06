@@ -35,8 +35,10 @@ set(SOURCE_FILES
         gfx/GfxScene.{h,cpp}
         gfx/IGfxWater.h
         gfx/MovableText.{h,cpp}
+        gfx/RTSSAurigaPaint.{h,cpp}
         gfx/RTSSETSplat.{h,cpp}
         gfx/RTSSManager.{h,cpp}
+        gfx/RTSSNiceMetal.{h,cpp}
         gfx/RTSSPaged.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}

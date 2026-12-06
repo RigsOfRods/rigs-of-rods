@@ -27,6 +27,7 @@
 
 
 #include "ActorSpawner.h"
+#include "RTSSNiceMetal.h"
 
 #include "AddonPartFileFormat.h"
 #include "AppContext.h"
@@ -2566,7 +2567,7 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
 
                 this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
                 this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Dmg_Diffuse_Map"), def.name, 2, def.damaged_diffuse_map);
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
             }
             else
             {
@@ -2593,7 +2594,7 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
                 }
 
                 this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
             }
             else
             {
@@ -2625,7 +2626,7 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
             }
 
             this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-            this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
+            this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
         }
         else
         {
@@ -2646,14 +2647,19 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
         if (def.options.double_sided)
         {
             material->getTechnique("BaseTechnique")->getPass("BaseRender")->setCullingMode(Ogre::CULL_NONE);
-            if (def.specular_map != "")
-            {
-                material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->setCullingMode(Ogre::CULL_NONE);
-            }
         }
     }
 
     material->compile();
+    if (!TuneupUtil::isManagedMatAnyhowRemoved(m_actor->getWorkingTuneupDef(), def.name)
+        && def.type != RigDef::ManagedMaterialType::INVALID)
+    {
+        const bool transparent = def.type == RigDef::ManagedMaterialType::FLEXMESH_TRANSPARENT
+            || def.type == RigDef::ManagedMaterialType::MESH_TRANSPARENT;
+        const bool is_flexbody = def.type == RigDef::ManagedMaterialType::FLEXMESH_STANDARD
+            || def.type == RigDef::ManagedMaterialType::FLEXMESH_TRANSPARENT; // Only flexbodies carry the damage/wetness vertex colors
+        NiceMetal::ApplyToManagedMaterial(material, transparent, is_flexbody);
+    }
     m_managed_materials.insert(std::make_pair(def.name, material));
 }
 

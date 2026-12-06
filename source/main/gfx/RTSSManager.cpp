@@ -19,6 +19,8 @@
 */
 
 #include "RTSSManager.h"
+#include "RTSSAurigaPaint.h"
+#include "RTSSNiceMetal.h"
 #include "RTSSETSplat.h"
 #include "RTSSPaged.h"
 
@@ -580,6 +582,78 @@ bool RescueETSplat(Ogre::Material& mat)
     return true;
 }
 
+/// Gives a rescued vehicle material the shading of its old Cg shader (RTSSNiceMetal.h, RTSSAurigaPaint.h).
+/// Returns the name of the shading, or nullptr if it gets plain RTSS shading.
+static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Technique* rescue, const Ogre::Technique* dead)
+{
+    Ogre::Pass* pass = rescue->getPass(0);
+    if (pass->getNumTextureUnitStates() == 0)
+        return nullptr; // No color texture
+    Ogre::TextureUnitState* diffuse = pass->getTextureUnitState(0);
+
+    // Highlight mask: NiceMetal, SimpleMetal and ple_specmap call it 'speculartex', Auriga 'specularTex'
+    const Ogre::TextureUnitState* spec = nullptr;
+    // Reflection mask: first texture of a later pass with the environment map (NiceMetal_Reflect_*)
+    const Ogre::TextureUnitState* reflect = nullptr;
+    bool transparent_program = false;
+    bool known_program = false;
+    bool auriga_paint = false;
+    for (unsigned short i = 0; i < dead->getNumPasses(); ++i)
+    {
+        const Ogre::Pass* dead_pass = dead->getPass(i);
+        if (dead_pass->hasFragmentProgram())
+        {
+            const std::string& fp = dead_pass->getFragmentProgramName();
+            known_program = known_program || Ogre::StringUtil::startsWith(fp, "nicemetal", true) || Ogre::StringUtil::startsWith(fp, "simplemetal", true);
+            transparent_program = transparent_program || fp.find("transp") != std::string::npos;
+            auriga_paint = auriga_paint || Ogre::StringUtil::startsWith(fp, "aurigamatpaint", true);
+        }
+        bool has_env = false;
+        const Ogre::TextureUnitState* first_2d = nullptr;
+        for (const Ogre::TextureUnitState* tus : dead_pass->getTextureUnitStates())
+        {
+            if (tus->getTextureType() == Ogre::TEX_TYPE_CUBE_MAP)
+                has_env = true;
+            if (tus->getTextureType() != Ogre::TEX_TYPE_2D || tus->getTextureName().empty()
+                || tus->getTextureName() == diffuse->getTextureName())
+                continue;
+            if (!first_2d)
+                first_2d = tus;
+            std::string name = tus->getName() + " " + tus->getTextureNameAlias();
+            Ogre::StringUtil::toLowerCase(name);
+            if (!spec && i == 0 && name.find("spec") != std::string::npos)
+                spec = tus;
+        }
+        if (!reflect && i > 0 && has_env)
+            reflect = first_2d;
+    }
+    if (!spec && !reflect)
+        return nullptr;
+
+    diffuse->setName("Diffuse_Map");
+    auto add_unit = [&](const Ogre::TextureUnitState* src, const char* name)
+    {
+        Ogre::TextureUnitState* unit = OGRE_NEW Ogre::TextureUnitState(pass, *src);
+        pass->addTextureUnitState(unit);
+        unit->setName(name);
+        unit->setTextureCoordSet(0); // The old shaders read every texture with the first UV set
+    };
+    if (spec)
+        add_unit(spec, "Specular_Map");
+    if (reflect)
+        add_unit(reflect, "Reflect_Map");
+    pass->setLightingEnabled(true);
+    pass->setVertexColourTracking(Ogre::TVC_NONE); // The old shaders ignored diffuse vertexcolour
+    pass->setSpecular(Ogre::ColourValue::White);
+
+    if (auriga_paint)
+        return AurigaPaint::ApplyToRescuedMaterial(mat, rescue) ? "Auriga paint" : nullptr;
+
+    // NiceMetal/SimpleMetal wrote alpha 1 unless it was a '_transp' program, even in blended passes
+    const bool transparent = transparent_program || (!known_program && pass->isTransparent());
+    return NiceMetal::ApplyToRescuedMaterial(mat, rescue, transparent) ? "NiceMetal" : nullptr;
+}
+
 bool RTSSManager::RescueMaterial(Ogre::Material& mat)
 {
     Ogre::Technique* src = nullptr;
@@ -666,6 +740,13 @@ bool RTSSManager::RescueMaterial(Ogre::Material& mat)
         diffuse->setTextureCoordSet(0);
     }
 
+    if (const char* shading = UpgradeRescuedVehicleMaterial(mat, tech, src))
+    {
+        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using {} shading with its texture '{}'",
+            mat.getName(), mat.getGroup(), shading, diffuse_src->getTextureName()));
+        return true;
+    }
+
     LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using its texture '{}'",
         mat.getName(), mat.getGroup(), diffuse_src ? diffuse_src->getTextureName() : "(none)"));
     return true;
@@ -698,6 +779,9 @@ void RTSSManager::InstallSubRenderStates()
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new PagedFadeSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new GrassSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new SpriteSubRenderStateFactory());
+    // TODO: Hide behind a SDR/HDR flag later
+    RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new NiceMetalSubRenderStateFactory());
+    RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new AurigaPaintSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new ETSplatSubRenderStateFactory());
 }
 
