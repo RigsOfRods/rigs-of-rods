@@ -306,12 +306,12 @@ void HydraxWater::SetSurveyMapRenderMode(bool active)
         // The Hydrax water color is meant to be seen through reflections, on the map it would be almost black: lighten it
         const Ogre::Vector3 wc = mHydrax->getWaterColor();
         const Ogre::ColourValue color(
-            std::min(wc.x * 1.6f + 0.05f, 1.f),
-            std::min(wc.y * 1.6f + 0.12f, 1.f),
-            std::min(wc.z * 1.6f + 0.18f, 1.f));
+            std::min(wc.x * 1.2f + 0.02f, 1.f),
+            std::min(wc.y * 1.2f + 0.06f, 1.f),
+            std::min(wc.z * 1.2f + 0.10f, 1.f));
         Ogre::TextureUnitState* tus = mMapPlaneMaterial->getTechnique(0)->getPass(0)->getTextureUnitState(0);
         tus->setColourOperationEx(Ogre::LBX_SOURCE1, Ogre::LBS_MANUAL, Ogre::LBS_CURRENT, color);
-        tus->setAlphaOperation(Ogre::LBX_SOURCE1, Ogre::LBS_MANUAL, Ogre::LBS_CURRENT, 0.8f);
+        tus->setAlphaOperation(Ogre::LBX_SOURCE1, Ogre::LBS_MANUAL, Ogre::LBS_CURRENT, 0.85f);
 
         Ogre::Vector3 pos = mMapPlaneNode->getPosition();
         pos.y = waterHeight;
