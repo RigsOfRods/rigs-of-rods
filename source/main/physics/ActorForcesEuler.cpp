@@ -46,6 +46,14 @@ using namespace RoR;
 void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
 {
     this->CalcNodes(); // must be done directly after the inter truck collisions are handled
+    if (m_ongoing_reset)
+    {
+        // The anti-explosion guard in `CalcNodes()` fired: the node positions may be huge or NaN now.
+        // Skip the rest of the physics (bounding boxes, collisions...) - with such positions some of these
+        // algorithms never finish and the game freezes. Also leave the inter-actor collisions out. The reset is pending.
+        ar_update_physics = false;
+        return;
+    }
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
     this->CalcReplay();
@@ -1647,8 +1655,8 @@ void Actor::CalcNodes()
 
         Real approx_speed = approx_sqrt(ar_nodes[i].Velocity.squaredLength());
 
-        // anti-explsion guard (mach 20)
-        if (approx_speed > 6860 && !m_ongoing_reset)
+        // anti-explsion guard (mach 20) - the negated check also catches NaN/infinite velocities
+        if (!(ar_nodes[i].Velocity.squaredLength() <= 6860.f * 6860.f) && !m_ongoing_reset)
         {
             ActorModifyRequest* rq = new ActorModifyRequest; // actor exploded, schedule reset
             rq->amr_actor = this->ar_instance_id;
