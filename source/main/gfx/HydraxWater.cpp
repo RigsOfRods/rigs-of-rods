@@ -84,7 +84,7 @@ void HydraxWater::InitHydrax()
 
     mHydrax->loadCfg(CurrentConfigFile);
 
-    // Waves must not rise over the beach: Hydrax flattens them where the water is shallow
+    // Hydrax makes the waves lower where the water is shallow (they keep a part of their height up to the shore)
     mCellMaxCacheSize = 1u << 16;
     mCellMaxCache.reset(new std::atomic<uint64_t>[mCellMaxCacheSize]);
     for (size_t i = 0; i < mCellMaxCacheSize; ++i)

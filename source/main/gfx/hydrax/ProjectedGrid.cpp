@@ -899,12 +899,14 @@ namespace Hydrax{namespace Module
 		const auto& TerrainHeight = mHydrax->getTerrainHeightFunction();
 		if (TerrainHeight)
 		{
-			// Water depth at this point. The waves fade out over half of the wave height (at least 0.5 m) so that they
-			// vanish where the water gets shallow and never rise above the beach.
+			// Water depth at this point. The waves get lower over half of the wave height (at least 0.5 m) where the water
+			// gets shallow, but keep a part of their height right up to the shore line: so the water edge runs up and
+			// down the beach with every wave instead of sticking to one line on the terrain.
+			const Ogre::Real SHORE_MIN_FACTOR = 0.4f; // wave height left at the shore line (and on the beach)
 			const Ogre::Real depth = (mHydrax->getPosition().y - mBasePlane.d) - TerrainHeight(x, z);
 			const Ogre::Real fade = Ogre::Math::Abs(mOptions.Strength) * 0.5f > 0.5f ? Ogre::Math::Abs(mOptions.Strength) * 0.5f : 0.5f;
 			const Ogre::Real k = depth <= 0 ? 0 : (depth >= fade ? 1 : depth / fade);
-			h *= k * k * (3 - 2 * k); // smoothstep
+			h *= SHORE_MIN_FACTOR + (1 - SHORE_MIN_FACTOR) * (k * k * (3 - 2 * k)); // smoothstep
 		}
 
 		return h;
