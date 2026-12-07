@@ -32,6 +32,7 @@
 #include <OgreScriptLoader.h>
 
 #define SOUND_PLAY_ONCE(_ACTOR_, _TRIG_)        App::GetSoundScriptManager()->trigOnce    ( (_ACTOR_), (_TRIG_) )
+#define SOUND_RESTART_ONCE(_ACTOR_, _TRIG_)     App::GetSoundScriptManager()->trigRestartOnce( (_ACTOR_), (_TRIG_) )
 #define SOUND_START(_ACTOR_, _TRIG_)            App::GetSoundScriptManager()->trigStart   ( (_ACTOR_), (_TRIG_) )
 #define SOUND_STOP(_ACTOR_, _TRIG_)             App::GetSoundScriptManager()->trigStop    ( (_ACTOR_), (_TRIG_) )
 #define SOUND_TOGGLE(_ACTOR_, _TRIG_)           App::GetSoundScriptManager()->trigToggle  ( (_ACTOR_), (_TRIG_) )
@@ -246,6 +247,7 @@ public:
     virtual ~SoundScriptInstance() override {};
 
     void runOnce();
+    void restartOnce(); //!< Plays the sounds once from the beginning, even if they are still playing.
     void setEnabled(bool e);
     void setGain(float value);
     void setPitch(float value);
@@ -312,6 +314,7 @@ public:
     // functions
     void trigOnce    (int actor_id, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
     void trigOnce    (const ActorPtr& actor, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
+    void trigRestartOnce(int actor_id, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
     void trigStart   (int actor_id, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
     void trigStart   (const ActorPtr& actor, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
     void trigStop    (int actor_id, int trig, int linkType = SL_DEFAULT, int linkItemID=-1);
@@ -379,6 +382,7 @@ private:
 #else // USE_OPENAL
 
 #define SOUND_PLAY_ONCE(_ACTOR_, _TRIG_)
+#define SOUND_RESTART_ONCE(_ACTOR_, _TRIG_)
 #define SOUND_START(_ACTOR_, _TRIG_)
 #define SOUND_STOP(_ACTOR_, _TRIG_)
 #define SOUND_TOGGLE(_ACTOR_, _TRIG_)
