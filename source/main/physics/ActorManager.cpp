@@ -1168,6 +1168,7 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
         // Blinkers (turn signals) must always be updated
         actor->updateFlareStates(dt);
+        actor->updateTurnSignalSound();
 
         if (actor->ar_state != ActorState::LOCAL_SLEEPING)
         {
