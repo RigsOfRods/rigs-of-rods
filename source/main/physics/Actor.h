@@ -235,6 +235,7 @@ public:
     BlinkType         getBlinkType();
     void              setBlinkType(BlinkType blink);
     void              toggleBlinkType(BlinkType blink);
+    bool              usesTurnSignalRelaySound(); //!< True if the turn signal sound is played once per blink (needs blinking blinker flares).
     bool              getCustomLightVisible(int number);
     void              setCustomLightVisible(int number, bool visible);
     bool              getBeaconMode() const { return m_lightmask & RoRnet::LIGHTMASK_BEACONS; }
