@@ -31,6 +31,7 @@
 #include "FlexMeshWheel.h"
 #include "GfxScene.h"
 #include "PlatformUtils.h"
+#include "RTSSNiceMetal.h"
 #include "RigDef_File.h"
 #include "ActorSpawner.h"
 
@@ -112,6 +113,13 @@ FlexBody* FlexFactory::CreateFlexBody(
     }
     new_flexbody->m_id = flexbody_id;
     new_flexbody->m_orig_mesh_name = common_mesh->getName();
+
+    // Rescued NiceMetal materials show damage and wetness only here, flexbodies carry the flags in the vertex color
+    if (new_flexbody->hasVertexFlags())
+    {
+        for (unsigned int i = 0; i < entity->getNumSubEntities(); ++i)
+            entity->getSubEntity(i)->setMaterial(NiceMetal::GetFlexbodyVariant(entity->getSubEntity(i)->getMaterial()));
+    }
     return new_flexbody;
 }
 

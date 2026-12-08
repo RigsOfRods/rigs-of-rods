@@ -40,22 +40,23 @@ std::map<std::pair<std::string, std::string>, ProgramInfo> g_programs;
 struct KnownLayout
 {
     const char* entry;
+    bool reads_vertex_color;
     std::vector<std::pair<const char*, bool>> samplers; // Name and cube, units in order
 };
 
 // Used when the source can't be read, the entry points of nicemetal.cg, SpecmapShader.cg and AurigaMatPaint.cg
 const KnownLayout KNOWN_LAYOUTS[] =
 {
-    { "main_nicemetal_fp",               {{"diffusetex", false}, {"speculartex", false}, {"diffusedmgtex", false}} },
-    { "main_nicemetal_transp_fp",        {{"diffusetex", false}, {"speculartex", false}, {"diffusedmgtex", false}} },
-    { "main_nicemetal_fp_nodmg",         {{"diffusetex", false}, {"speculartex", false}} },
-    { "main_nicemetal_transp_fp_nodmg",  {{"diffusetex", false}, {"speculartex", false}} },
-    { "reflect_nicemetal_fp",            {{"speculartex", false}, {"cubeMap", true}} },
-    { "reflect_nicemetal_nocolor_fp",    {{"speculartex", false}, {"cubeMap", true}} },
-    { "main_simplemetal_fp",             {{"diffusetex", false}, {"speculartex", false}} },
-    { "main_simplemetal_transp_fp",      {{"diffusetex", false}, {"speculartex", false}} },
-    { "main_specmap_fp",                 {{"diffusetex", false}, {"speculartex", false}} },
-    { "main_AurigaMatPaint_FP",          {{"diffuseTex", false}, {"specularTex", false}, {"envMapTex", true}} },
+    { "main_nicemetal_fp",               true,  {{"diffusetex", false}, {"speculartex", false}, {"diffusedmgtex", false}} },
+    { "main_nicemetal_transp_fp",        true,  {{"diffusetex", false}, {"speculartex", false}, {"diffusedmgtex", false}} },
+    { "main_nicemetal_fp_nodmg",         true,  {{"diffusetex", false}, {"speculartex", false}} },
+    { "main_nicemetal_transp_fp_nodmg",  true,  {{"diffusetex", false}, {"speculartex", false}} },
+    { "reflect_nicemetal_fp",            true,  {{"speculartex", false}, {"cubeMap", true}} },
+    { "reflect_nicemetal_nocolor_fp",    false, {{"speculartex", false}, {"cubeMap", true}} },
+    { "main_simplemetal_fp",             false, {{"diffusetex", false}, {"speculartex", false}} },
+    { "main_simplemetal_transp_fp",      false, {{"diffusetex", false}, {"speculartex", false}} },
+    { "main_specmap_fp",                 false, {{"diffusetex", false}, {"speculartex", false}} },
+    { "main_AurigaMatPaint_FP",          false, {{"diffuseTex", false}, {"specularTex", false}, {"envMapTex", true}} },
 };
 
 // RoR's own programs are 'null' stubs now (resources/actor_materials/nicemetal.program), these were their entry points
@@ -185,6 +186,25 @@ bool ParseSamplerParam(const std::string& param, Sampler& sampler)
     return false;
 }
 
+// An input parameter with the COLOR or COLOR0 semantic, like 'float4 incol : COLOR'
+bool ReadsVertexColor(const std::string& param)
+{
+    const size_t colon = param.find(':');
+    if (colon == std::string::npos)
+        return false;
+    for (const std::string& word : Words(param.substr(0, colon)))
+    {
+        if (word == "out" || word == "uniform")
+            return false;
+    }
+    const std::vector<std::string> semantic = Words(param.substr(colon + 1));
+    if (semantic.empty())
+        return false;
+    std::string sem = semantic.front();
+    Ogre::StringUtil::toUpperCase(sem);
+    return sem == "COLOR" || sem == "COLOR0";
+}
+
 std::string LowerCase(std::string s)
 {
     Ogre::StringUtil::toLowerCase(s);
@@ -200,7 +220,7 @@ void ReadLayout(ProgramInfo& info, const std::string& group)
         if (info.source.empty())
             throw std::runtime_error("no source");
         Ogre::DataStreamPtr stream = Ogre::ResourceGroupManager::getSingleton().openResource(info.source, group);
-        if (ParseEntrySamplers(stream->getAsString(), info.entry, info.samplers, error))
+        if (ParseEntrySamplers(stream->getAsString(), info.entry, info.samplers, info.reads_vertex_color, error))
         {
             info.layout_from = info.source;
             return;
@@ -225,6 +245,7 @@ void ReadLayout(ProgramInfo& info, const std::string& group)
             s.role = RoleOf(s);
             info.samplers.push_back(s);
         }
+        info.reads_vertex_color = known.reads_vertex_color;
         info.layout_from = "known entry point";
         return;
     }
@@ -232,9 +253,11 @@ void ReadLayout(ProgramInfo& info, const std::string& group)
 
 } // namespace
 
-bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std::string& entry, std::vector<Sampler>& samplers, std::string& error)
+bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std::string& entry, std::vector<Sampler>& samplers,
+    bool& reads_vertex_color, std::string& error)
 {
     samplers.clear();
+    reads_vertex_color = false;
     const std::string src = StripComments(cg_source);
 
     // Find the definition, `entry (...)` then maybe `: SEMANTIC` and a `{`. Calls and prototypes have no body
@@ -276,9 +299,12 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
             depth--;
         else if (i == params_end || (src[i] == ',' && depth == 0))
         {
+            const std::string param = src.substr(start, i - start);
             Sampler s;
-            if (ParseSamplerParam(src.substr(start, i - start), s))
+            if (ParseSamplerParam(param, s))
                 samplers.push_back(s);
+            else if (ReadsVertexColor(param))
+                reads_vertex_color = true;
             start = i + 1;
         }
     }

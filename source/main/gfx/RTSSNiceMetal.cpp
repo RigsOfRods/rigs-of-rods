@@ -43,6 +43,10 @@ static const int NICEMETAL_VERTEX_FLAGS  = Parameter::SPC_CUSTOM_CONTENT_BEGIN +
 static const int NICEMETAL_WORLD_NORMAL  = Parameter::SPC_CUSTOM_CONTENT_BEGIN + 2;
 static const int NICEMETAL_WORLD_EYE_DIR = Parameter::SPC_CUSTOM_CONTENT_BEGIN + 3;
 
+// Name of the rescue technique when the old program read the vertex flags, clones keep it
+static const char* VERTEX_FLAGS_TECHNIQUE = "RoR/OldCg/VertexFlags";
+static const char* FLEXBODY_VARIANT_SUFFIX = "/FlexBody";
+
 // ----------------------------------------------------------------------------
 // NiceMetal
 
@@ -60,14 +64,51 @@ void NiceMetal::ApplyToManagedMaterial(const MaterialPtr& mat, bool transparent,
     Apply(*mat, tech, transparent, is_flexbody);
 }
 
-bool NiceMetal::ApplyToRescuedMaterial(Material& mat, Technique* rescue, bool transparent)
+bool NiceMetal::ApplyToRescuedMaterial(Material& mat, Technique* rescue, bool transparent, bool vertex_flags)
 {
     Pass* pass = rescue->getPass(0);
     if (!pass->getTextureUnitState("Specular_Map") && !pass->getTextureUnitState("Reflect_Map"))
         return false;
 
     pass->setShininess(127.f); // Exponent of the old shaders
+    if (vertex_flags)
+        rescue->setName(VERTEX_FLAGS_TECHNIQUE);
+    // Props using the material have no vertex colors, so the flags only go on the flexbody copy
     return Apply(mat, rescue, transparent, /*is_flexbody=*/false);
+}
+
+MaterialPtr NiceMetal::GetFlexbodyVariant(const MaterialPtr& mat)
+{
+    if (!mat || !mat->getTechnique(VERTEX_FLAGS_TECHNIQUE))
+        return mat;
+
+    const String name = mat->getName() + FLEXBODY_VARIANT_SUFFIX;
+    MaterialPtr variant = MaterialManager::getSingleton().getByName(name, mat->getGroup());
+    if (variant)
+        return variant;
+
+    ShaderGenerator& shadergen = ShaderGenerator::getSingleton();
+    RenderState* render_state = shadergen.getRenderState(MSN_SHADERGEN, *mat, 0);
+    SubRenderState* template_srs = render_state ? render_state->getSubRenderState(NiceMetalSubRenderState::Type) : nullptr;
+    if (!template_srs)
+        return mat;
+
+    // A plain clone without RTSS techniques, the sub render state is added again with the flags on
+    variant = mat->clone(name);
+    for (int i = (int)variant->getNumTechniques() - 1; i >= 0; i--)
+    {
+        if (variant->getTechnique(i)->getSchemeName() == MSN_SHADERGEN)
+            variant->removeTechnique(i);
+    }
+    SubRenderState* srs = shadergen.createSubRenderState(NiceMetalSubRenderState::Type);
+    srs->copyFrom(*template_srs);
+    srs->setParameter("is_flexbody", "true");
+    if (!RTSSManager::AddSubRenderState(variant, 0, srs))
+    {
+        MaterialManager::getSingleton().remove(variant);
+        return mat;
+    }
+    return variant;
 }
 
 bool NiceMetal::Apply(Material& mat, Technique* tech, bool transparent, bool is_flexbody)
@@ -130,7 +171,7 @@ bool NiceMetalSubRenderState::preAddToRenderState(const RenderState* renderState
     {
         const String& tu_name = srcPass->getTextureUnitState(i)->getName();
         if (tu_name == "Diffuse_Map")          { m_diffuse_sampler = i; }
-        else if (tu_name == "Dmg_Diffuse_Map") { m_damage_sampler = i; }
+        else if (tu_name == "Dmg_Diffuse_Map") { m_damage_sampler = m_is_flexbody ? i : -1; } // Without flags it would never show
         else if (tu_name == "Specular_Map")    { m_specular_sampler = i; }
         else if (tu_name == "Reflect_Map")     { m_reflect_sampler = i; }
     }

@@ -66,6 +66,7 @@ struct ProgramInfo
     std::string source;              //!< Cg file
     std::string entry;               //!< Entry function
     std::vector<Sampler> samplers;
+    bool reads_vertex_color = false; //!< The entry function takes a COLOR input, the damage/wetness flags of flexbodies
     std::string layout_from;         //!< Where the layout comes from (for the log), empty if unknown
     bool parsed = false;             //!< The source was read, done on first use
 };
@@ -77,7 +78,8 @@ void CollectPrograms(const Ogre::AbstractNodeList& nodes, const std::string& gro
 const ProgramInfo* FindProgram(const Ogre::GpuProgramPtr& program);
 
 /// Sampler parameters of the entry function, units from 'register(sN)', 'TEXUNITn' or declaration order
-bool ParseEntrySamplers(const std::string& cg_source, const std::string& entry, std::vector<Sampler>& samplers, std::string& error);
+bool ParseEntrySamplers(const std::string& cg_source, const std::string& entry, std::vector<Sampler>& samplers,
+    bool& reads_vertex_color, std::string& error);
 
 /// @} // addtogroup Gfx
 

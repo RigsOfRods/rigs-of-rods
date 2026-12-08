@@ -80,7 +80,7 @@
 ///   Without one, Specular_Map masks both like managed materials always did.
 /// - Every texture is sampled with UV set 0, as the Cg did, whatever the material's tex_coord_set says.
 /// - Vertex flags are read only for flexbodies, so other meshes have no vertex colors and count as clean and dry.
-///   Rescued mod materials don't get the flags yet.
+///   Rescued mod materials get them on flexbodies through a copy of the material, see GetFlexbodyVariant().
 /// - RTSS applies scene fog afterwards, the Cg had none. With premultiplied glass the fog is slightly off.
 ///
 /// KNOWN LIMITATIONS
@@ -88,9 +88,9 @@
 ///
 /// - The old shaders received no shadows, so shaded parts (interiors, wheel wells, the side next to another
 ///   vehicle) are darker than people will remember.
-/// - Rescued mod materials get no damage/wetness flags, as the material is rescued when it loads, before we know
-///   which meshes use it, and props using it have no vertex colors (GL reads a missing COLOR0 as alpha 1, fully
-///   damaged, and D3D11 may refuse to draw). Needs a per flexbody material variant and the old damage texture?
+/// - Rescued mod materials get damage/wetness only where the old program read the vertex color (NiceMetal, not
+///   SimpleMetal, ple_specmap or the nocolor reflection) and only on flexbodies. Each flexbody material is one more
+///   material copy and shader program per actor.
 /// - Mod textures are matched by the texture slots of the old program (CgSamplerLayout.h), read from the mod's .cg
 ///   file or a table of known entry points. Only unknown programs fall back to a guess, where the highlight mask is a
 ///   unit with "spec" in its name or alias and the reflection mask the first 2D texture of a later pass with a cube
@@ -127,8 +127,12 @@ public:
     /// call after the textures are set
     static void ApplyToManagedMaterial(const Ogre::MaterialPtr& mat, bool transparent, bool is_flexbody);
 
-    /// Rescue technique of a dead NiceMetal, SimpleMetal or ple_specmap material, with units Diffuse_Map and Specular_Map and/or Reflect_Map
-    static bool ApplyToRescuedMaterial(Ogre::Material& mat, Ogre::Technique* rescue, bool transparent);
+    /// Rescue technique of a dead NiceMetal, SimpleMetal or ple_specmap material, with units Diffuse_Map and Specular_Map and/or Reflect_Map.
+    /// With `vertex_flags` the old program read the damage/wetness flags, flexbodies then get them through GetFlexbodyVariant()
+    static bool ApplyToRescuedMaterial(Ogre::Material& mat, Ogre::Technique* rescue, bool transparent, bool vertex_flags);
+
+    /// Copy of a rescued material with the damage/wetness flags on, cached by name. Other materials come back unchanged
+    static Ogre::MaterialPtr GetFlexbodyVariant(const Ogre::MaterialPtr& mat);
 
 private:
 

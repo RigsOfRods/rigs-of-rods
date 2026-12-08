@@ -598,6 +598,9 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
     const Ogre::TextureUnitState* spec = nullptr;
     // Reflection mask, the mask of a later pass with the environment map (NiceMetal_Reflect_*)
     const Ogre::TextureUnitState* reflect = nullptr;
+    // Color when damaged, 'diffusedmgtex' in NiceMetal
+    const Ogre::TextureUnitState* damage = nullptr;
+    bool vertex_flags = false; // The first pass program read the damage/wetness flags
     bool transparent_program = false;
     bool nicemetal_program = false;
     bool auriga_paint = false;
@@ -630,6 +633,7 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
                 nicemetal_samplers[1] = nicemetal_samplers[1] || s.name == "speculartex";
             }
             nicemetal_program = nicemetal_program || (i == 0 && nicemetal_samplers[0] && nicemetal_samplers[1]);
+            vertex_flags = vertex_flags || (i == 0 && cg->reads_vertex_color);
             for (const CgSamplerLayout::Sampler& s : cg->samplers)
             {
                 if (s.unit < 0 || s.unit >= (int)dead_pass->getNumTextureUnitStates())
@@ -641,6 +645,8 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
                     diffuse_slot = tus;
                 else if (i == 0 && s.role == CgSamplerLayout::SamplerRole::SPECULAR && !spec)
                     spec = tus;
+                else if (i == 0 && s.role == CgSamplerLayout::SamplerRole::DAMAGE && !damage)
+                    damage = tus;
                 else if (i > 0 && has_env && s.role == CgSamplerLayout::SamplerRole::SPECULAR && !reflect)
                     reflect = tus;
             }
@@ -701,6 +707,8 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
         add_unit(spec, "Specular_Map");
     if (reflect)
         add_unit(reflect, "Reflect_Map");
+    if (damage)
+        add_unit(damage, "Dmg_Diffuse_Map");
     pass->setLightingEnabled(true);
     pass->setVertexColourTracking(Ogre::TVC_NONE); // The old shaders ignored diffuse vertexcolour
     pass->setSpecular(Ogre::ColourValue::White);
@@ -710,7 +718,9 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
 
     // NiceMetal/SimpleMetal wrote alpha 1 unless it was a '_transp' program, even in blended passes
     const bool transparent = transparent_program || (!nicemetal_program && pass->isTransparent());
-    return NiceMetal::ApplyToRescuedMaterial(mat, rescue, transparent) ? "NiceMetal" : nullptr;
+    if (!NiceMetal::ApplyToRescuedMaterial(mat, rescue, transparent, vertex_flags))
+        return nullptr;
+    return vertex_flags ? "NiceMetal (damage/wetness on flexbodies)" : "NiceMetal";
 }
 
 bool RTSSManager::RescueMaterial(Ogre::Material& mat)
