@@ -30,6 +30,7 @@
 #include "ErrorUtils.h"
 #include "SoundScriptManager.h"
 #include "OgreScriptCompat.h"
+#include "CgSamplerLayout.h"
 #include "SkinFileFormat.h"
 #include "Language.h"
 #include "PlatformUtils.h"
@@ -374,7 +375,10 @@ static void CollectETSplatScales(const AbstractNodeList& nodes, const std::strin
 bool ContentManager::postConversion(ScriptCompiler *compiler, const AbstractNodeListPtr& nodes)
 {
     if (nodes)
+    {
         CollectETSplatScales(*nodes, "");
+        CgSamplerLayout::CollectPrograms(*nodes, compiler->getResourceGroup()); // OGRE drops their entry points
+    }
 
     // old mods break with OGRE 14 reading them as the short form (see OgreScriptCompat.h)
     std::vector<std::string> messages;

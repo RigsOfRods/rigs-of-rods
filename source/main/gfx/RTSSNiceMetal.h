@@ -43,9 +43,9 @@
 /// WHO GETS IT
 /// ----------------------------------------------------------------
 ///
-/// - Managed materials (truck file 'managedmaterials') with a specular or damage map: ApplyToManagedMaterial().
+/// - Managed materials (truck file 'managedmaterials') with a specular or damage map, see ApplyToManagedMaterial().
 ///   Plain diffuse ones keep the regular RTSS shading.
-/// - Mod materials whose Cg programs can't run such as RTSSManager::RescueMaterial() builds a plain technique, finds
+/// - Mod materials whose Cg programs can't run. RTSSManager::RescueMaterial() builds a plain technique, finds
 ///   the old specular map and reflection mask in the dead technique and calls ApplyToRescuedMaterial().
 ///   Mod files are never changed, everything happens on the loaded material. Other old shaders get their own
 ///   sub render state (RTSSAurigaPaint.h, see Dodge Viper).
@@ -72,16 +72,16 @@
 ///   and the sun is shadowed by the PSSM cascades. The old shaders had no shadow receiving.
 /// - Ambient is RTSS's scene color (ambient times the pass ambient, white here), the same value as before.
 /// - The highlight uses the pass specular (white) and shininess (127), which were Cg program parameters.
-/// - Glass is the lit color is multiplied by alpha and the blend is 'one one_minus_src_alpha' (premultiplied), so
+/// - Glass multiplies the lit color by alpha and blends with 'one one_minus_src_alpha' (premultiplied), so
 ///   the reflection still adds in full like the old additive pass. A plain alpha blend would scale it by the
 ///   glass alpha and make windows clear with a silver frame.
 /// - Separate reflection mask, where mod materials often give pass 2 its own mask ("reflectivetex"), different from
-///   the highlight mask in pass 1 (Brett's Toyota: "Shiny.png" vs "Yota-TEX_S.png"). It becomes Reflect_Map;
-///   without one, Specular_Map masks both like managed materials always did.
+///   the highlight mask in pass 1 (Brett's Toyota: "Shiny.png" vs "Yota-TEX_S.png"). It becomes Reflect_Map.
+///   Without one, Specular_Map masks both like managed materials always did.
 /// - Every texture is sampled with UV set 0, as the Cg did, whatever the material's tex_coord_set says.
 /// - Vertex flags are read only for flexbodies, so other meshes have no vertex colors and count as clean and dry.
 ///   Rescued mod materials don't get the flags yet.
-/// - RTSS applies scene fog afterwards; the Cg had none. With premultiplied glass the fog is slightly off.
+/// - RTSS applies scene fog afterwards, the Cg had none. With premultiplied glass the fog is slightly off.
 ///
 /// KNOWN LIMITATIONS
 /// ----------------------------------------------------------------
@@ -90,20 +90,21 @@
 ///   vehicle) are darker than people will remember.
 /// - Rescued mod materials get no damage/wetness flags, as the material is rescued when it loads, before we know
 ///   which meshes use it, and props using it have no vertex colors (GL reads a missing COLOR0 as alpha 1, fully
-///   damaged; D3D11 may refuse to draw). Needs a per flexbody material variant and the old damage texture?
-/// - Mod materials are recognized by a pue guess, so the highlight mask is a unit with "spec" in its name or alias, the
-///   reflection mask the first 2D texture of a later pass with a cube map. Unusual names get plain shading or a
-///   wrong mask. Only NiceMetal, SimpleMetal, ple_specmap (here) and AurigaMatPaint (RTSSAurigaPaint.h) are
-///   remade, other Cg shaders get plain RTSS diffuse.
+///   damaged, and D3D11 may refuse to draw). Needs a per flexbody material variant and the old damage texture?
+/// - Mod textures are matched by the texture slots of the old program (CgSamplerLayout.h), read from the mod's .cg
+///   file or a table of known entry points. Only unknown programs fall back to a guess, where the highlight mask is a
+///   unit with "spec" in its name or alias and the reflection mask the first 2D texture of a later pass with a cube
+///   map. Only NiceMetal, SimpleMetal, ple_specmap and their copies (here) and AurigaMatPaint (RTSSAurigaPaint.h)
+///   are remade, other Cg shaders get plain RTSS diffuse.
 /// - A missing mask texture is black, so that part never blends to the highlight (same as the old Cg).
-/// - Glass from the front: the old shader showed a thin black frame around the Gavril's windows, ours doesn't;
-///   cause unknown.
+/// - Seen from the front, the old shader showed a thin black frame around the Gavril's windows and ours doesn't.
+///   The cause is unknown.
 /// - Spotlights cast no shadows, headlights shine through vehicles.
-/// - Cost: every pixel runs the full RTSS light loop and 4 shadow cascade lookups, where the Cg lit one light.
+/// - Every pixel runs the full RTSS light loop and 4 shadow cascade lookups, where the Cg lit one light.
 ///   One pass instead of two makes up for it in our tests, but many lit vehicles at night are untested.
 /// - Each option combination (transparent, premultiplied, flexbody, reflection mask) is its own shader
 ///   program, so more compiling on a cold shader cache.
-/// - Rescued materials are changed in memory (texture unit names, blending, lighting, shininess); scripts that
+/// - Rescued materials are changed in memory (texture unit names, blending, lighting, shininess), so scripts that
 ///   look up those units by name or index see the new layout. Mod files are never touched.
 /// - Depends on RTSS internals (_markNonFFP, stage numbers, the specular slot), so OGRE updates may break it.
 

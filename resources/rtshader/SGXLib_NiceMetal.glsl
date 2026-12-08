@@ -23,7 +23,7 @@ void SGX_NiceMetal_Surface(in vec4 diffuseSample,
 	surface.rgb *= 1.0 - vertexFlags.b * NICEMETAL_WET_DARKEN;
 }
 
-// Per channel and unclamped like the original: a wet surface goes above 1 and brightens the reflection
+// Per channel and unclamped like the original, so a wet surface goes above 1 and brightens the reflection
 void SGX_NiceMetal_Mask(in vec4 specularSample,
                         in vec4 vertexFlags,
                         out vec3 mask)

@@ -147,7 +147,7 @@ bool AurigaPaintSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     auto psInWorldNormal = psMain->resolveInputParameter(vsOutWorldNormal);
     auto psInWorldEyeDir = psMain->resolveInputParameter(vsOutWorldEyeDir);
 
-    // Fragment: the lit color arrives in outDiffuse (all textures are ours), the sharp highlight in outSpecular
+    // The lit color arrives in outDiffuse (all textures are ours) and the sharp highlight in outSpecular
     auto outDiffuse = psMain->resolveOutputParameter(Parameter::SPC_COLOR_DIFFUSE);
     auto outSpecular = psMain->resolveLocalParameter(Parameter::SPC_COLOR_SPECULAR);
     auto ambient = psProgram->resolveParameter(GpuProgramParameters::ACT_AMBIENT_LIGHT_COLOUR);

@@ -170,7 +170,7 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     }
     auto psInTexcoord = psMain->resolveInputParameter(vsOutTexcoord);
 
-    // Vertex color holds damage/wetness flags, kept away from lighting; zero (undamaged, dry) without vertex colors
+    // Vertex color holds damage/wetness flags and is kept away from lighting, it's zero (undamaged, dry) without vertex colors
     ParameterPtr psInVertexFlags, vsInVertexFlags, vsOutVertexFlags;
     if (m_is_flexbody)
     {
@@ -210,7 +210,7 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         psInWorldEyeDir = psMain->resolveInputParameter(vsOutWorldEyeDir);
     }
 
-    // Fragment: the lit color arrives in outDiffuse (all textures are ours), the specular term in outSpecular
+    // The lit color arrives in outDiffuse (all textures are ours) and the specular term in outSpecular
     auto outDiffuse = psMain->resolveOutputParameter(Parameter::SPC_COLOR_DIFFUSE);
     auto outSpecular = psMain->resolveLocalParameter(Parameter::SPC_COLOR_SPECULAR);
 

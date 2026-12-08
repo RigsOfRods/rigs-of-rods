@@ -19,6 +19,7 @@
 */
 
 #include "RTSSManager.h"
+#include "CgSamplerLayout.h"
 #include "RTSSAurigaPaint.h"
 #include "RTSSNiceMetal.h"
 #include "RTSSETSplat.h"
@@ -583,31 +584,73 @@ bool RescueETSplat(Ogre::Material& mat)
 }
 
 /// Gives a rescued vehicle material the shading of its old Cg shader (RTSSNiceMetal.h, RTSSAurigaPaint.h).
-/// Returns the name of the shading, or nullptr if it gets plain RTSS shading.
-static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Technique* rescue, const Ogre::Technique* dead)
+/// Returns the name of the shading, or nullptr if it gets plain RTSS shading; `layout` tells where the texture slots came from.
+static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Technique* rescue, const Ogre::Technique* dead, std::string& layout)
 {
     Ogre::Pass* pass = rescue->getPass(0);
     if (pass->getNumTextureUnitStates() == 0)
         return nullptr; // No color texture
     Ogre::TextureUnitState* diffuse = pass->getTextureUnitState(0);
 
-    // Highlight mask: NiceMetal, SimpleMetal and ple_specmap call it 'speculartex', Auriga 'specularTex'
+    // The Cg programs take textures by slot, the mod's .cg file says which slot is which (CgSamplerLayout.h)
+    const Ogre::TextureUnitState* diffuse_slot = nullptr;
+    // Highlight mask, 'speculartex' in NiceMetal, SimpleMetal and ple_specmap, 'specularTex' in Auriga
     const Ogre::TextureUnitState* spec = nullptr;
-    // Reflection mask: first texture of a later pass with the environment map (NiceMetal_Reflect_*)
+    // Reflection mask, the mask of a later pass with the environment map (NiceMetal_Reflect_*)
     const Ogre::TextureUnitState* reflect = nullptr;
     bool transparent_program = false;
-    bool known_program = false;
+    bool nicemetal_program = false;
     bool auriga_paint = false;
+    bool guessed = false;
+    std::vector<std::string> layout_sources;
     for (unsigned short i = 0; i < dead->getNumPasses(); ++i)
     {
         const Ogre::Pass* dead_pass = dead->getPass(i);
+        const CgSamplerLayout::ProgramInfo* cg = nullptr;
         if (dead_pass->hasFragmentProgram())
         {
-            const std::string& fp = dead_pass->getFragmentProgramName();
-            known_program = known_program || Ogre::StringUtil::startsWith(fp, "nicemetal", true) || Ogre::StringUtil::startsWith(fp, "simplemetal", true);
-            transparent_program = transparent_program || fp.find("transp") != std::string::npos;
-            auriga_paint = auriga_paint || Ogre::StringUtil::startsWith(fp, "aurigamatpaint", true);
+            cg = CgSamplerLayout::FindProgram(dead_pass->getFragmentProgram());
+            // Go by the entry point if known, RoR's 'NiceMetal_transp_PS_nodmg' ran the opaque 'main_nicemetal_fp_nodmg'
+            std::string name = cg ? cg->entry : dead_pass->getFragmentProgramName();
+            Ogre::StringUtil::toLowerCase(name);
+            nicemetal_program = nicemetal_program || name.find("nicemetal") != std::string::npos
+                || name.find("simplemetal") != std::string::npos || name.find("specmap") != std::string::npos;
+            transparent_program = transparent_program || name.find("trans") != std::string::npos;
+            auriga_paint = auriga_paint || name.find("aurigamatpaint") != std::string::npos;
         }
+
+        if (cg && !cg->samplers.empty())
+        {
+            bool has_env = false;
+            bool nicemetal_samplers[2] = {}; // NiceMetal copies under other names have the same samplers (Tatra T813)
+            for (const CgSamplerLayout::Sampler& s : cg->samplers)
+            {
+                has_env = has_env || s.role == CgSamplerLayout::SamplerRole::ENV;
+                nicemetal_samplers[0] = nicemetal_samplers[0] || s.name == "diffusetex";
+                nicemetal_samplers[1] = nicemetal_samplers[1] || s.name == "speculartex";
+            }
+            nicemetal_program = nicemetal_program || (i == 0 && nicemetal_samplers[0] && nicemetal_samplers[1]);
+            for (const CgSamplerLayout::Sampler& s : cg->samplers)
+            {
+                if (s.unit < 0 || s.unit >= (int)dead_pass->getNumTextureUnitStates())
+                    continue;
+                const Ogre::TextureUnitState* tus = dead_pass->getTextureUnitState(s.unit);
+                if (tus->getTextureName().empty())
+                    continue;
+                if (i == 0 && s.role == CgSamplerLayout::SamplerRole::DIFFUSE && !diffuse_slot)
+                    diffuse_slot = tus;
+                else if (i == 0 && s.role == CgSamplerLayout::SamplerRole::SPECULAR && !spec)
+                    spec = tus;
+                else if (i > 0 && has_env && s.role == CgSamplerLayout::SamplerRole::SPECULAR && !reflect)
+                    reflect = tus;
+            }
+            if (std::find(layout_sources.begin(), layout_sources.end(), cg->layout_from) == layout_sources.end())
+                layout_sources.push_back(cg->layout_from);
+            continue;
+        }
+
+        // Unknown program, so guess from the unit names
+        guessed = true;
         bool has_env = false;
         const Ogre::TextureUnitState* first_2d = nullptr;
         for (const Ogre::TextureUnitState* tus : dead_pass->getTextureUnitStates())
@@ -627,6 +670,22 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
         if (!reflect && i > 0 && has_env)
             reflect = first_2d;
     }
+
+    // Use the color texture the shader read if FindDiffuseUnit picked another one
+    if (diffuse_slot && diffuse_slot->getTextureName() != diffuse->getTextureName())
+    {
+        pass->removeAllTextureUnitStates();
+        diffuse = OGRE_NEW Ogre::TextureUnitState(pass, *diffuse_slot);
+        pass->addTextureUnitState(diffuse);
+        diffuse->setColourOperation(Ogre::LBO_MODULATE);
+        diffuse->setTextureCoordSet(0);
+    }
+
+    for (const std::string& from : layout_sources)
+        layout += (layout.empty() ? "texture slots from " : ", ") + from;
+    if (guessed)
+        layout += layout.empty() ? "texture slots guessed from unit names" : ", others guessed from unit names";
+
     if (!spec && !reflect)
         return nullptr;
 
@@ -650,7 +709,7 @@ static const char* UpgradeRescuedVehicleMaterial(Ogre::Material& mat, Ogre::Tech
         return AurigaPaint::ApplyToRescuedMaterial(mat, rescue) ? "Auriga paint" : nullptr;
 
     // NiceMetal/SimpleMetal wrote alpha 1 unless it was a '_transp' program, even in blended passes
-    const bool transparent = transparent_program || (!known_program && pass->isTransparent());
+    const bool transparent = transparent_program || (!nicemetal_program && pass->isTransparent());
     return NiceMetal::ApplyToRescuedMaterial(mat, rescue, transparent) ? "NiceMetal" : nullptr;
 }
 
@@ -740,15 +799,18 @@ bool RTSSManager::RescueMaterial(Ogre::Material& mat)
         diffuse->setTextureCoordSet(0);
     }
 
-    if (const char* shading = UpgradeRescuedVehicleMaterial(mat, tech, src))
+    std::string layout;
+    const char* shading = UpgradeRescuedVehicleMaterial(mat, tech, src, layout);
+    const std::string texture = pass->getNumTextureUnitStates() ? pass->getTextureUnitState(0)->getTextureName() : "(none)";
+    if (shading)
     {
-        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using {} shading with its texture '{}'",
-            mat.getName(), mat.getGroup(), shading, diffuse_src->getTextureName()));
+        LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using {} shading with its texture '{}' ({})",
+            mat.getName(), mat.getGroup(), shading, texture, layout));
         return true;
     }
 
     LOG(fmt::format("[RoR|OldCg] Material '{}' (group '{}'): no runnable shaders, using its texture '{}'",
-        mat.getName(), mat.getGroup(), diffuse_src ? diffuse_src->getTextureName() : "(none)"));
+        mat.getName(), mat.getGroup(), texture));
     return true;
 }
 
