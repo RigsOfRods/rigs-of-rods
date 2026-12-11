@@ -3229,6 +3229,8 @@ void Actor::updateFlareStates(float dt)
 {
     if (m_flares_mode == GfxFlaresMode::NONE) { return; }
 
+    const bool blinker_was_lit = m_blinker_left_lit || m_blinker_right_lit;
+
     for (size_t i = 0; i < this->ar_flares.size(); i++)
     {
         // let the light blink
@@ -3284,6 +3286,15 @@ void Actor::updateFlareStates(float dt)
             ar_flares[i].intensity = (float)isvisible;
         }
     }
+
+    // Turn signal sound: play the sound once from the beginning each time the blinker lights come on, so the click
+    // always comes together with the light - whatever blink delay the vehicle uses. Not looped, so the sound can't
+    // wrap around on its own and click a second time.
+    const bool blinker_lit = m_blinker_left_lit || m_blinker_right_lit;
+    if (blinker_lit && !blinker_was_lit && this->getBlinkType() != BLINK_NONE && this->usesTurnSignalRelaySound())
+    {
+        SOUND_RESTART_ONCE(ar_instance_id, SS_TRIG_TURN_SIGNAL);
+    }
 }
 
 void Actor::toggleBlinkType(BlinkType blink)
@@ -3294,10 +3305,30 @@ void Actor::toggleBlinkType(BlinkType blink)
         setBlinkType(blink);
 }
 
+bool Actor::usesTurnSignalRelaySound()
+{
+    // The relay click (one sound per blink, started by `updateFlareStates()`) needs blinking blinker flares.
+    // Without them (or with flares disabled) the turn signal sound is a free-running loop, as before.
+    if (m_flares_mode == GfxFlaresMode::NONE)
+        return false;
+
+    for (size_t i = 0; i < ar_flares.size(); i++)
+    {
+        if ((ar_flares[i].fl_type == FlareType::BLINKER_LEFT || ar_flares[i].fl_type == FlareType::BLINKER_RIGHT)
+            && ar_flares[i].blinkdelay != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void Actor::setBlinkType(BlinkType blink)
 {
     if (ar_state == ActorState::DISPOSED)
         return;
+
+    const BlinkType prev_blink = this->getBlinkType();
 
     switch (blink)
     {
@@ -3305,26 +3336,48 @@ void Actor::setBlinkType(BlinkType blink)
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_RIGHT:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_WARN:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_NONE:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_STOP(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
+    }
+
+    if (!this->usesTurnSignalRelaySound())
+    {
+        // No blinking blinker flares: free-running sound loop.
+        if (blink != BLINK_NONE)
+            SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
+        else
+            SOUND_STOP(ar_instance_id, SS_TRIG_TURN_SIGNAL);
+        return;
+    }
+
+    // Whenever the blinker gets switched on (or changes direction), all blinker flares start their cycle together
+    // with the lights in the 'on' phase. Marking them as unlit makes `updateFlareStates()` play the click right away.
+    if (blink != BLINK_NONE && blink != prev_blink)
+    {
+        for (size_t i = 0; i < ar_flares.size(); i++)
+        {
+            if (ar_flares[i].fl_type == FlareType::BLINKER_LEFT || ar_flares[i].fl_type == FlareType::BLINKER_RIGHT)
+            {
+                ar_flares[i].blinkdelay_curr = ar_flares[i].blinkdelay;
+                ar_flares[i].blinkdelay_state = true;
+            }
+        }
+        m_blinker_left_lit = false;
+        m_blinker_right_lit = false;
     }
 }
 
