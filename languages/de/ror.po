@@ -13,13 +13,15 @@
 # Finn Giangiacomo <finn.giangiacomo@gmail.com>, 2021.
 # Daniel Götter <daniel.goetter@gmx.de>, 2021.
 # "Mirko P." <michoo@outlook.de>, 2025.
+# Jan Thomas Linsmayer <lingvarta@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Rigs of Rods\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-01 14:51+0100\n"
-"PO-Revision-Date: 2025-09-05 00:01+0000\n"
-"Last-Translator: \"Mirko P.\" <michoo@outlook.de>\n"
+"POT-Creation-Date: 2026-10-24 13:44+0200\n"
+"PO-Revision-Date: 2026-12-12 14:20+0000\n"
+"Last-Translator: Jan Thomas Linsmayer "
+"<lingvarta@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/rigs-of-rods/game/"
 "de/>\n"
 "Language: de\n"
@@ -27,10 +29,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.13.1-rc\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
-#: AppContext.cpp:258 AppContext.cpp:280 AppContext.cpp:474 AppContext.cpp:492
-#: AppContext.cpp:543 AppContext.cpp:557 AppContext.cpp:568
+#: AppContext.cpp:258 AppContext.cpp:280 AppContext.cpp:499 AppContext.cpp:517
+#: AppContext.cpp:568 AppContext.cpp:582 AppContext.cpp:593
 msgid "Startup error"
 msgstr "Fehler beim Starten"
 
@@ -41,6 +43,10 @@ msgid ""
 "\n"
 "Detailed info: {}"
 msgstr ""
+"Konnte die Datei '{}' nicht laden - Stelle sicher, dass das Spiel korrekt "
+"installiert wurde.\n"
+"\n"
+"Detaillierte Info: {}"
 
 #: AppContext.cpp:280
 msgid "No render system plugin available. Check your plugins.cfg"
@@ -49,251 +55,254 @@ msgstr ""
 
 #: AppContext.cpp:287
 msgid "Error restoring settings from 'ogre.cfg'"
-msgstr ""
+msgstr "Fehler beim wiederherstellen der Einstellungen von 'ogre.cfg'"
 
 #: AppContext.cpp:444
 msgid "Screenshot: "
-msgstr "Bildschirmfoto "
+msgstr "Bildschirmfoto: "
 
-#: AppContext.cpp:474
+#: AppContext.cpp:483
+#, c++-format
+msgid "Invalid profiler update rate ({}), resetting to default"
+msgstr "Ungültige Profiler Update rate ({}), Standard wird wieder hergestellt."
+
+#: AppContext.cpp:499
 msgid "Error while retrieving program directory path"
 msgstr "Fehler beim Abrufen des Programmverzeichnispfads"
 
-#: AppContext.cpp:492
+#: AppContext.cpp:517
 msgid "Error while retrieving user directory path"
 msgstr "Fehler beim Abrufen des Benutzerverzeichnispfads"
 
-#: AppContext.cpp:543
+#: AppContext.cpp:568
 msgid "Resources folder not found. Check if correctly installed."
 msgstr "Ressourcen Ordner nicht gefunden. Überprüfe auf korrekte Installation."
 
-#: AppContext.cpp:557 AppContext.cpp:568
+#: AppContext.cpp:582 AppContext.cpp:593
 msgid "Faulty resource folder. Check if correctly installed."
 msgstr ""
-"Fehlerhafter Ressourcenordner. Überprüfen Sie, ob es richtig installiert ist."
+"Fehlerhafter Ressourcenordner. Überprüfen Sie, ob das Spiel korrekt "
+"installiert ist."
 
-#: Application.cpp:463
+#: Application.cpp:484
 msgctxt "SimGearboxMode"
 msgid "Automatic shift"
 msgstr "Automatisches Schalten"
 
-#: Application.cpp:464
+#: Application.cpp:485
 msgctxt "SimGearboxMode"
 msgid "Manual shift with auto clutch"
 msgstr "Manuelles Schalten mit automatischer Kupplung"
 
-#: Application.cpp:465
+#: Application.cpp:486
 msgctxt "SimGearboxMode"
 msgid "Fully manual: sequential shift"
 msgstr "Vollständig manuell: sequentielles Schalten"
 
-#: Application.cpp:466
+#: Application.cpp:487
 msgctxt "SimGearboxMode"
 msgid "Fully manual: stick shift"
 msgstr "Vollständig manuell: Schaltgetriebe"
 
-#: Application.cpp:467
+#: Application.cpp:488
 msgctxt "SimGearboxMode"
 msgid "Fully manual: stick shift with ranges"
 msgstr "Vollständig manuell: Schaltgetriebe mit Gängen"
 
-#: Application.cpp:476
+#: Application.cpp:497
 msgctxt "GfxFlaresMode"
 msgid "None (fastest)"
 msgstr "Keine (am schnellsten)"
 
-#: Application.cpp:477
+#: Application.cpp:498
 msgctxt "GfxFlaresMode"
 msgid "No light sources"
 msgstr "Keine Lichtquellen"
 
-#: Application.cpp:478
+#: Application.cpp:499
 msgctxt "GfxFlaresMode"
 msgid "Only current vehicle, main lights"
 msgstr "Nur aktuelles Fahrzeug, Hauptscheinwerfer"
 
-#: Application.cpp:479
+#: Application.cpp:500
 msgctxt "GfxFlaresMode"
 msgid "All vehicles, main lights"
 msgstr "Alle Fahrzeuge, Hauptscheinwerfer"
 
-#: Application.cpp:480
+#: Application.cpp:501
 msgctxt "GfxFlaresMode"
 msgid "All vehicles, all lights"
 msgstr "Alle Fahrzeuge, alle Lichter"
 
-#: Application.cpp:489
+#: Application.cpp:510
 msgctxt "GfxShadowType"
 msgid "Disabled"
 msgstr "Deaktiviert"
 
-#: Application.cpp:490
+#: Application.cpp:511
 msgctxt "GfxShadowType"
 msgid "PSSM"
 msgstr "PSSM"
 
-#: Application.cpp:499
+#: Application.cpp:520
 msgctxt "GfxSkyMode"
 msgid "Sandstorm (fastest)"
 msgstr "Sandsturm (am schnellsten)"
 
-#: Application.cpp:500
+#: Application.cpp:521
 msgctxt "GfxSkyMode"
 msgid "Caelum (best looking, slower)"
 msgstr "Caelum (am besten aussehend, langsamer)"
 
-#: Application.cpp:501
+#: Application.cpp:522
 msgctxt "GfxSkyMode"
 msgid "SkyX (best looking, slower)"
 msgstr "SkyX (am besten aussehend, langsamer)"
 
-#: Application.cpp:510
+#: Application.cpp:531
 msgctxt "GfxTexFilter"
 msgid "None"
 msgstr "Keine"
 
-#: Application.cpp:511
+#: Application.cpp:532
 msgctxt "GfxTexFilter"
 msgid "Bilinear"
 msgstr "Bilinear"
 
-#: Application.cpp:512
+#: Application.cpp:533
 msgctxt "GfxTexFilter"
 msgid "Trilinear"
 msgstr "Trilinear"
 
-#: Application.cpp:513
+#: Application.cpp:534
 msgctxt "GfxTexFilter"
 msgid "Anisotropic"
 msgstr "Anisotrop"
 
-#: Application.cpp:522
+#: Application.cpp:543
 msgctxt "GfxVegetation"
 msgid "None"
 msgstr "Keine"
 
-#: Application.cpp:523
+#: Application.cpp:544
 msgctxt "GfxVegetation"
 msgid "20%"
 msgstr "20%"
 
-#: Application.cpp:524
+#: Application.cpp:545
 msgctxt "GfxVegetation"
 msgid "50%"
 msgstr "50%"
 
-#: Application.cpp:525
+#: Application.cpp:546
 msgctxt "GfxVegetation"
 msgid "Full"
 msgstr "Vollständig"
 
-#: Application.cpp:534
+#: Application.cpp:555
 msgctxt "GfxWaterMode"
 msgid "None"
 msgstr "Keine"
 
-#: Application.cpp:535
+#: Application.cpp:556
 msgctxt "GfxWaterMode"
 msgid "Basic (fastest)"
 msgstr "Grundlegend (am schnellsten)"
 
-#: Application.cpp:536
+#: Application.cpp:557
 msgctxt "GfxWaterMode"
 msgid "Reflection"
 msgstr "Reflexion"
 
-#: Application.cpp:537
+#: Application.cpp:558
 msgctxt "GfxWaterMode"
 msgid "Reflection + refraction (speed optimized)"
 msgstr "Reflexion + Brechung (geschwindigkeitsoptimiert)"
 
-#: Application.cpp:538
+#: Application.cpp:559
 msgctxt "GfxWaterMode"
 msgid "Reflection + refraction (quality optimized)"
 msgstr "Reflexion + Brechung (qualitätsoptimiert)"
 
-#: Application.cpp:539
+#: Application.cpp:560
 msgctxt "GfxWaterMode"
 msgid "HydraX"
 msgstr "Hydrax"
 
-#: Application.cpp:548
+#: Application.cpp:569
 msgctxt "GfxExtCamMode"
 msgid "None"
 msgstr "Keine"
 
-#: Application.cpp:549
+#: Application.cpp:570
 msgctxt "GfxExtCamMode"
 msgid "Static"
 msgstr "Statisch"
 
-#: Application.cpp:550
+#: Application.cpp:571
 msgctxt "GfxExtCamMode"
 msgid "Pitching"
 msgstr "Präsentieren"
 
-#: Application.cpp:559
+#: Application.cpp:580
 msgctxt "IoInputGrabMode"
 msgid "None"
 msgstr "Keine"
 
-#: Application.cpp:560
+#: Application.cpp:581
 msgctxt "IoInputGrabMode"
 msgid "All"
 msgstr "Alles"
 
-#: Application.cpp:561
+#: Application.cpp:582
 msgctxt "IoInputGrabMode"
 msgid "Dynamic"
 msgstr "Dynamisch"
 
-#: Application.cpp:570
-#, fuzzy
-#| msgctxt "GfxFlaresMode"
-#| msgid "None (fastest)"
+#: Application.cpp:591
 msgctxt "EfxReverbEngine"
 msgid "None (no reverb, fastest)"
-msgstr "Keine (am schnellsten)"
+msgstr "Keine (kein Hall, am schnellsten)"
 
-#: Application.cpp:571
+#: Application.cpp:592
 msgctxt "EfxReverbEngine"
 msgid "REVERB"
-msgstr ""
+msgstr "REVERB"
 
-#: Application.cpp:572
+#: Application.cpp:593
 msgctxt "EfxReverbEngine"
 msgid "EAXREVERB (more realistic effects, slower)"
-msgstr ""
+msgstr "EAXREVERB (realistischere Effekte, langsamer)"
 
-#: Application.cpp:581
+#: Application.cpp:602
 msgctxt "SimResetMode"
 msgid "Hard"
 msgstr "Hart"
 
-#: Application.cpp:582
+#: Application.cpp:603
 msgctxt "SimResetMode"
 msgid "Soft"
 msgstr "Weich"
 
-#: Application.cpp:591
+#: Application.cpp:612
 msgctxt "UiPreset"
 msgid "Novice"
-msgstr ""
+msgstr "Anfänger"
 
-#: Application.cpp:592
+#: Application.cpp:613
 msgctxt "UiPreset"
 msgid "Regular"
-msgstr ""
+msgstr "Normal"
 
-#: Application.cpp:593
+#: Application.cpp:614
 msgctxt "UiPreset"
 msgid "Expert"
-msgstr ""
+msgstr "Experte"
 
-#: Application.cpp:594
+#: Application.cpp:615
 msgctxt "UiPreset"
 msgid "Minimallist"
-msgstr ""
+msgstr "Minimallist"
 
 #: GameContext.cpp:120
 msgid "Terrain not found: "
@@ -303,50 +312,52 @@ msgstr "Terrain nicht gefunden: "
 msgid "Terrain loading error"
 msgstr "Fehler beim Laden des Terrains"
 
-#: GameContext.cpp:405
+#: GameContext.cpp:420
 #, c++-format
 msgctxt "GameContext"
 msgid "Cannot reload '{}' ({}) - the associated modcache entry was deleted."
 msgstr ""
+"Konnte '{}' ({}) nicht neu laden- Der zugehörige modcache Eintrag wurde "
+"gelöscht."
 
-#: GameContext.cpp:672
+#: GameContext.cpp:683
 msgid "Please clear the place first"
 msgstr "Bitte die Fläche erst räumen"
 
-#: GameContext.cpp:776
+#: GameContext.cpp:787
 #, c++-format
 msgid "Default skin '{}' for actor '{}' not found!"
 msgstr "Standard-Skin „{}“ für Akteur „{}“ nicht gefunden!"
 
-#: GameContext.cpp:1054
+#: GameContext.cpp:1065
 msgid "Enabled hard reset mode"
 msgstr "Wiedergabemodus aktivieren/deaktivieren"
 
-#: GameContext.cpp:1054
+#: GameContext.cpp:1065
 msgid "Enabled soft reset mode"
 msgstr "Soft-Reset-Modus aktiviert"
 
-#: GameContext.cpp:1288
+#: GameContext.cpp:1299
 msgid "Time set to "
 msgstr "Zeit eingestellt auf "
 
-#: GameContext.cpp:1480
+#: GameContext.cpp:1491
 msgid "No rescue truck found!"
 msgstr "Kein Rettungsfahrzeug gefunden!"
 
-#: GameContext.cpp:1557
+#: GameContext.cpp:1569
 msgid "forwardcommands enabled"
 msgstr "Vorwärtsbefehle aktiviert"
 
-#: GameContext.cpp:1561
+#: GameContext.cpp:1573
 msgid "forwardcommands disabled"
 msgstr "Vorwärtsbefehle deaktiviert"
 
-#: GameContext.cpp:1570
+#: GameContext.cpp:1582
 msgid "importcommands enabled"
 msgstr "Importbefehle aktiviert"
 
-#: GameContext.cpp:1574
+#: GameContext.cpp:1586
 msgid "importcommands disabled"
 msgstr "Importbefehle deaktiviert"
 
@@ -354,30 +365,30 @@ msgstr "Importbefehle deaktiviert"
 msgid " [whispered] "
 msgstr " [hat geflüstert] "
 
-#: gameplay/Engine.cpp:1489
+#: gameplay/Engine.cpp:1500
 #, c++-format
 msgid "Range cycled (current: {}/available: {})"
-msgstr ""
+msgstr "Reichweite durchlaufen (Aktuell: {}/Verfügbar: {})"
 
-#: gameplay/Engine.cpp:1498
+#: gameplay/Engine.cpp:1509
 msgid "Low range selected"
 msgstr "Niedriger Schaltbereich ausgewählt"
 
-#: gameplay/Engine.cpp:1501
+#: gameplay/Engine.cpp:1512
 msgid "Mid range selected"
 msgstr "Mittlerer Schaltbereich ausgewählt"
 
-#: gameplay/Engine.cpp:1504
+#: gameplay/Engine.cpp:1515
 msgid "High range selected"
 msgstr "Hoher Schaltbereich ausgewählt"
 
-#: gameplay/Landusemap.cpp:101
+#: gameplay/Landusemap.cpp:95
 msgid "Error while loading landuse config"
 msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
 
 #: gfx/camera/CameraManager.cpp:311
 msgid "FOV: Limit reached"
-msgstr "FOV: Grenzwert erreicht"
+msgstr "Sichtfeld: Grenzwert erreicht"
 
 #: gfx/camera/CameraManager.cpp:323
 msgid "FOV: "
@@ -411,59 +422,59 @@ msgstr "Automatische Verfolgung deaktiviert"
 msgid "Hold to confirm"
 msgstr "Zum Bestätigen gedrückt halten"
 
-#: gui/OverlayWrapper.cpp:427
+#: gui/OverlayWrapper.cpp:420
 msgid "Current FPS: "
 msgstr "Aktuelle FPS: "
 
-#: gui/OverlayWrapper.cpp:428
+#: gui/OverlayWrapper.cpp:421
 msgid "Average FPS: "
 msgstr "Durchschnittliche FPS: "
 
-#: gui/OverlayWrapper.cpp:429
+#: gui/OverlayWrapper.cpp:422
 msgid "Best FPS: "
 msgstr "Höchste FPS: "
 
-#: gui/OverlayWrapper.cpp:430
+#: gui/OverlayWrapper.cpp:423
 msgid "Worst FPS: "
 msgstr "Niedrigste FPS: "
 
-#: gui/OverlayWrapper.cpp:431
+#: gui/OverlayWrapper.cpp:424
 msgid "Triangle Count: "
 msgstr "Anzahl der Dreiecke: "
 
-#: gui/OverlayWrapper.cpp:458
+#: gui/OverlayWrapper.cpp:451
 msgid "Textures: "
 msgstr "Texturen: "
 
-#: gui/OverlayWrapper.cpp:460
+#: gui/OverlayWrapper.cpp:453
 msgid "Compositors: "
 msgstr "Schriftsetzer: "
 
-#: gui/OverlayWrapper.cpp:462
+#: gui/OverlayWrapper.cpp:455
 msgid "Fonts: "
 msgstr "Schriftarten: "
 
-#: gui/OverlayWrapper.cpp:464
+#: gui/OverlayWrapper.cpp:457
 msgid "GPU Program: "
 msgstr "GPU Programm: "
 
-#: gui/OverlayWrapper.cpp:466
+#: gui/OverlayWrapper.cpp:459
 msgid "HL GPU Program: "
 msgstr "HL GPU Programm: "
 
-#: gui/OverlayWrapper.cpp:468 gui/OverlayWrapper.cpp:474
+#: gui/OverlayWrapper.cpp:461 gui/OverlayWrapper.cpp:467
 msgid "Materials: "
 msgstr "Materialien: "
 
-#: gui/OverlayWrapper.cpp:470
+#: gui/OverlayWrapper.cpp:463
 msgid "Meshes: "
 msgstr "Meshes: "
 
-#: gui/OverlayWrapper.cpp:472
+#: gui/OverlayWrapper.cpp:465
 msgid "Skeletons: "
 msgstr "Gerüste: "
 
-#: gui/OverlayWrapper.cpp:481
+#: gui/OverlayWrapper.cpp:474
 msgid "Memory (Ogre): "
 msgstr "Speicher (Ogre): "
 
@@ -513,19 +524,14 @@ msgid "Toggles the anti-lock brakes"
 msgstr "Schaltet die Antiblockierbremsen ein/aus"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:33
-#, fuzzy
-#| msgid "toggle truck beacons"
 msgctxt "AngelScript"
 msgid "Toggles the beacons"
-msgstr "Rundumleuchte ein-/ausschalten"
+msgstr "Schaltet die Lichtsignale ein/aus"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:34
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "[uses custom particles]"
 msgctxt "AngelScript"
 msgid "Toggles the custom particles"
-msgstr "[nutzt benutzerdefinierte Partikel]"
+msgstr "Schaltet benutzerdefinierte Partikel ein/aus"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:35
 msgctxt "AngelScript"
@@ -533,11 +539,9 @@ msgid "Gets the total amount of nodes of the truck"
 msgstr "Ermittelt die Gesamtzahl der Knoten des Lkw"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:36
-#, fuzzy
-#| msgid "tie a load to the truck"
 msgctxt "AngelScript"
 msgid "Gets the total mass of the truck"
-msgstr "eine Ladung am LKW anhängen"
+msgstr "Ermittelt die Gesamtmasse des Trucks"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:37
 msgctxt "AngelScript"
@@ -545,11 +549,9 @@ msgid "Gets the total amount of nodes of the wheels of the truck"
 msgstr "Ermittelt die Gesamtanzahl der Knotenpunkte der Räder des Lastwagens"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:38
-#, fuzzy
-#| msgid "tie a load to the truck"
 msgctxt "AngelScript"
 msgid "Sets the mass of the truck"
-msgstr "eine Ladung am LKW anhängen"
+msgstr "Legt die Masse des Trucks fest"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:39
 msgctxt "AngelScript"
@@ -564,16 +566,14 @@ msgstr ""
 "aktiviert ist"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:41
-#, fuzzy
-#| msgid "enable or disable replay mode"
 msgctxt "AngelScript"
 msgid "Enables or disables the custom light"
-msgstr "Wiedergabemodus aktivieren/deaktivieren"
+msgstr "Schaltet benutzerdefiniertes Lich ein/aus"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:42
 msgctxt "AngelScript"
 msgid "Gets the mode of the beacon"
-msgstr "Ruft den Modus des Lichtsignal ab"
+msgstr "Ruft den Modus des Lichtsignals ab"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:43
 msgctxt "AngelScript"
@@ -586,12 +586,9 @@ msgid "Gets the blinking type"
 msgstr "Ruft den blinkenden Typ ab"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:45
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "[uses custom particles]"
 msgctxt "AngelScript"
 msgid "Gets the custom particles mode"
-msgstr "[nutzt benutzerdefinierte Partikel]"
+msgstr "Ruft den benutzerdefinierten Partikelmodus ab"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:46
 msgctxt "AngelScript"
@@ -615,12 +612,9 @@ msgid "Gets the current wheel speed of the vehicle"
 msgstr "Erfasst die aktuelle Radgeschwindigkeit des Fahrzeugs"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:50
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Remove current vehicle"
 msgctxt "AngelScript"
 msgid "Gets the current speed of the vehicle"
-msgstr "Aktuelles Vehikel entfernen"
+msgstr "Erfasst die aktuelle Geschwindigkeit des Fahrzeugs"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:51
 msgctxt "AngelScript"
@@ -628,25 +622,19 @@ msgid "Gets the G-forces that this truck is currently experiencing"
 msgstr "Ermittelt die G-Kräfte, denen dieser Lkw derzeit ausgesetzt ist"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:52
-#, fuzzy
-#| msgid "save the currently loaded terrain to a mesh file"
 msgctxt "AngelScript"
 msgid "Gets the current rotation of the vehicle"
-msgstr "Speichere die aktuell geladene Karte in eine Mesh-Datei"
+msgstr "Erfasst die aktuelle Rotation des Fahrzeugs"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:53
-#, fuzzy
-#| msgid "pos - outputs the current position"
 msgctxt "AngelScript"
 msgid "Gets the current position of the vehicle"
-msgstr "pos - zeigt die aktuelle Position"
+msgstr "Erfasst die aktuelle Position des Fahrzeugs"
 
 #: gui/panels/GUI_AngelScriptExamples.cpp:54
-#, fuzzy
-#| msgid "reset the camera position"
 msgctxt "AngelScript"
 msgid "Gets the node position"
-msgstr "Kameraposition zurücksetzen"
+msgstr "Erfasst die Knotenposition"
 
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
@@ -683,12 +671,9 @@ msgstr ""
 "X-Generator: Weblate 4.9.1\n"
 
 #: gui/panels/GUI_CollisionsDebug.cpp:49
-#, fuzzy
-#| msgctxt "FrictionSettings"
-#| msgid "Static friction coef"
 msgctxt "About"
 msgid "Static collision debug"
-msgstr "Haftreibungskoeffizient"
+msgstr "Fehlerbehebung der statischen Kollision"
 
 #: gui/panels/GUI_ConsoleView.cpp:249
 msgctxt "Console"
@@ -750,24 +735,17 @@ msgctxt "Console"
 msgid "Filter options"
 msgstr "Filter-Optionen"
 
-#: gui/panels/GUI_ConsoleWindow.cpp:81
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Scripting"
+#: gui/panels/GUI_ConsoleWindow.cpp:80
 msgctxt "Console"
 msgid "AngelScript"
-msgstr "Scripting"
+msgstr "AngelScript"
 
-#. reset to auto-fit
-#: gui/panels/GUI_ConsoleWindow.cpp:96
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Scripting"
+#: gui/panels/GUI_ConsoleWindow.cpp:94
 msgctxt "Console"
 msgid "Script Monitor"
-msgstr "Scripting"
+msgstr "Script Monitor"
 
-#: gui/panels/GUI_ConsoleWindow.cpp:114
+#: gui/panels/GUI_ConsoleWindow.cpp:112
 msgctxt "Console"
 msgid "Command"
 msgstr "Befehl"
@@ -831,8 +809,9 @@ msgid ""
 "with fluid on top."
 msgstr ""
 "Hiermit kannst du bestimmen, wie tief der feste Boden liegt. Bei 0 ist die "
-"Oberfläche fest. Bei 0.1 ist eine 10cm dicke Fluidschicht auf dem festen "
-"Boden. Bei 100 liegt der feste Boden 100m tief, darüber das Fluid."
+"Oberfläche fest. Bei 0.1 ist eine 10cm dicke Flüssigkeitsschicht auf dem "
+"festen Boden. Bei 100 liegt der feste Boden 100m tief, darüber die "
+"Flüssigkeit."
 
 #: gui/panels/GUI_FrictionSettings.cpp:67
 msgctxt "FrictionSettings"
@@ -1087,15 +1066,6 @@ msgid "Drag anisotropy"
 msgstr "Richtungsabhängige Strömungswiderstand"
 
 #: gui/panels/GUI_FrictionSettings.cpp:100
-#, fuzzy
-#| msgid ""
-#| "This parameter is for making it easier(cheating) to get out from mud. To "
-#| "get stuck in real mud isn't fun at all, so this makes the mud push up. "
-#| "Ranges in this parameter are from 0 to 1 . If you set it at 1 then you'll "
-#| "get real mud. For values from 0 to 1, the behavior goes from real mud to "
-#| "easy mud depending on this parameter and the value of Adhesion velocity. "
-#| "For velocity 0 real mud it is. For velocity >= adhesion velocity easy mud "
-#| "it is."
 msgctxt "FrictionSettings"
 msgid ""
 "This parameter is for making it easier(cheating) to get out from mud. To get "
@@ -1105,14 +1075,16 @@ msgid ""
 "depending on this parameter and the value of Adhesion velocity. For velocity "
 "0 real mud it is. For velocity >= adhesion velocity easy mud it is."
 msgstr ""
-"Dieser Parameter soll es vereinfachen aus Schlamm herauszukommen. In realem "
-"Schlamm stecken zu bleiben macht keinen Spaß, deshalb kann dem Schlamm hier "
-"ein Auftriebswert zugewiesen werden. Ein Wert von 1 entspricht realem "
-"Schlamm. Für Werte zwischen 1 und 0 geht der reale Schlamm in vereinfachten "
-"Schlamm über, abhängig vom eingestellten Wert und der Haftgeschwindigkeit. "
-"Bei einer Fahrgeschwindigkeit von 0 verhält sich der Schlamm ebenfalls real. "
-"Sobald die momentane Geschwindigkeit die Haftgeschwindigkeit überschreitet, "
-"erhält man wieder die maximale Hilfestellung."
+"Dieser Parameter dient dazu, das Befreien aus Schlamm zu erleichtern "
+"(Schummeln). In echtem Schlamm festzustecken macht überhaupt keinen Spaß, "
+"daher sorgt dieser Parameter dafür, dass sich der Schlamm nach oben drückt. "
+"Der Wertebereich dieses Parameters reicht von 0 bis 1. Wenn Sie ihn auf 1 "
+"einstellen, erhalten Sie echten Schlamm. Bei Werten zwischen 0 und 1 reicht "
+"das Verhalten je nach diesem Parameter und dem Wert der "
+"Adhäsionsgeschwindigkeit von echtem Schlamm bis zu leichtem Schlamm. Bei "
+"einer Geschwindigkeit von 0 handelt es sich um echten Schlamm. Bei einer "
+"Geschwindigkeit ≥ Adhäsionsgeschwindigkeit handelt es sich um leichten "
+"Schlamm."
 
 #: gui/panels/GUI_GameAbout.cpp:47
 msgctxt "About"
@@ -1174,31 +1146,29 @@ msgctxt "About"
 msgid "Used Libs"
 msgstr "Benutzte Bibliotheken"
 
-#: gui/panels/GUI_GameChatBox.cpp:79
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "Reload last spawned vehicle"
+#: gui/panels/GUI_GameChatBox.cpp:80
+#, c++-format
 msgctxt "ChatBox"
 msgid "Press {} to spawn a vehicle"
-msgstr "Zuletzt gespawntes Vehikel neuladen"
+msgstr "Drücke {} um ein Fahrzeug zu spawnen"
 
-#: gui/panels/GUI_GameChatBox.cpp:145
+#: gui/panels/GUI_GameChatBox.cpp:146
 msgctxt "ChatBox"
 msgid "Chat history (use mouse wheel to scroll)"
 msgstr "Nachrichten Verlauf (Zum Scrollen Mausrad benutzen)"
 
-#: gui/panels/GUI_GameChatBox.cpp:146
+#: gui/panels/GUI_GameChatBox.cpp:147
 msgctxt "ChatBox"
 msgid "Message"
 msgstr "Nachricht"
 
-#: gui/panels/GUI_GameChatBox.cpp:198
+#: gui/panels/GUI_GameChatBox.cpp:203
 #, c++-format
 msgctxt "ChatBox"
 msgid "Whisper message not sent, unknown username: {}"
 msgstr "Flüsternachricht nicht gesendet, unbekannter Nutzer: {}"
 
-#: gui/panels/GUI_GameChatBox.cpp:205
+#: gui/panels/GUI_GameChatBox.cpp:210
 msgctxt "ChatBox"
 msgid "usage: /whisper username message"
 msgstr "Benutzung: /whisper Nutzername Nachricht"
@@ -1239,20 +1209,14 @@ msgid "Game Controls"
 msgstr "Spielsteuerung"
 
 #: gui/panels/GUI_GameControls.cpp:116
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Savegames"
 msgctxt "GameControls"
 msgid "Save changes"
-msgstr "Speicherstände"
+msgstr "Änderungen übernehmen"
 
 #: gui/panels/GUI_GameControls.cpp:121
-#, fuzzy
-#| msgctxt "NodeBeamUtils"
-#| msgid "Reset search"
 msgctxt "GameControls"
 msgid "Reset changes"
-msgstr "Suche zurücksetzen"
+msgstr "Änderungen zurücksetzen"
 
 #. Device type selector
 #. - General BeginCombo() API, you have full control over your selection data and display type.
@@ -1263,17 +1227,11 @@ msgstr "Veranstaltungstyp"
 
 #. Buttons
 #: gui/panels/GUI_GameControls.cpp:280
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "OK"
 msgctxt "GameSettings"
 msgid "OK"
 msgstr "OK"
 
 #: gui/panels/GUI_GameControls.cpp:285
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Cancel"
 msgctxt "GameSettings"
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -1299,11 +1257,9 @@ msgid "Multiplayer"
 msgstr "Mehrspieler"
 
 #: gui/panels/GUI_GameMainMenu.cpp:149 gui/panels/GUI_GameMainMenu.cpp:175
-#, fuzzy
-#| msgid "Compositors: "
 msgctxt "MainMenu"
 msgid "Repository"
-msgstr "Schriftsetzer: "
+msgstr "Archiv"
 
 #: gui/panels/GUI_GameMainMenu.cpp:155
 msgctxt "MainMenu"
@@ -1311,8 +1267,6 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: gui/panels/GUI_GameMainMenu.cpp:161 gui/panels/GUI_GameMainMenu.cpp:181
-#, fuzzy
-#| msgid "Controls"
 msgctxt "MainMenu"
 msgid "Controls"
 msgstr "Steuerung"
@@ -1377,12 +1331,12 @@ msgstr "Haupt"
 #: gui/panels/GUI_GameSettings.cpp:70
 msgctxt "GameSettings"
 msgid "Gameplay"
-msgstr "Spielverhalten"
+msgstr "Gameplay"
 
 #: gui/panels/GUI_GameSettings.cpp:77
 msgctxt "GameSettings"
 msgid "UI"
-msgstr ""
+msgstr "UI"
 
 #: gui/panels/GUI_GameSettings.cpp:84
 msgctxt "GameSettings"
@@ -1410,13 +1364,9 @@ msgid "Render system (changes require a restart)"
 msgstr "Rendersystem (Neustart nötig)"
 
 #: gui/panels/GUI_GameSettings.cpp:131
-#, fuzzy
-#| msgid "You must save and restart the program to activate the new language!"
 msgctxt "GameSettings"
 msgid "You must restart the game to make changes effective."
-msgstr ""
-"Du musst speichern und das Programm neu starten, um die neue Sprache zu "
-"aktivieren!"
+msgstr "Sie müssen das Spiel neu starten um die Änderungen zu übernehmen."
 
 #: gui/panels/GUI_GameSettings.cpp:204
 msgctxt "GameSettings"
@@ -1494,7 +1444,7 @@ msgstr "Wiedergabelänge"
 #: gui/panels/GUI_GameSettings.cpp:291
 msgctxt "GameSettings"
 msgid "Replay stepping"
-msgstr "Replay-Schritte"
+msgstr "Player-Schritte"
 
 #: gui/panels/GUI_GameSettings.cpp:294
 msgctxt "GameSettings"
@@ -1509,12 +1459,12 @@ msgstr "Rennen aktivieren"
 #: gui/panels/GUI_GameSettings.cpp:298
 msgctxt "GameSettings"
 msgid "No intra truck collisions"
-msgstr "Keine Kollisionen innerhalb vom Vehicle"
+msgstr "Keine Kollisionen innerhalb vom Fahrzeug"
 
 #: gui/panels/GUI_GameSettings.cpp:299
 msgctxt "GameSettings"
 msgid "No inter truck collisions"
-msgstr "Keine Inter-Truck Kollisionen"
+msgstr "Keine Kollisionen zwischen Trucks"
 
 #: gui/panels/GUI_GameSettings.cpp:301
 msgctxt "GameSettings"
@@ -1527,12 +1477,9 @@ msgid "Show confirm. UI dialog for quickload"
 msgstr "Zeige Bestätigung. UI Dialog für Schnellladen"
 
 #: gui/panels/GUI_GameSettings.cpp:305
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Enable particle gfx"
 msgctxt "GameSettings"
 msgid "Enable vehicle tuning"
-msgstr "Partikel gfx aktivieren"
+msgstr "Aktiviere Fahrzeug Tuning"
 
 #: gui/panels/GUI_GameSettings.cpp:311
 msgctxt "GameSettings"
@@ -1552,52 +1499,52 @@ msgstr "Quietsch Geräusch"
 #: gui/panels/GUI_GameSettings.cpp:333
 msgctxt "GameSettings"
 msgid "Enable advanced sound effects via OpenAL EFX"
-msgstr ""
+msgstr "Fortgeschritten Soundeffekte mithilfe von OpenAL EFX aktivieren"
 
 #: gui/panels/GUI_GameSettings.cpp:337
 msgctxt "GameSettings"
 msgid "OpenAL Reverb engine"
-msgstr ""
+msgstr "OpenAL Reverb Engine"
 
 #: gui/panels/GUI_GameSettings.cpp:338
 msgctxt "GameSettings"
 msgid "Sound obstruction"
-msgstr ""
+msgstr "Schallabschirmung"
 
 #: gui/panels/GUI_GameSettings.cpp:341
 msgctxt "GameSettings"
 msgid "Force obstruction inside vehicles"
-msgstr ""
+msgstr "Abschirmung innerhalb von Fahrzeugen erzwingen"
 
 #: gui/panels/GUI_GameSettings.cpp:343
 msgctxt "GameSettings"
 msgid "Sound occlusion"
-msgstr ""
+msgstr "Tonabschirmung"
 
 #: gui/panels/GUI_GameSettings.cpp:344
 msgctxt "GameSettings"
 msgid "Directed sounds (exhausts etc.)"
-msgstr ""
+msgstr "Richtungssensitive Geräusche (Auspuffe etc.)"
 
 #: gui/panels/GUI_GameSettings.cpp:347
 msgctxt "GameSettings"
 msgid "Early reflections panning (experimental)"
-msgstr ""
+msgstr "Bildverschiebung für frühe Reflexionen (experimentell)"
 
 #: gui/panels/GUI_GameSettings.cpp:350
 msgctxt "GameSettings"
 msgid "Engine exerts automatic control over environmental audio"
-msgstr ""
+msgstr "Engine übt automatisch Kontrolle über Umgebungsaudio aus."
 
 #: gui/panels/GUI_GameSettings.cpp:354
 msgctxt "GameSettings"
 msgid "Default EFX Reverb Preset"
-msgstr ""
+msgstr "Standard EFX Reverb Preset"
 
 #: gui/panels/GUI_GameSettings.cpp:355
 msgctxt "GameSettings"
 msgid "Force EFX Reverb Preset"
-msgstr ""
+msgstr "EFX Reverb Preset erzwingen"
 
 #: gui/panels/GUI_GameSettings.cpp:359
 msgctxt "GameSettings"
@@ -1612,187 +1559,180 @@ msgstr "Lautstärke (Allgemein)"
 #: gui/panels/GUI_GameSettings.cpp:361
 msgctxt "GameSettings"
 msgid "Doppler factor"
-msgstr ""
+msgstr "Dopplereffekt"
 
 #: gui/panels/GUI_GameSettings.cpp:367
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Game settings"
 msgctxt "GameSettings"
 msgid "UI settings"
-msgstr "Spieleinstellungen"
+msgstr "UI Einstellungen"
 
 #: gui/panels/GUI_GameSettings.cpp:371
-#, fuzzy
-#| msgctxt "MultiplayerSelector"
-#| msgid "Default server password"
 msgctxt "GameSettings"
 msgid "Default truck dashboard"
-msgstr "Standard Serverpasswort"
+msgstr "Standard Truck-Armaturenbrett"
 
 #: gui/panels/GUI_GameSettings.cpp:372
-#, fuzzy
-#| msgctxt "MultiplayerSelector"
-#| msgid "Default server password"
 msgctxt "GameSettings"
 msgid "Default boat dashboard"
-msgstr "Standard Serverpasswort"
-
-#: gui/panels/GUI_GameSettings.cpp:374
-msgctxt "GameSettings"
-msgid "Imperial units"
-msgstr ""
+msgstr "Standard Boot-Armaturenbrett"
 
 #: gui/panels/GUI_GameSettings.cpp:376
+msgctxt "GameSettings"
+msgid "Imperial units"
+msgstr "Imperiale Einheiten"
+
+#: gui/panels/GUI_GameSettings.cpp:378
+msgctxt "GameSettings"
+msgid "Hide dashboard in cinecam view"
+msgstr "Armaturenbrett im Cinematischen Modus verbergen"
+
+#: gui/panels/GUI_GameSettings.cpp:380
 msgctxt "GameSettings"
 msgid "Show controls in live repair box"
 msgstr "Steuerelemente in Live-Reparaturfeld anzeigen"
 
-#: gui/panels/GUI_GameSettings.cpp:378
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Show vehicle description"
+#: gui/panels/GUI_GameSettings.cpp:382
 msgctxt "GameSettings"
 msgid "Show vehicle buttons menu"
-msgstr "Fahrzeugbeschreibung zeigen"
+msgstr "Fahrzeugknöpfemenü anzeigen"
 
-#: gui/panels/GUI_GameSettings.cpp:380
+#: gui/panels/GUI_GameSettings.cpp:384
 msgctxt "GameSettings"
 msgid "Always show full size help image"
-msgstr ""
+msgstr "Hilfsbilder immer in voller Größe anzeigen"
 
-#: gui/panels/GUI_GameSettings.cpp:383
+#: gui/panels/GUI_GameSettings.cpp:386
 msgctxt "GameSettings"
 msgid "Overview map icons"
 msgstr "Übersichtskarten Icons"
 
-#: gui/panels/GUI_GameSettings.cpp:386
+#: gui/panels/GUI_GameSettings.cpp:389
 msgctxt "GameSettings"
 msgid "Declutter overview map"
-msgstr "Übersichtskarte entrümpeln"
+msgstr "Übersichtskarte aufräumen"
 
-#: gui/panels/GUI_GameSettings.cpp:393
+#: gui/panels/GUI_GameSettings.cpp:396
 msgctxt "GameSettings"
 msgid "Video settings"
 msgstr "Video Einstellungen"
 
-#: gui/panels/GUI_GameSettings.cpp:395
+#: gui/panels/GUI_GameSettings.cpp:398
 msgctxt "GameSettings"
 msgid "Light sources"
 msgstr "Lichtquellen"
 
-#: gui/panels/GUI_GameSettings.cpp:398
+#: gui/panels/GUI_GameSettings.cpp:401
 msgctxt "GameSettings"
 msgid "Shadow type (requires restart)"
 msgstr "Schatten Typen (Neustart nötig)"
 
-#: gui/panels/GUI_GameSettings.cpp:403
+#: gui/panels/GUI_GameSettings.cpp:406
 msgctxt "GameSettings"
 msgid "Shadow optimizations"
 msgstr "Schatten Optimierung"
 
-#: gui/panels/GUI_GameSettings.cpp:406
+#: gui/panels/GUI_GameSettings.cpp:409
 msgctxt "GameSettings"
 msgid "Shadow quality"
 msgstr "Schatten Qualität"
 
-#: gui/panels/GUI_GameSettings.cpp:410
+#: gui/panels/GUI_GameSettings.cpp:413
 msgctxt "GameSettings"
 msgid "Sky gfx"
 msgstr "Sky gfx"
 
-#: gui/panels/GUI_GameSettings.cpp:415
+#: gui/panels/GUI_GameSettings.cpp:418
 msgctxt "GameSettings"
 msgid "Sight range (meters)"
 msgstr "Sichtweite (Meter)"
 
-#: gui/panels/GUI_GameSettings.cpp:418
+#: gui/panels/GUI_GameSettings.cpp:421
 msgctxt "GameSettings"
 msgid "Texture filtering"
 msgstr "Texture Filter"
 
-#: gui/panels/GUI_GameSettings.cpp:425
+#: gui/panels/GUI_GameSettings.cpp:428
 msgctxt "GameSettings"
 msgid "Anisotropy"
 msgstr "Anisotropy"
 
-#: gui/panels/GUI_GameSettings.cpp:431
+#: gui/panels/GUI_GameSettings.cpp:434
 msgctxt "GameSettings"
 msgid "Vegetation density"
-msgstr "Vegetations Dichte"
+msgstr "Vegetationsdichte"
 
-#: gui/panels/GUI_GameSettings.cpp:434
+#: gui/panels/GUI_GameSettings.cpp:437
 msgctxt "GameSettings"
 msgid "Water gfx"
 msgstr "Wasser gfx"
 
-#: gui/panels/GUI_GameSettings.cpp:437
+#: gui/panels/GUI_GameSettings.cpp:440
 msgctxt "GameSettings"
 msgid "FPS limit"
 msgstr "FPS Limit"
 
-#: gui/panels/GUI_GameSettings.cpp:439
+#: gui/panels/GUI_GameSettings.cpp:442
 msgctxt "GameSettings"
 msgid "Enable particle gfx"
 msgstr "Partikel gfx aktivieren"
 
-#: gui/panels/GUI_GameSettings.cpp:440
+#: gui/panels/GUI_GameSettings.cpp:443
 msgctxt "GameSettings"
 msgid "Enable skidmarks"
 msgstr "Bremsspuren aktivieren"
 
-#: gui/panels/GUI_GameSettings.cpp:442
+#: gui/panels/GUI_GameSettings.cpp:445
 msgctxt "GameSettings"
 msgid "Enable automatic mesh LOD generator (Increases loading times)"
-msgstr ""
+msgstr "Automatischen mesh LOD Generator aktivieren (erhöht Ladezeiten)"
 
-#: gui/panels/GUI_GameSettings.cpp:444
+#: gui/panels/GUI_GameSettings.cpp:447
 msgctxt "GameSettings"
 msgid "Realtime reflections"
 msgstr "Echtzeit Reflektionen"
 
 #. Width includes [+/-] buttons
-#: gui/panels/GUI_GameSettings.cpp:448
+#: gui/panels/GUI_GameSettings.cpp:451
 msgctxt "GameSettings"
 msgid "Realtime refl. update rate"
 msgstr "Echtzeitreflektion Wiederholrate"
 
-#: gui/panels/GUI_GameSettings.cpp:452
+#: gui/panels/GUI_GameSettings.cpp:455
 msgctxt "GameSettings"
 msgid "Render video cameras"
-msgstr "Render Videokameras"
+msgstr "Videokameras rendern"
 
-#: gui/panels/GUI_GameSettings.cpp:453
+#: gui/panels/GUI_GameSettings.cpp:456
 msgctxt "GameSettings"
 msgid "Waves on water"
 msgstr "Wellen auf dem Wasser"
 
-#: gui/panels/GUI_GameSettings.cpp:454
+#: gui/panels/GUI_GameSettings.cpp:457
 msgctxt "GameSettings"
 msgid "Use alternate vehicle materials"
 msgstr "Verwenden Sie alternative Fahrzeugmaterialien"
 
-#: gui/panels/GUI_GameSettings.cpp:459
+#: gui/panels/GUI_GameSettings.cpp:462
 msgctxt "GameSettings"
 msgid "Static camera height (meters)"
 msgstr "Höhe der statischen Kamera (Meter)"
 
-#: gui/panels/GUI_GameSettings.cpp:460
+#: gui/panels/GUI_GameSettings.cpp:463
 msgctxt "GameSettings"
 msgid "Exterior field of view"
 msgstr "Externes Sichtfeld"
 
-#: gui/panels/GUI_GameSettings.cpp:461
+#: gui/panels/GUI_GameSettings.cpp:464
 msgctxt "GameSettings"
 msgid "Interior field of view"
 msgstr "Internes Sichtfeld"
 
-#: gui/panels/GUI_GameSettings.cpp:466
+#: gui/panels/GUI_GameSettings.cpp:469
 msgctxt "GameSettings"
 msgid "Diagnostic options"
 msgstr "Diagnose Optionen"
 
-#: gui/panels/GUI_GameSettings.cpp:467
+#: gui/panels/GUI_GameSettings.cpp:470
 msgctxt "GameSettings"
 msgid ""
 "These settings are for advanced users only, you should only change these if "
@@ -1801,221 +1741,220 @@ msgstr ""
 "Diese Einstellungen sind nur für erfahrene Nutzer. Bitte ändern Sie nichts, "
 "wenn Sie sich nicht auskennen"
 
-#: gui/panels/GUI_GameSettings.cpp:469
+#: gui/panels/GUI_GameSettings.cpp:472
 msgctxt "GameSettings"
 msgid "Preselected terrain"
 msgstr "Voreingestellte Karte"
 
-#: gui/panels/GUI_GameSettings.cpp:470
+#: gui/panels/GUI_GameSettings.cpp:473
 msgctxt "GameSettings"
 msgid "Preselected vehicle"
-msgstr "Voreingestelltes Vehicle"
+msgstr "Voreingestelltes Fahrzeug"
 
-#: gui/panels/GUI_GameSettings.cpp:471
+#: gui/panels/GUI_GameSettings.cpp:474
 msgctxt "GameSettings"
 msgid "Presel. veh. config"
-msgstr "Vorein. Vehicle konfigurieren"
+msgstr "Vorein. Fahrzeug konfigurieren"
 
-#: gui/panels/GUI_GameSettings.cpp:472
+#: gui/panels/GUI_GameSettings.cpp:475
 msgctxt "GameSettings"
 msgid "Enter preselected vehicle"
-msgstr "Voreingestelltes Vehicle benutzen"
+msgstr "Voreingestelltes Fahrzeug benutzen"
 
-#: gui/panels/GUI_GameSettings.cpp:473
+#: gui/panels/GUI_GameSettings.cpp:476
 msgctxt "GameSettings"
 msgid "Auto actor spawner report"
 msgstr "Auto Aktor-Spawner-Report"
 
-#: gui/panels/GUI_GameSettings.cpp:474
+#: gui/panels/GUI_GameSettings.cpp:477
 msgctxt "GameSettings"
 msgid "Log node import (spawn)"
 msgstr "Log Node Import (spawn)"
 
-#: gui/panels/GUI_GameSettings.cpp:475
+#: gui/panels/GUI_GameSettings.cpp:478
 msgctxt "GameSettings"
 msgid "Log node stats (spawn)"
 msgstr "Log Node Werte (Spawn)"
 
-#: gui/panels/GUI_GameSettings.cpp:476
+#: gui/panels/GUI_GameSettings.cpp:479
 msgctxt "GameSettings"
 msgid "Debug camera (rails)"
 msgstr "Debug Kamera (Schienen)"
 
-#: gui/panels/GUI_GameSettings.cpp:477
+#: gui/panels/GUI_GameSettings.cpp:480
 msgctxt "GameSettings"
 msgid "Debug actor mass"
 msgstr "Debug Aktorenmasse"
 
-#: gui/panels/GUI_GameSettings.cpp:478
+#: gui/panels/GUI_GameSettings.cpp:481
 msgctxt "GameSettings"
 msgid "Debug realtime reflections"
 msgstr "Debug Echtzeitreflektionen"
 
-#: gui/panels/GUI_GameSettings.cpp:479
+#: gui/panels/GUI_GameSettings.cpp:482
 msgctxt "GameSettings"
 msgid "Debug videocameras"
 msgstr "Debug Videokameras"
 
-#: gui/panels/GUI_GameSettings.cpp:480
+#: gui/panels/GUI_GameSettings.cpp:483
 msgctxt "GameSettings"
 msgid "Debug textures"
 msgstr "Debug Texturen"
 
-#: gui/panels/GUI_GameSettings.cpp:481
+#: gui/panels/GUI_GameSettings.cpp:484
 msgctxt "GameSettings"
 msgid "Hide broken beams"
 msgstr "Verstecke gebrochene Beams"
 
-#: gui/panels/GUI_GameSettings.cpp:482
+#: gui/panels/GUI_GameSettings.cpp:485
 msgctxt "GameSettings"
 msgid "Hide wheel info"
 msgstr "Verstecke Räder Info"
 
-#: gui/panels/GUI_GameSettings.cpp:483
+#: gui/panels/GUI_GameSettings.cpp:486
 msgctxt "GameSettings"
 msgid "Hide wheels"
 msgstr "Verstecke Räder"
 
-#: gui/panels/GUI_GameSettings.cpp:484
+#: gui/panels/GUI_GameSettings.cpp:487
 msgctxt "GameSettings"
 msgid "Hide nodes"
 msgstr "Verstecke Nodes"
 
-#: gui/panels/GUI_GameSettings.cpp:485
+#: gui/panels/GUI_GameSettings.cpp:488
 msgctxt "GameSettings"
 msgid "Echo log to console"
 msgstr "Log in Konsole wiedergeben"
 
-#: gui/panels/GUI_GameSettings.cpp:486
+#: gui/panels/GUI_GameSettings.cpp:489
 msgctxt "GameSettings"
 msgid "Log beam breaking"
 msgstr "Log Beam-Bruch"
 
-#: gui/panels/GUI_GameSettings.cpp:487
+#: gui/panels/GUI_GameSettings.cpp:490
 msgctxt "GameSettings"
 msgid "Log beam deforming"
 msgstr "Log Beam-Deformation"
 
-#: gui/panels/GUI_GameSettings.cpp:488
+#: gui/panels/GUI_GameSettings.cpp:491
 msgctxt "GameSettings"
 msgid "Log beam triggers"
 msgstr "Log-Beam-Trigger"
 
-#: gui/panels/GUI_GameSettings.cpp:489
+#: gui/panels/GUI_GameSettings.cpp:492
 msgctxt "GameSettings"
 msgid "Allow game window resizing"
-msgstr ""
+msgstr "Erlaube das verändern der Spielfenstergröße"
 
-#: gui/panels/GUI_GameSettings.cpp:490
+#: gui/panels/GUI_GameSettings.cpp:493
 msgctxt "GameSettings"
 msgid "Enable MyGUI.log (needs restart)"
-msgstr ""
+msgstr "Aktiviere MyGUI.log (erfordert Neustart)"
 
-#: gui/panels/GUI_GameSettings.cpp:491
+#: gui/panels/GUI_GameSettings.cpp:494
 msgctxt "GameSettings"
 msgid "Rebuild cache"
-msgstr "Cache regenerieren"
+msgstr "Cache wiederaufbauen"
 
-#: gui/panels/GUI_GameSettings.cpp:501
+#: gui/panels/GUI_GameSettings.cpp:504
 msgctxt "GameSettings"
 msgid "Controller options"
 msgstr "Controllereinstellungen"
 
-#: gui/panels/GUI_GameSettings.cpp:504
+#: gui/panels/GUI_GameSettings.cpp:507
 msgctxt "GameSettings"
 msgid "Input grab mode"
 msgstr "Input grab Modus"
 
-#: gui/panels/GUI_GameSettings.cpp:511
+#: gui/panels/GUI_GameSettings.cpp:514
 msgctxt "GameSettings"
 msgid "Restarting input subsystem, please wait..."
-msgstr ""
+msgstr "Neustart des input subsystems, Bitte warten..."
 
-#: gui/panels/GUI_GameSettings.cpp:514
+#: gui/panels/GUI_GameSettings.cpp:517
 msgctxt "GameSettings"
 msgid "Analog Input Smoothing"
 msgstr "Analogeingabe Weichheit"
 
-#: gui/panels/GUI_GameSettings.cpp:515
+#: gui/panels/GUI_GameSettings.cpp:518
 msgctxt "GameSettings"
 msgid "Analog Input Sensitivity"
 msgstr "Analogeingabe Sensibilität"
 
-#: gui/panels/GUI_GameSettings.cpp:516
+#: gui/panels/GUI_GameSettings.cpp:519
 msgctxt "GameSettings"
 msgid "Blinker Lock Range"
 msgstr "Blinker Einrast-Distanz"
 
-#: gui/panels/GUI_GameSettings.cpp:518
+#: gui/panels/GUI_GameSettings.cpp:521
 msgctxt "GameSettings"
 msgid "Use arcade controls"
 msgstr "Benutze Arcadesteuerung"
 
-#: gui/panels/GUI_GameSettings.cpp:519
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Render video cameras"
+#: gui/panels/GUI_GameSettings.cpp:522
 msgctxt "GameSettings"
 msgid "Invert orbit camera"
-msgstr "Render Videokameras"
+msgstr "Invertiere Umlaufkamera"
 
-#: gui/panels/GUI_GameSettings.cpp:521
+#: gui/panels/GUI_GameSettings.cpp:524
 msgctxt "GameSettings"
 msgid "Enable ForceFeedback"
 msgstr "ForceFeedback aktivieren"
 
-#: gui/panels/GUI_GameSettings.cpp:525
+#: gui/panels/GUI_GameSettings.cpp:528
 msgctxt "GameSettings"
 msgid "FFB camera gain"
 msgstr "FFB Kamerazunahme"
 
-#: gui/panels/GUI_GameSettings.cpp:526
+#: gui/panels/GUI_GameSettings.cpp:529
 msgctxt "GameSettings"
 msgid "FFB center gain"
 msgstr "FFB Zentrierung"
 
-#: gui/panels/GUI_GameSettings.cpp:527
+#: gui/panels/GUI_GameSettings.cpp:530
 msgctxt "GameSettings"
 msgid "FFB master gain"
 msgstr "FFB Allgemein"
 
-#: gui/panels/GUI_GameSettings.cpp:528
+#: gui/panels/GUI_GameSettings.cpp:531
 msgctxt "GameSettings"
 msgid "FFB stress gain"
 msgstr "FFB Stress"
 
-#: gui/panels/GUI_GameSettings.cpp:532
+#: gui/panels/GUI_GameSettings.cpp:535
 msgctxt "GameSettings"
 msgid "Enable OutGauge protocol"
 msgstr "OutGauge-Protokoll aktivieren"
 
-#: gui/panels/GUI_GameSettings.cpp:535
+#: gui/panels/GUI_GameSettings.cpp:538
 msgctxt "GameSettings"
 msgid "OutGauge IP"
 msgstr "OutGauge IP"
 
-#: gui/panels/GUI_GameSettings.cpp:537
+#: gui/panels/GUI_GameSettings.cpp:540
 msgctxt "GameSettings"
 msgid "OutGauge port"
 msgstr "OutGauge Port"
 
-#: gui/panels/GUI_GameSettings.cpp:538
+#: gui/panels/GUI_GameSettings.cpp:541
 msgctxt "GameSettings"
 msgid "OutGauge ID"
 msgstr "OutGauge ID"
 
-#: gui/panels/GUI_GameSettings.cpp:539
+#: gui/panels/GUI_GameSettings.cpp:542
 msgctxt "GameSettings"
 msgid "OutGauge delay"
 msgstr "OutGauge Verzögerung"
 
-#: gui/panels/GUI_GameSettings.cpp:656
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Presets"
+#: gui/panels/GUI_GameSettings.cpp:662
 msgctxt "TopMenubar"
 msgid "UI Preset"
-msgstr "Voreinstellungen"
+msgstr "UI Voreinstellungen"
+
+#: gui/panels/GUI_GameSettings.cpp:739
+msgctxt "GameSettings"
+msgid "UI scale factor"
+msgstr "UI Skalierungsfaktor"
 
 #: gui/panels/GUI_LoadingWindow.cpp:76
 msgctxt "LoadingWindow"
@@ -2027,230 +1966,233 @@ msgctxt "LoadingWindow"
 msgid "Please wait"
 msgstr "Bitte warten"
 
-#: gui/panels/GUI_MainSelector.cpp:96
+#: gui/panels/GUI_MainSelector.cpp:125
 msgctxt "MainSelector"
 msgid "Loader"
 msgstr "Lader"
 
-#: gui/panels/GUI_MainSelector.cpp:305
+#: gui/panels/GUI_MainSelector.cpp:230
+msgctxt "SelectorSearchSettings"
+msgid "Keep search"
+msgstr "Suche beibehalten"
+
+#: gui/panels/GUI_MainSelector.cpp:363
 msgctxt "MainSelector"
 msgid "Author(s): "
 msgstr "Autor(en): "
 
-#: gui/panels/GUI_MainSelector.cpp:309
+#: gui/panels/GUI_MainSelector.cpp:367
 msgctxt "MainSelector"
 msgid "Version: "
 msgstr "Version: "
 
-#: gui/panels/GUI_MainSelector.cpp:312
+#: gui/panels/GUI_MainSelector.cpp:370
 msgctxt "MainSelector"
 msgid "Wheels: "
 msgstr "Räder: "
 
-#: gui/panels/GUI_MainSelector.cpp:318
+#: gui/panels/GUI_MainSelector.cpp:376
 msgctxt "MainSelector"
 msgid "Mass: "
 msgstr "Gewicht: "
 
-#: gui/panels/GUI_MainSelector.cpp:327
+#: gui/panels/GUI_MainSelector.cpp:385
 msgctxt "MainSelector"
 msgid "Load Mass: "
 msgstr "Geladenes Gewicht: "
 
-#: gui/panels/GUI_MainSelector.cpp:331
+#: gui/panels/GUI_MainSelector.cpp:389
 msgctxt "MainSelector"
 msgid "Nodes: "
 msgstr "Knoten: "
 
-#: gui/panels/GUI_MainSelector.cpp:332
+#: gui/panels/GUI_MainSelector.cpp:390
 msgctxt "MainSelector"
 msgid "Beams: "
 msgstr "Träger: "
 
-#: gui/panels/GUI_MainSelector.cpp:333
+#: gui/panels/GUI_MainSelector.cpp:391
 msgctxt "MainSelector"
 msgid "Shocks: "
 msgstr "Stoßdämpfer: "
 
-#: gui/panels/GUI_MainSelector.cpp:334
+#: gui/panels/GUI_MainSelector.cpp:392
 msgctxt "MainSelector"
 msgid "Hydros: "
 msgstr "Hydros: "
 
-#: gui/panels/GUI_MainSelector.cpp:335
+#: gui/panels/GUI_MainSelector.cpp:393
 msgctxt "MainSelector"
 msgid "SoundSources: "
 msgstr "Sound-Quellen: "
 
-#: gui/panels/GUI_MainSelector.cpp:336
+#: gui/panels/GUI_MainSelector.cpp:394
 msgctxt "MainSelector"
 msgid "Commands: "
 msgstr "Befehle: "
 
-#: gui/panels/GUI_MainSelector.cpp:337
+#: gui/panels/GUI_MainSelector.cpp:395
 msgctxt "MainSelector"
 msgid "Rotators: "
 msgstr "Dreheinrichtungen: "
 
-#: gui/panels/GUI_MainSelector.cpp:338
+#: gui/panels/GUI_MainSelector.cpp:396
 msgctxt "MainSelector"
 msgid "Exhausts: "
 msgstr "Auspuffe: "
 
-#: gui/panels/GUI_MainSelector.cpp:339
+#: gui/panels/GUI_MainSelector.cpp:397
 msgctxt "MainSelector"
 msgid "Flares: "
 msgstr "Lichter: "
 
-#: gui/panels/GUI_MainSelector.cpp:340
+#: gui/panels/GUI_MainSelector.cpp:398
 msgctxt "MainSelector"
 msgid "Flexbodies: "
 msgstr "Flexbodies: "
 
-#: gui/panels/GUI_MainSelector.cpp:341
+#: gui/panels/GUI_MainSelector.cpp:399
 msgctxt "MainSelector"
 msgid "Props: "
 msgstr "Props: "
 
-#: gui/panels/GUI_MainSelector.cpp:342
+#: gui/panels/GUI_MainSelector.cpp:400
 msgctxt "MainSelector"
 msgid "Wings: "
 msgstr "Flügel: "
 
-#: gui/panels/GUI_MainSelector.cpp:345
+#: gui/panels/GUI_MainSelector.cpp:403
 msgctxt "MainSelector"
 msgid "Using Submeshs: "
 msgstr "Nutzt Submeshs: "
 
-#: gui/panels/GUI_MainSelector.cpp:347
+#: gui/panels/GUI_MainSelector.cpp:405
 msgctxt "MainSelector"
 msgid "No"
 msgstr "Nein"
 
-#: gui/panels/GUI_MainSelector.cpp:347
+#: gui/panels/GUI_MainSelector.cpp:405
 msgctxt "MainSelector"
 msgid "Yes"
 msgstr "Ja"
 
-#: gui/panels/GUI_MainSelector.cpp:351
-#, fuzzy
-#| msgid "Default Skin"
+#: gui/panels/GUI_MainSelector.cpp:409
 msgctxt "MainSelector"
 msgid "Default skin: "
-msgstr "Standardskin"
+msgstr "Standard Skin: "
 
-#: gui/panels/GUI_MainSelector.cpp:355
+#: gui/panels/GUI_MainSelector.cpp:413
 msgctxt "MainSelector"
 msgid "Torque: "
 msgstr "Drehmoment: "
 
-#: gui/panels/GUI_MainSelector.cpp:356
+#: gui/panels/GUI_MainSelector.cpp:414
 msgctxt "MainSelector"
 msgid "Transmission Gear Count: "
 msgstr "Ganganzahl: "
 
-#: gui/panels/GUI_MainSelector.cpp:359
+#: gui/panels/GUI_MainSelector.cpp:417
 msgctxt "MainSelector"
 msgid "Engine RPM: "
 msgstr "Motordrehzahl: "
 
-#: gui/panels/GUI_MainSelector.cpp:363
+#: gui/panels/GUI_MainSelector.cpp:421
 msgctxt "MainSelector"
 msgid "Unique ID: "
 msgstr "Eindeutige ID: "
 
-#: gui/panels/GUI_MainSelector.cpp:364
+#: gui/panels/GUI_MainSelector.cpp:422
 msgctxt "MainSelector"
 msgid "GUID: "
 msgstr "GUID: "
 
-#: gui/panels/GUI_MainSelector.cpp:365
+#: gui/panels/GUI_MainSelector.cpp:423
 msgctxt "MainSelector"
 msgid "Times used: "
 msgstr "Anzahl der Nutzungen: "
 
-#: gui/panels/GUI_MainSelector.cpp:366
+#: gui/panels/GUI_MainSelector.cpp:424
 msgctxt "MainSelector"
 msgid "Date and Time modified: "
 msgstr "Änderungsdatum und Änderungszeitpunkt: "
 
-#: gui/panels/GUI_MainSelector.cpp:367
+#: gui/panels/GUI_MainSelector.cpp:425
 msgctxt "MainSelector"
 msgid "Date and Time installed: "
 msgstr "Datum und Zeit der Installation: "
 
-#: gui/panels/GUI_MainSelector.cpp:370
+#: gui/panels/GUI_MainSelector.cpp:428
 msgctxt "MainSelector"
 msgid "Vehicle Type: "
 msgstr "Fahrzeugtyp: "
 
-#: gui/panels/GUI_MainSelector.cpp:373
+#: gui/panels/GUI_MainSelector.cpp:431
 msgctxt "MainSelector"
 msgid "[forwards commands]"
 msgstr "[Steuerbefehle weitergeben]"
 
-#: gui/panels/GUI_MainSelector.cpp:374
+#: gui/panels/GUI_MainSelector.cpp:432
 msgctxt "MainSelector"
 msgid "[imports commands]"
 msgstr "[Steuerbefehle importieren]"
 
-#: gui/panels/GUI_MainSelector.cpp:375
+#: gui/panels/GUI_MainSelector.cpp:433
 msgctxt "MainSelector"
 msgid "[is rescuer]"
 msgstr "[ist ein Rettungsfahrzeug]"
 
-#: gui/panels/GUI_MainSelector.cpp:376
+#: gui/panels/GUI_MainSelector.cpp:434
 msgctxt "MainSelector"
 msgid "[uses custom particles]"
 msgstr "[nutzt benutzerdefinierte Partikel]"
 
-#: gui/panels/GUI_MainSelector.cpp:377
+#: gui/panels/GUI_MainSelector.cpp:435
 msgctxt "MainSelector"
 msgid "[has fixes]"
 msgstr "[hat Befestigungspunkte]"
 
 #. Engine type 't' (truck) is the default, do not display it
-#: gui/panels/GUI_MainSelector.cpp:379
+#: gui/panels/GUI_MainSelector.cpp:437
 msgctxt "MainSelector"
 msgid "[car engine]"
 msgstr "[Automotor]"
 
-#: gui/panels/GUI_MainSelector.cpp:380
+#: gui/panels/GUI_MainSelector.cpp:438
 msgctxt "MainSelector"
 msgid "[zip archive]"
 msgstr "[ZIP Archiv]"
 
-#: gui/panels/GUI_MainSelector.cpp:381
+#: gui/panels/GUI_MainSelector.cpp:439
 msgctxt "MainSelector"
 msgid "[unpacked in directory]"
 msgstr "[entpackt in Verzeichnis]"
 
-#: gui/panels/GUI_MainSelector.cpp:385
+#: gui/panels/GUI_MainSelector.cpp:443
 msgctxt "MainSelector"
 msgid "Source: "
 msgstr "Quelle: "
 
-#: gui/panels/GUI_MainSelector.cpp:392
+#: gui/panels/GUI_MainSelector.cpp:450
 msgctxt "MainSelector"
 msgid "Filename: "
 msgstr "Dateiname: "
 
-#: gui/panels/GUI_MainSelector.cpp:398
+#: gui/panels/GUI_MainSelector.cpp:456
 msgctxt "MainSelector"
 msgid "Show details"
 msgstr "Zeige Details"
 
-#: gui/panels/GUI_MainSelector.cpp:409
+#: gui/panels/GUI_MainSelector.cpp:467
 msgctxt "MainSelector"
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: gui/panels/GUI_MainSelector.cpp:415
+#: gui/panels/GUI_MainSelector.cpp:473
 msgctxt "MainSelector"
 msgid "OK"
 msgstr "OK"
 
-#: gui/panels/GUI_MainSelector.cpp:422
+#: gui/panels/GUI_MainSelector.cpp:480
 msgctxt "MainSelector"
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -2269,7 +2211,7 @@ msgstr "Benutzername"
 #: gui/panels/GUI_MultiplayerClientList.cpp:203
 msgctxt "MultiplayerClientList"
 msgid "user uid"
-msgstr ""
+msgstr "Benutzer uid"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:207
 msgctxt "MultiplayerClientList"
@@ -2334,60 +2276,42 @@ msgstr "Langsamer  Netzwerk  Download"
 #: gui/panels/GUI_MultiplayerClientList.cpp:330
 msgctxt "MultiplayerClientList"
 msgid "Local actions"
-msgstr ""
+msgstr "Lokale Aktionen"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:331
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Net chat"
 msgctxt "MultiplayerClientList"
 msgid "Mute chat"
-msgstr "Net Chat"
+msgstr "Chat stummschalten"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:332
-#, fuzzy
-#| msgctxt "ModCategory"
-#| msgid "Tractors"
 msgctxt "MultiplayerClientList"
 msgid "Mute actors"
-msgstr "Traktoren"
+msgstr "Aktoren stummschalten"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:333
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Hide nodes"
 msgctxt "MultiplayerClientList"
 msgid "Hide actors"
-msgstr "Verstecke Nodes"
+msgstr "Aktoren verbergen"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:335
-#, fuzzy
-#| msgctxt "MultiplayerSelector"
-#| msgid "Server host"
 msgctxt "MultiplayerClientList"
 msgid "Server commands"
-msgstr "Server Betreiber"
+msgstr "Serverbefehle"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:336
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Export"
 msgctxt "MultiplayerClientList"
 msgid "Report"
-msgstr "Export"
+msgstr "Melden"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:340
 msgctxt "MultiplayerClientList"
 msgid "Kick"
-msgstr ""
+msgstr "Kicken"
 
 #: gui/panels/GUI_MultiplayerClientList.cpp:341
-#, fuzzy
-#| msgctxt "NetUserAuth"
-#| msgid "Banned"
 msgctxt "MultiplayerClientList"
 msgid "Ban"
-msgstr "Verbannt"
+msgstr "Bannen"
 
 #: gui/panels/GUI_MultiplayerSelector.cpp:86
 msgctxt "MultiplayerSelector"
@@ -2472,7 +2396,7 @@ msgstr "Benutzer Token"
 #: gui/panels/GUI_MultiplayerSelector.cpp:213
 msgctxt "MultiplayerSelector"
 msgid "(Get token online)"
-msgstr ""
+msgstr "(Token Online erhalten)"
 
 #: gui/panels/GUI_MultiplayerSelector.cpp:214
 msgctxt "MultiplayerSelector"
@@ -2480,6 +2404,8 @@ msgid ""
 "Never share your user token, even if someone is claiming to be an "
 "administrator."
 msgstr ""
+"Gib dein Nutzertoken niemals an andere weiter, auch wenn jemand vorgibt ein "
+"Administrator zu sein."
 
 #: gui/panels/GUI_MultiplayerSelector.cpp:225
 msgctxt "MultiplayerSelector"
@@ -2544,17 +2470,14 @@ msgid "Node/Beam Utils"
 msgstr "Node/Beams Werkzeug"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:63
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Mass: "
 msgctxt "NodeBeamUtils"
 msgid "Mass"
-msgstr "Gewicht: "
+msgstr "Masse"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:68
 msgctxt "NodeBeamUtils"
 msgid "Spring/Damp"
-msgstr ""
+msgstr "Federung/Dämpfung"
 
 #. Width includes [+/-] buttons
 #: gui/panels/GUI_NodeBeamUtils.cpp:95
@@ -2656,20 +2579,17 @@ msgstr "Yitter"
 #: gui/panels/GUI_NodeBeamUtils.cpp:267
 msgctxt "NodeBeamUtils"
 msgid "This mod is read only (ZIP archive)"
-msgstr ""
+msgstr "Diese Mod ist schreibgeschützt (ZIP Archiv)"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:269
 msgctxt "NodeBeamUtils"
 msgid "Create writable project (if not existing)"
-msgstr ""
+msgstr "Erstelle bearbeitbares Projekt (Sofern nicht existent)"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:282
-#, fuzzy
-#| msgctxt "ModCategory"
-#| msgid "Projects"
 msgctxt "NodeBeamUtils"
 msgid "Project created"
-msgstr "Projekte"
+msgstr "Projekt erstellt"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:283
 #, c++-format
@@ -2680,61 +2600,54 @@ msgid ""
 "\n"
 "Please load it and open the N/B utility again"
 msgstr ""
+"Projekt erfolgreich als \n"
+"\"{}\"\n"
+"\n"
+" erstellt. Bitte Laden sie es und öffnen sie das N/B Tool erneut."
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:299
-#, fuzzy
-#| msgctxt "ModCategory"
-#| msgid "Projects"
 msgctxt "NodeBeamUtils"
 msgid "Project:"
-msgstr "Projekte"
+msgstr "Projekt:"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:303
-#, fuzzy
-#| msgid "Save and Play"
 msgctxt "NodeBeamUtils"
 msgid "Save and reload"
-msgstr "Speichern und Spielen"
+msgstr "Speichern und neu laden"
 
 #. To disambiguate the 'reset' buttons.
 #: gui/panels/GUI_NodeBeamUtils.cpp:318
 msgctxt "NodeBeamUtils"
 msgid "User-defined values:"
-msgstr ""
+msgstr "Benutzerdefinierte Werte:"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:319
 msgctxt "NodeBeamUtils"
 msgid "Dry mass"
-msgstr ""
+msgstr "Trockensubstanz"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:325 gui/panels/GUI_NodeBeamUtils.cpp:339
 #: gui/panels/GUI_NodeBeamUtils.cpp:356
-#, fuzzy
-#| msgctxt "Tuning"
-#| msgid "Reset"
 msgctxt "NodeBeamUtils"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
 #. To disambiguate the 'reset' buttons.
 #: gui/panels/GUI_NodeBeamUtils.cpp:333
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Load Mass: "
 msgctxt "NodeBeamUtils"
 msgid "Load mass"
-msgstr "Geladenes Gewicht: "
+msgstr "Lademasse"
 
 #. To disambiguate the 'reset' buttons.
 #: gui/panels/GUI_NodeBeamUtils.cpp:347
 msgctxt "NodeBeamUtils"
 msgid "Minimum node mass scale"
-msgstr ""
+msgstr "Minimale Knoten Massenskala"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:368
 msgctxt "NodeBeamUtils"
 msgid "Calculated values:"
-msgstr ""
+msgstr "Berechnete Werte:"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:369
 msgctxt "NodeBeamUtils"
@@ -2742,27 +2655,21 @@ msgid "Total mass"
 msgstr "Gesamtmasse"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:370
-#, fuzzy
-#| msgctxt "NodeBeamUtils"
-#| msgid "Total mass"
 msgctxt "NodeBeamUtils"
 msgid "Total nodes"
-msgstr "Gesamtmasse"
+msgstr "Gesamtanzahl Knoten"
 
 #: gui/panels/GUI_NodeBeamUtils.cpp:371
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Hide nodes"
 msgctxt "NodeBeamUtils"
 msgid "Loaded nodes"
-msgstr "Verstecke Nodes"
+msgstr "Geladene Knoten"
 
 #: gui/panels/GUI_RepositorySelector.cpp:206
-#, fuzzy
-#| msgid "Could not create connection"
 msgctxt "RepositorySelector"
 msgid "Could not connect to server. Please check your connection."
-msgstr "Konnte Verbindung nicht herstellen"
+msgstr ""
+"Konnte keine Verbindung zum Server herstellen. Bitte überprüfen sie ihre "
+"Internetverbindung."
 
 #: gui/panels/GUI_RepositorySelector.cpp:222
 msgctxt "RepositorySelector"
@@ -2770,11 +2677,9 @@ msgid "Received malformed data. Please try again."
 msgstr "Fehlerhafte Daten empfangen. Bitte versuchen Sie es erneut."
 
 #: gui/panels/GUI_RepositorySelector.cpp:410
-#, fuzzy
-#| msgid "Rigs of Rods version: %s"
 msgctxt "RepositorySelector"
 msgid "Rigs of Rods Repository"
-msgstr "Rigs of Rods Version: %s"
+msgstr "Rigs of Rods Archiv"
 
 #: gui/panels/GUI_RepositorySelector.cpp:510
 msgctxt "RepositorySelector"
@@ -2808,18 +2713,14 @@ msgstr "Downloads"
 
 #: gui/panels/GUI_RepositorySelector.cpp:532
 #: gui/panels/GUI_RepositorySelector.cpp:621
-#, fuzzy
-#| msgid "Rotating: "
 msgctxt "RepositorySelector"
 msgid "Rating"
-msgstr "Rotation: "
+msgstr "Bewertung"
 
 #: gui/panels/GUI_RepositorySelector.cpp:537
-#, fuzzy
-#| msgid "Triangle Count: "
 msgctxt "RepositorySelector"
 msgid "Rating Count"
-msgstr "Anzahl der Dreiecke: "
+msgstr "Anzahl Bewertungen"
 
 #: gui/panels/GUI_RepositorySelector.cpp:549
 msgctxt "RepositorySelector"
@@ -2848,36 +2749,25 @@ msgstr "Titel, Autor suchen"
 
 #: gui/panels/GUI_RepositorySelector.cpp:615
 #: gui/panels/GUI_RepositorySelector.cpp:854
-#, fuzzy
-#| msgctxt "About"
-#| msgid "Version"
 msgctxt "RepositorySelector"
 msgid "Version"
 msgstr "Version"
 
 #. Authors, rating count, last update, download count, description
 #: gui/panels/GUI_RepositorySelector.cpp:732
-#, fuzzy
-#| msgctxt "About"
-#| msgid "Authors"
 msgctxt "RepositorySelector"
 msgid "Authors"
 msgstr "Autoren"
 
 #: gui/panels/GUI_RepositorySelector.cpp:753
-#, fuzzy
-#| msgctxt "VehicleDescription"
-#| msgid "Description"
 msgctxt "RepositorySelector"
 msgid "Description"
 msgstr "Beschreibung"
 
 #: gui/panels/GUI_RepositorySelector.cpp:861
-#, fuzzy
-#| msgid "Scene loaded"
 msgctxt "RepositorySelector"
 msgid "Downloaded"
-msgstr "Szene geladen"
+msgstr "Heruntergeladen"
 
 #: gui/panels/GUI_RepositorySelector.cpp:861
 msgctxt "RepositorySelector"
@@ -2885,38 +2775,30 @@ msgid "times"
 msgstr "Zeiten"
 
 #: gui/panels/GUI_RepositorySelector.cpp:991
-#, fuzzy
-#| msgid "Scene loaded"
 msgctxt "RepositorySelector"
 msgid "No downloads queued."
-msgstr "Szene geladen"
+msgstr "Keine Downloads in der Warteschlange"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1000
 msgctxt "RepositorySelector"
 msgid "Num. queued downloads:"
-msgstr ""
+msgstr "Anzahl von Downloads in der Warteschlange:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1001
-#, fuzzy
-#| msgctxt "SimActorStats"
-#| msgid "Total mass: "
 msgctxt "RepositorySelector"
 msgid "Total Size:"
-msgstr "Gesamte Masse: "
+msgstr "Gesamtgröße:"
 
 #. Far right - "view in browser" hyperlink.
 #: gui/panels/GUI_RepositorySelector.cpp:1075
 msgctxt "RepositorySelector"
 msgid "View in web browser"
-msgstr ""
+msgstr "Im Browser ansehen"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1105
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Version: "
 msgctxt "RepositorySelector"
 msgid "Version:"
-msgstr "Version: "
+msgstr "Version:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1109
 msgctxt "RepositorySelector"
@@ -2924,42 +2806,29 @@ msgid "Downloads:"
 msgstr "Downloads:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1119
-#, fuzzy
-#| msgid "Rotating: "
 msgctxt "RepositorySelector"
 msgid "Rating:"
-msgstr "Rotation: "
+msgstr "Bewertung:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1134
-#, fuzzy
-#| msgid "Triangle Count: "
 msgctxt "RepositorySelector"
 msgid "Rating Count:"
-msgstr "Anzahl der Dreiecke: "
+msgstr "Anzahl Bewertungen:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1144
-#, fuzzy
-#| msgctxt "About"
-#| msgid "Authors"
 msgctxt "RepositorySelector"
 msgid "Authors:"
-msgstr "Autoren"
+msgstr "Autoren:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1210
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Filename: "
 msgctxt "RepositorySelector"
 msgid "Files:"
-msgstr "Dateiname: "
+msgstr "Dateien:"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1277
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Update cache"
 msgctxt "RepositorySelector"
 msgid "Update"
-msgstr "Update Cache"
+msgstr "Aktualisierung"
 
 #: gui/panels/GUI_RepositorySelector.cpp:1281
 msgctxt "RepositorySelector"
@@ -2992,11 +2861,9 @@ msgstr "Ressourcen-ID:"
 
 #. Right side, next line
 #: gui/panels/GUI_RepositorySelector.cpp:1342
-#, fuzzy
-#| msgid "Triangle Count: "
 msgctxt "RepositorySelector"
 msgid "View Count:"
-msgstr "Anzahl der Dreiecke: "
+msgstr "Anzahl Aufrufe:"
 
 #. Right side, next line
 #: gui/panels/GUI_RepositorySelector.cpp:1347
@@ -3033,12 +2900,9 @@ msgid "ID"
 msgstr "ID"
 
 #: gui/panels/GUI_ScriptMonitor.cpp:43
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Filename: "
 msgctxt "ScriptMonitor"
 msgid "File name"
-msgstr "Dateiname: "
+msgstr "Dateiname"
 
 #: gui/panels/GUI_ScriptMonitor.cpp:45
 msgctxt "ScriptMonitor"
@@ -3051,49 +2915,51 @@ msgid "Active"
 msgstr "Aktiv"
 
 #: gui/panels/GUI_ScriptMonitor.cpp:73
-#, fuzzy
-#| msgctxt "ModCategory"
-#| msgid "Tractors"
 msgctxt "ScriptMonitor"
 msgid "actor"
-msgstr "Traktoren"
+msgstr "Aktor"
 
 #: gui/panels/GUI_ScriptMonitor.cpp:77
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Terrain"
 msgctxt "ScriptMonitor"
 msgid "(terrain)"
-msgstr "Karte"
+msgstr "(Terrain)"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:89
+#: gui/panels/GUI_ScriptMonitor.cpp:81
+msgctxt "ScriptMonitor"
+msgid "bot"
+msgstr "Bot"
+
+#: gui/panels/GUI_ScriptMonitor.cpp:83
+msgctxt "ScriptMonitor"
+msgid "Kill"
+msgstr "Abbrechen"
+
+#: gui/panels/GUI_ScriptMonitor.cpp:98
 msgctxt "ScriptMonitor"
 msgid "Reload"
 msgstr "Neu laden"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:98
+#: gui/panels/GUI_ScriptMonitor.cpp:107
 msgctxt "ScriptMonitor"
 msgid "Stop"
 msgstr "Stop"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:105
+#: gui/panels/GUI_ScriptMonitor.cpp:114
 msgctxt "ScriptMonitor"
 msgid "Autoload"
 msgstr "Automatisches Laden"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:141
+#: gui/panels/GUI_ScriptMonitor.cpp:150
 msgctxt "ScriptMonitor"
 msgid "Recent"
 msgstr "Kürzlich"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:153
-#, fuzzy
-#| msgid "Loader"
+#: gui/panels/GUI_ScriptMonitor.cpp:162
 msgctxt "ScriptMonitor"
 msgid "Load"
-msgstr "Ladeprogramm"
+msgstr "Laden"
 
-#: gui/panels/GUI_ScriptMonitor.cpp:161 gui/panels/GUI_ScriptMonitor.cpp:164
+#: gui/panels/GUI_ScriptMonitor.cpp:170 gui/panels/GUI_ScriptMonitor.cpp:173
 msgctxt "ScriptMonitor"
 msgid "Remove"
 msgstr "Entfernen"
@@ -3131,7 +2997,7 @@ msgstr "Simulation"
 #: gui/panels/GUI_TopMenubar.cpp:171
 msgctxt "TopMenubar"
 msgid "Vehicles"
-msgstr "Vehicle"
+msgstr "Fahrzeuge"
 
 #: gui/panels/GUI_TopMenubar.cpp:172
 msgctxt "TopMenubar"
@@ -3149,20 +3015,14 @@ msgid "Tools"
 msgstr "Werkzeug"
 
 #: gui/panels/GUI_TopMenubar.cpp:175
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Vehicles"
 msgctxt "TopMenubar"
 msgid "Vehicle AI"
-msgstr "Vehicle"
+msgstr "Fahrzeug KI"
 
 #: gui/panels/GUI_TopMenubar.cpp:176
-#, fuzzy
-#| msgctxt "LoadingWindow"
-#| msgid "Joining"
 msgctxt "TopMenubar"
 msgid "Tuning"
-msgstr "Beitreten"
+msgstr "Tuning"
 
 #: gui/panels/GUI_TopMenubar.cpp:327
 msgctxt "TopMenubar"
@@ -3183,7 +3043,7 @@ msgstr "Fahrzeugbeschreibung zeigen"
 #: gui/panels/GUI_TopMenubar.cpp:349
 msgctxt "TopMenubar"
 msgid "Reload current vehicle"
-msgstr "Aktuelles Vehikel neuladen"
+msgstr "Aktuelles Vehikel neu laden"
 
 #: gui/panels/GUI_TopMenubar.cpp:357
 msgctxt "TopMenubar"
@@ -3193,12 +3053,12 @@ msgstr "Aktuelles Vehikel entfernen"
 #: gui/panels/GUI_TopMenubar.cpp:365
 msgctxt "TopMenubar"
 msgid "Activate last spawned vehicle"
-msgstr "Aktiviere zuletzt gespawntes Vehicle"
+msgstr "Aktiviere zuletzt gespawntes Fahrzeug"
 
 #: gui/panels/GUI_TopMenubar.cpp:373
 msgctxt "TopMenubar"
 msgid "Reload last spawned vehicle"
-msgstr "Zuletzt gespawntes Vehikel neuladen"
+msgstr "Zuletzt gespawntes Fahrzeugneuladen"
 
 #: gui/panels/GUI_TopMenubar.cpp:381
 msgctxt "TopMenubar"
@@ -3208,7 +3068,7 @@ msgstr "Zuletzt gespawntes Vehikel entfernen"
 #: gui/panels/GUI_TopMenubar.cpp:390
 msgctxt "TopMenubar"
 msgid "Remove all vehicles"
-msgstr "Entferne alle Vehicle"
+msgstr "Entferne alle Fahrzeuge"
 
 #: gui/panels/GUI_TopMenubar.cpp:397
 msgctxt "TopMenubar"
@@ -3218,32 +3078,27 @@ msgstr " [!] Bestätige Entfernung"
 #: gui/panels/GUI_TopMenubar.cpp:412
 msgctxt "TopMenubar"
 msgid "Activate all vehicles"
-msgstr "Aktiviere alle Vehicle"
+msgstr "Aktiviere alle Fahrzeuge"
 
 #: gui/panels/GUI_TopMenubar.cpp:418
 msgctxt "TopMenubar"
 msgid "Activated vehicles never sleep"
-msgstr "Aktivierte Vehicle schlafen nie"
+msgstr "Aktivierte Fahrzeuge werden nie inaktiv"
 
 #: gui/panels/GUI_TopMenubar.cpp:423
 msgctxt "TopMenubar"
 msgid "Send all vehicles to sleep"
-msgstr "Schick alle Vehicle zum Schlafen"
+msgstr "Alle Fahrzeuge inaktiv setzen"
 
 #: gui/panels/GUI_TopMenubar.cpp:431
-#, fuzzy
-#| msgid "Only current vehicle, main lights"
 msgctxt "TopMenubar"
 msgid "Reload current terrain"
-msgstr "Nur aktuelle Fahrzeug, Hauptlichter"
+msgstr "Aktuelles Terrain neu laden"
 
 #: gui/panels/GUI_TopMenubar.cpp:443
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Savegames"
 msgctxt "TopMenubar"
 msgid "Save changes to terrain"
-msgstr "Speicherstände"
+msgstr "Veränderungen am Terrain speichern"
 
 #: gui/panels/GUI_TopMenubar.cpp:452
 msgctxt "TopMenubar"
@@ -3253,7 +3108,7 @@ msgstr "Zum Hauptmenü"
 #: gui/panels/GUI_TopMenubar.cpp:462
 msgctxt "TopMenubar"
 msgid "Exit"
-msgstr "Ausgang"
+msgstr "Verlassen"
 
 #: gui/panels/GUI_TopMenubar.cpp:479
 msgctxt "TopMenubar"
@@ -3276,12 +3131,9 @@ msgid "Quickload"
 msgstr "Schnell Laden"
 
 #: gui/panels/GUI_TopMenubar.cpp:533
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "(Save with 'CTRL+ALT+1..5')"
 msgctxt "TopMenubar"
 msgid "(Save with CTRL+ALT+1..5)"
-msgstr "(Speichern mit 'CTRL+ALT+1..5')"
+msgstr "(Speichern mit STRG+ALT+1..5)"
 
 #: gui/panels/GUI_TopMenubar.cpp:536
 msgctxt "TopMenubar"
@@ -3289,12 +3141,9 @@ msgid "Empty Slot"
 msgstr "Leerer Slot"
 
 #: gui/panels/GUI_TopMenubar.cpp:550
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "(Load with 'ALT+1..5')"
 msgctxt "TopMenubar"
 msgid "(Load with ALT+1..5)"
-msgstr "(Laden mit 'ALT+1..5')"
+msgstr "(Laden mit ALT+1..5)"
 
 #: gui/panels/GUI_TopMenubar.cpp:578
 msgctxt "TopMenubar"
@@ -3386,7 +3235,7 @@ msgstr "Wellen Höhe:"
 #: gui/panels/GUI_TopMenubar.cpp:682
 msgctxt "TopMenubar"
 msgid "Vehicle control options:"
-msgstr "Vehicle-Steuerungs-Einstellungen:"
+msgstr "Fahrzeug-Steuerungs-Einstellungen:"
 
 #: gui/panels/GUI_TopMenubar.cpp:683
 msgctxt "TopMenubar"
@@ -3406,7 +3255,7 @@ msgstr "Kollisionen"
 #: gui/panels/GUI_TopMenubar.cpp:692
 msgctxt "TopMenubar"
 msgid "Hide labels"
-msgstr "Verstecke Labels"
+msgstr "Verstecke Beschriftungen"
 
 #: gui/panels/GUI_TopMenubar.cpp:707
 msgctxt "TopMenubar"
@@ -3421,7 +3270,7 @@ msgstr "Reibungseinstellungen"
 #: gui/panels/GUI_TopMenubar.cpp:715
 msgctxt "TopMenubar"
 msgid "Show console"
-msgstr "Zeige Konsole"
+msgstr "Konsole anzeigen"
 
 #: gui/panels/GUI_TopMenubar.cpp:721
 msgctxt "TopMenubar"
@@ -3429,12 +3278,9 @@ msgid "Texture tool"
 msgstr "Texturen Werkzeug"
 
 #: gui/panels/GUI_TopMenubar.cpp:727
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Collisions"
 msgctxt "TopMenubar"
 msgid "Collisions debug"
-msgstr "Kollisionen"
+msgstr "Kollisions-Fehlerbehebung"
 
 #: gui/panels/GUI_TopMenubar.cpp:735
 msgctxt "TopMenubar"
@@ -3449,12 +3295,12 @@ msgstr "FlexBody-Debugging"
 #: gui/panels/GUI_TopMenubar.cpp:748
 msgctxt "TopMenubar"
 msgid "Browse gadgets ..."
-msgstr ""
+msgstr "Werkzeuge durchsuchen"
 
 #: gui/panels/GUI_TopMenubar.cpp:754
 msgctxt "TopMenubar"
 msgid "Browse repository ..."
-msgstr ""
+msgstr "Archiv durchstöbern"
 
 #: gui/panels/GUI_TopMenubar.cpp:761
 msgctxt "TopMenubar"
@@ -3464,7 +3310,7 @@ msgstr "Pre-spawn Diag. Optionen:"
 #: gui/panels/GUI_TopMenubar.cpp:764
 msgctxt "TopMenubar"
 msgid "Node mass recalc. logging"
-msgstr "Node-Masse rekalk. logging"
+msgstr "Node-Masse rekalk. Protokollierung"
 
 #: gui/panels/GUI_TopMenubar.cpp:771
 msgctxt "TopMenubar"
@@ -3472,30 +3318,24 @@ msgid "Extra logging on runtime - mass recalculation"
 msgstr "Zusätzliche Protokollierung zur Laufzeit - Massenneuberechnung"
 
 #: gui/panels/GUI_TopMenubar.cpp:776
-#, fuzzy
-#| msgid "Beam Break Debug"
 msgctxt "TopMenubar"
 msgid "Beam break logging"
-msgstr "Analysiere gebrochene Träger"
+msgstr "Beam Bruch Protokollierung"
 
 #: gui/panels/GUI_TopMenubar.cpp:783 gui/panels/GUI_TopMenubar.cpp:795
 msgctxt "TopMenubar"
 msgid "Extra logging on runtime"
-msgstr "Zusätzliche Anmeldung zur Laufzeit"
+msgstr "Zusätzliche Protokollierung während der Laufzeit"
 
 #: gui/panels/GUI_TopMenubar.cpp:788
-#, fuzzy
-#| msgid "Beam Deform Debug"
 msgctxt "TopMenubar"
 msgid "Beam deform. logging"
-msgstr "Analysiere deformierte Träger"
+msgstr "Deam deform. Protokollierung"
 
 #: gui/panels/GUI_TopMenubar.cpp:800
-#, fuzzy
-#| msgid "Trigger Debug"
 msgctxt "TopMenubar"
 msgid "Trigger logging"
-msgstr "Analysiere Auslöser"
+msgstr "Protokollierung aktivieren"
 
 #: gui/panels/GUI_TopMenubar.cpp:807
 msgctxt "TopMenubar"
@@ -3513,19 +3353,14 @@ msgid "Visual marker of VideoCameras direction"
 msgstr "Vis. Markierung der Videokamerarichtung"
 
 #: gui/panels/GUI_TopMenubar.cpp:825
-#, fuzzy
-#| msgid "Vehicle position: "
 msgctxt "TopMenubar"
 msgid "Visual options:"
-msgstr "Fahrzeugposition: "
+msgstr "Visuelle Optionen:"
 
 #: gui/panels/GUI_TopMenubar.cpp:826
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Replay mode"
 msgctxt "TopMenubar"
 msgid "Polygon mode"
-msgstr "Wiedergabemodus"
+msgstr "Polygon Modus"
 
 #: gui/panels/GUI_TopMenubar.cpp:830
 msgctxt "TopMenubar"
@@ -3543,37 +3378,25 @@ msgid "3 = Points"
 msgstr "3 = Punkte"
 
 #: gui/panels/GUI_TopMenubar.cpp:848
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Sim menu"
 msgctxt "TopMenubar"
 msgid "AI menu"
-msgstr "Simulationsmenü"
+msgstr "KI Menü"
 
 #. Width includes [+/-] buttons
 #: gui/panels/GUI_TopMenubar.cpp:856
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Filter options"
 msgctxt "TopMenubar"
 msgid "General options:"
-msgstr "Filter-Optionen"
+msgstr "Allgemeine Einstellungen"
 
 #: gui/panels/GUI_TopMenubar.cpp:868
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Vehicles"
 msgctxt "TopMenubar"
 msgid "Vehicle count"
-msgstr "Vehicle"
+msgstr "Fahrzeuganzahl"
 
 #: gui/panels/GUI_TopMenubar.cpp:872
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Remove all vehicles"
 msgctxt "TopMenubar"
 msgid "Number of vehicles"
-msgstr "Entferne alle Vehicle"
+msgstr "Anzahl an Fahrzeugen"
 
 #: gui/panels/GUI_TopMenubar.cpp:894
 msgctxt "TopMenubar"
@@ -3615,18 +3438,14 @@ msgid "How many times to loop the path"
 msgstr "Wie oft soll der Pfad durchlaufen werden"
 
 #: gui/panels/GUI_TopMenubar.cpp:982
-#, fuzzy
-#| msgid "Vehicle position: "
 msgctxt "TopMenubar"
 msgid "Vehicle options:"
-msgstr "Fahrzeugposition: "
+msgstr "Fahrzeugoptionen:"
 
 #: gui/panels/GUI_TopMenubar.cpp:1091
-#, fuzzy
-#| msgid "Entered terrain editing mode"
 msgctxt "TopMenubar"
 msgid "Land vehicle driving mode"
-msgstr "Terrain-Editor Modus aktiviert"
+msgstr "Landfahrzeugfahrmodus"
 
 #: gui/panels/GUI_TopMenubar.cpp:1093
 msgctxt "TopMenubar"
@@ -3661,12 +3480,9 @@ msgid "Speed in km/h for land vehicles or knots/s for boats"
 msgstr "Geschwindigkeit in km/h für Landfahrzeuge oder Knoten/s für Boote"
 
 #: gui/panels/GUI_TopMenubar.cpp:1125
-#, fuzzy
-#| msgctxt "SimActorStats"
-#| msgid "Altitude: "
 msgctxt "TopMenubar"
 msgid "Altitude"
-msgstr "Höhe: "
+msgstr "Flughöhe"
 
 #: gui/panels/GUI_TopMenubar.cpp:1129
 msgctxt "TopMenubar"
@@ -3679,14 +3495,11 @@ msgid "Land vehicles, boats and airplanes"
 msgstr "Landfahrzeuge, Boote und Flugzeuge"
 
 #: gui/panels/GUI_TopMenubar.cpp:1183
-#, fuzzy
-#| msgctxt "Network"
-#| msgid "Starting..."
 msgctxt "TopMenubar"
 msgid "Start"
-msgstr "Starte..."
+msgstr "Starten"
 
-#: gui/panels/GUI_TopMenubar.cpp:1207
+#: gui/panels/GUI_TopMenubar.cpp:1205
 #, c++-format
 msgctxt "TopMenubar"
 msgid "Select a preset, record or open survey map ({}) to set waypoints."
@@ -3696,566 +3509,477 @@ msgstr ""
 
 #: gui/panels/GUI_TopMenubar.cpp:1224
 msgctxt "TopMenubar"
-msgid "Stop"
-msgstr "Stop"
+msgid "Stop All"
+msgstr "Alles anhalten"
 
-#: gui/panels/GUI_TopMenubar.cpp:1272
+#: gui/panels/GUI_TopMenubar.cpp:1285
 msgctxt "TopMenubar"
 msgid "Presets"
 msgstr "Voreinstellungen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1324
+#: gui/panels/GUI_TopMenubar.cpp:1337
 msgctxt "TopMenubar"
 msgid "Failed to fetch external presets."
-msgstr ""
+msgstr "Konnte externe Voreinstellungen nicht laden"
 
-#: gui/panels/GUI_TopMenubar.cpp:1325
+#: gui/panels/GUI_TopMenubar.cpp:1338
 msgctxt "TopMenubar"
 msgid "Retry"
-msgstr ""
+msgstr "Erneut Versuchen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1339
+#: gui/panels/GUI_TopMenubar.cpp:1352
 msgctxt "TopMenubar"
 msgid "No presets found for this terrain :("
 msgstr "Für dieses Gelände wurden keine Voreinstellungen gefunden :("
 
-#: gui/panels/GUI_TopMenubar.cpp:1340
-#, fuzzy
-#| msgctxt "GameSettings"
-#| msgid "Preselected terrain"
+#: gui/panels/GUI_TopMenubar.cpp:1353
 msgctxt "TopMenubar"
 msgid "Supported terrains:"
-msgstr "Voreingestellte Karte"
+msgstr "Unterstütze Terrains:"
 
-#: gui/panels/GUI_TopMenubar.cpp:1361
+#: gui/panels/GUI_TopMenubar.cpp:1374
 msgctxt "TopMenubar"
 msgid "Waypoints"
 msgstr "Wegpunkte"
 
-#: gui/panels/GUI_TopMenubar.cpp:1365
+#: gui/panels/GUI_TopMenubar.cpp:1378
 msgctxt "TopMenubar"
 msgid "No waypoints defined."
 msgstr "Es sind keine Wegpunkte definiert."
 
-#: gui/panels/GUI_TopMenubar.cpp:1369
+#: gui/panels/GUI_TopMenubar.cpp:1382
 msgctxt "TopMenubar"
 msgid "Export"
 msgstr "Export"
 
-#: gui/panels/GUI_TopMenubar.cpp:1396
+#: gui/panels/GUI_TopMenubar.cpp:1409
 #, c++-format
 msgctxt "TopMenubar"
 msgid "{} waypoints exported to RoR.log"
 msgstr "{} Wegpunkte exportiert nach RoR.log"
 
-#: gui/panels/GUI_TopMenubar.cpp:1427
-#, fuzzy
-#| msgctxt "SimActorStats"
-#| msgid "Top speed: "
+#: gui/panels/GUI_TopMenubar.cpp:1440
 msgctxt "TopMenubar"
 msgid "speed"
-msgstr "Höchstgeschwindigkeit: "
+msgstr "Geschwindigkeit"
 
-#: gui/panels/GUI_TopMenubar.cpp:1431
+#: gui/panels/GUI_TopMenubar.cpp:1444
 msgctxt "TopMenubar"
 msgid "Set waypoint speed in km/h for land vehicles"
 msgstr "Wegpunktgeschwindigkeit in km/h für Landfahrzeuge einstellen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1433
+#: gui/panels/GUI_TopMenubar.cpp:1446
 msgctxt "TopMenubar"
 msgid "Value -1: Ignore, vehicle will use default speed"
 msgstr "Wert -1: Ignorieren, Fahrzeug fährt mit Standardgeschwindigkeit"
 
-#: gui/panels/GUI_TopMenubar.cpp:1434
+#: gui/panels/GUI_TopMenubar.cpp:1447
 msgctxt "TopMenubar"
 msgid "Value >= 5: Override default speed"
 msgstr "Wert >= 5: Standardgeschwindigkeit überschreiben"
 
-#: gui/panels/GUI_TopMenubar.cpp:1457
-#, fuzzy
-#| msgctxt "MainMenu"
-#| msgid "Main menu"
+#: gui/panels/GUI_TopMenubar.cpp:1470
 msgctxt "TopMenubar"
 msgid "Tuning menu"
-msgstr "Hauptmenü"
+msgstr "Tuningmenü"
 
-#: gui/panels/GUI_TopMenubar.cpp:1463
+#: gui/panels/GUI_TopMenubar.cpp:1476
 msgctxt "Tuning"
 msgid "You are on foot."
 msgstr "Sie sind zu Fuß unterwegs."
 
-#: gui/panels/GUI_TopMenubar.cpp:1464
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Send all vehicles to sleep"
+#: gui/panels/GUI_TopMenubar.cpp:1477
 msgctxt "Tuning"
 msgid "Enter a vehicle to tune it."
-msgstr "Schick alle Vehicle zum Schlafen"
+msgstr "Betreten sie ein Fahrzeug um es zu tunen"
 
 #. SAVED TUNEUPS
-#: gui/panels/GUI_TopMenubar.cpp:1473
+#: gui/panels/GUI_TopMenubar.cpp:1486
 #, c++-format
 msgctxt "Tuning"
 msgid "Saved tuneups ({})"
 msgstr "Gespeicherte Optimierungen ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1499
+#: gui/panels/GUI_TopMenubar.cpp:1512
 msgctxt "Tuning"
 msgid "Delete"
 msgstr "Löschen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1519
+#: gui/panels/GUI_TopMenubar.cpp:1532
 msgctxt "Tuning"
 msgid "Working tuneup"
 msgstr "Arbeitsoptimierung"
 
-#: gui/panels/GUI_TopMenubar.cpp:1522
-#, fuzzy
-#| msgctxt "MultiplayerSelector"
-#| msgid "Name"
+#: gui/panels/GUI_TopMenubar.cpp:1535
 msgctxt "Tuning"
 msgid "Name"
 msgstr "Name"
 
-#: gui/panels/GUI_TopMenubar.cpp:1524
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Saves"
+#: gui/panels/GUI_TopMenubar.cpp:1537
 msgctxt "Tuning"
 msgid "Save"
-msgstr "Speicherstände"
+msgstr "Speichern"
 
-#: gui/panels/GUI_TopMenubar.cpp:1535
+#: gui/panels/GUI_TopMenubar.cpp:1548
 msgctxt "Tuning"
 msgid "Overwrite"
 msgstr "Überschreiben"
 
-#: gui/panels/GUI_TopMenubar.cpp:1540 gui/panels/GUI_TopMenubar.cpp:1546
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "Cancel"
+#: gui/panels/GUI_TopMenubar.cpp:1553 gui/panels/GUI_TopMenubar.cpp:1559
 msgctxt "Tuning"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1555
-#, fuzzy
-#| msgctxt "TextureToolWindow"
-#| msgid "Save as PNG"
+#: gui/panels/GUI_TopMenubar.cpp:1568
 msgctxt "Tuning"
 msgid "Save as..."
-msgstr "Speichern als PNG"
+msgstr "Speichern unter..."
 
-#: gui/panels/GUI_TopMenubar.cpp:1565 gui/panels/GUI_TopMenubar.cpp:1811
-#: gui/panels/GUI_TopMenubar.cpp:2026 gui/panels/GUI_TopMenubar.cpp:2780
+#: gui/panels/GUI_TopMenubar.cpp:1578 gui/panels/GUI_TopMenubar.cpp:1824
+#: gui/panels/GUI_TopMenubar.cpp:2039 gui/panels/GUI_TopMenubar.cpp:2793
 msgctxt "Tuning"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1586
+#: gui/panels/GUI_TopMenubar.cpp:1599
 #, c++-format
 msgctxt "TopMenubar"
 msgid "Addon parts ({})"
 msgstr "Zusatzteile ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1645
+#: gui/panels/GUI_TopMenubar.cpp:1658
 msgctxt "Tuning"
 msgid "Reload"
 msgstr "Neu laden"
 
-#: gui/panels/GUI_TopMenubar.cpp:1673
+#: gui/panels/GUI_TopMenubar.cpp:1686
 msgctxt "Tuning"
 msgid "Browse all parts"
 msgstr "Alle Teile durchsuchen"
 
-#: gui/panels/GUI_TopMenubar.cpp:1683
-#, fuzzy, c++-format
-#| msgctxt "MainSelector"
-#| msgid "Props: "
+#: gui/panels/GUI_TopMenubar.cpp:1696
+#, c++-format
 msgctxt "Tuning"
 msgid "Props ({})"
-msgstr "Props: "
+msgstr "Props ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1741
-#, fuzzy, c++-format
-#| msgctxt "MainSelector"
-#| msgid "Flexbodies: "
+#: gui/panels/GUI_TopMenubar.cpp:1754
+#, c++-format
 msgctxt "Tuning"
 msgid "Flexbodies ({})"
-msgstr "Flexbodies: "
+msgstr "Flexbodies ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1772
-#, fuzzy, c++-format
-#| msgctxt "MainSelector"
-#| msgid "Wheels: "
+#: gui/panels/GUI_TopMenubar.cpp:1785
+#, c++-format
 msgctxt "TopMenubar"
 msgid "Wheels ({})"
-msgstr "Räder: "
+msgstr "Reifen ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1848
-#, fuzzy, c++-format
-#| msgctxt "MainSelector"
-#| msgid "Flares: "
+#: gui/panels/GUI_TopMenubar.cpp:1861
+#, c++-format
 msgctxt "Tuning"
 msgid "Flares ({})"
-msgstr "Lichter: "
+msgstr "Fackeln ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1897
-#, fuzzy, c++-format
-#| msgctxt "MainSelector"
-#| msgid "Exhausts: "
+#: gui/panels/GUI_TopMenubar.cpp:1910
+#, c++-format
 msgctxt "Tuning"
 msgid "Exhausts ({})"
-msgstr "Auspuffe: "
+msgstr "Auspuffe ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1928
-#, fuzzy, c++-format
-#| msgid "Materials: "
+#: gui/panels/GUI_TopMenubar.cpp:1941
+#, c++-format
 msgctxt "Tuning"
 msgid "Managed Materials ({})"
-msgstr "Materialien: "
+msgstr "Verwaltete Materialien ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1959
-#, fuzzy, c++-format
-#| msgid "Debug VideoCameras"
+#: gui/panels/GUI_TopMenubar.cpp:1972
+#, c++-format
 msgctxt "Tuning"
 msgid "Videocameras ({})"
-msgstr "Analysiere Video Kameras"
+msgstr "Videokameras ({})"
 
-#: gui/panels/GUI_TopMenubar.cpp:1996
+#: gui/panels/GUI_TopMenubar.cpp:2009
 msgctxt "Tuning"
 msgid "Flipped"
-msgstr ""
+msgstr "Umgedreht"
 
-#: gui/panels/GUI_TopMenubar.cpp:2012
+#: gui/panels/GUI_TopMenubar.cpp:2025
 msgctxt "Tuning"
 msgid "(Mirror prop - Left)"
-msgstr ""
+msgstr "(Spiegel Requisit - Links)"
 
-#: gui/panels/GUI_TopMenubar.cpp:2013
+#: gui/panels/GUI_TopMenubar.cpp:2026
 msgctxt "Tuning"
 msgid "(Mirror prop - Right)"
-msgstr ""
+msgstr "(Spiegel Requisit - Rechts)"
 
-#: gui/panels/GUI_TopMenubar.cpp:2014
-#, fuzzy
-#| msgid "Debug VideoCameras"
+#: gui/panels/GUI_TopMenubar.cpp:2027
 msgctxt "Tuning"
 msgid "(Videocamera)"
-msgstr "Analysiere Video Kameras"
+msgstr "(Videokamera)"
 
-#: gui/panels/GUI_TopMenubar.cpp:2205
+#: gui/panels/GUI_TopMenubar.cpp:2218
 msgctxt "TopMenubar"
 msgid "None spawned yet"
 msgstr "Nichts gespawnt"
 
-#: gui/panels/GUI_TopMenubar.cpp:2206
-#, fuzzy
-#| msgid "reset the simulation pace"
+#: gui/panels/GUI_TopMenubar.cpp:2219
 msgctxt "TopMenubar"
 msgid "Use [Simulation] menu"
-msgstr "Simulationsgeschwindigkeit zurücksetzen"
+msgstr "Verwende [Simulation] Menü"
 
-#: gui/panels/GUI_TopMenubar.cpp:2278
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "All physics paused, press '{}' to resume"
+#: gui/panels/GUI_TopMenubar.cpp:2291
+#, c++-format
 msgctxt "TopMenubar"
 msgid "All physics paused, press {} to resume"
-msgstr "Jegliche Physik pausiert, drücke '{}' zum fortfahren"
-
-#: gui/panels/GUI_TopMenubar.cpp:2287
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "Vehicle physics paused, press '{}' to resume"
-msgctxt "TopMenubar"
-msgid "Vehicle physics paused, press {} to resume"
-msgstr "Fahrzeugphysik pausiert, drücke '{}' zum fortfahren"
-
-#: gui/panels/GUI_TopMenubar.cpp:2296
-#, fuzzy
-#| msgid "Gameplay"
-msgctxt "TopMenubar"
-msgid "Replay"
-msgstr "Spielverhalten"
+msgstr "Physik pausiert, drücke {} zum aktivieren"
 
 #: gui/panels/GUI_TopMenubar.cpp:2300
+#, c++-format
+msgctxt "TopMenubar"
+msgid "Vehicle physics paused, press {} to resume"
+msgstr "Fahrzeugphysik pausiert, drücke {} zum aktivieren"
+
+#: gui/panels/GUI_TopMenubar.cpp:2309
+msgctxt "TopMenubar"
+msgid "Replay"
+msgstr "Wiederholung"
+
+#: gui/panels/GUI_TopMenubar.cpp:2313
 #, c++-format
 msgctxt "TopMenubar"
 msgid "Live repair mode, hit '{}' to stop"
 msgstr "Live-Reparaturmodus, zum Beenden ‚{}‘ drücken"
 
-#: gui/panels/GUI_TopMenubar.cpp:2309
+#: gui/panels/GUI_TopMenubar.cpp:2322
 #, c++-format
 msgctxt "TopMenubar"
 msgid "Quick repair ('{}' for Live repair)"
 msgstr "Schnellreparatur („{}“ für Live-Reparatur)"
 
-#: gui/panels/GUI_TopMenubar.cpp:2337
+#: gui/panels/GUI_TopMenubar.cpp:2350
 msgctxt "DirectionArrow"
 msgid "meter"
 msgstr "Meter"
 
-#: gui/panels/GUI_TopMenubar.cpp:2356 gui/panels/GUI_TopMenubar.cpp:2367
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "Terrain editing mode, press {} to save and exit"
+#: gui/panels/GUI_TopMenubar.cpp:2369 gui/panels/GUI_TopMenubar.cpp:2380
+#, c++-format
 msgctxt "TopMenubar"
 msgid "Terrain editing mode, press {} to exit"
-msgstr "Geländebearbeitungsmodus, zum Speichern und Beenden {} drücken"
+msgstr "Terrainbearbeitungsmodus, zum Verlassen {} drücken"
 
-#: gui/panels/GUI_TopMenubar.cpp:2418
+#: gui/panels/GUI_TopMenubar.cpp:2431
 msgctxt "TopMenubar"
 msgid "Time"
 msgstr "Zeit"
 
-#: gui/panels/GUI_TopMenubar.cpp:2448
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Show console"
+#: gui/panels/GUI_TopMenubar.cpp:2461
 msgctxt "LiveRepair"
 msgid "Show controls"
-msgstr "Zeige Konsole"
+msgstr "Steuerung anzeigen"
 
-#: gui/panels/GUI_TopMenubar.cpp:2458
-#, fuzzy
-#| msgctxt "NodeBeamUtils"
-#| msgid "Movement"
+#: gui/panels/GUI_TopMenubar.cpp:2471
 msgctxt "LiveRepair"
 msgid "Movement"
 msgstr "Bewegung"
 
-#: gui/panels/GUI_TopMenubar.cpp:2462
+#: gui/panels/GUI_TopMenubar.cpp:2475
 msgctxt "LiveRepair"
 msgid "Forward"
-msgstr "Weiterleiten"
+msgstr "Vorwärts"
 
-#: gui/panels/GUI_TopMenubar.cpp:2463
+#: gui/panels/GUI_TopMenubar.cpp:2476
 msgctxt "LiveRepair"
 msgid "Backward"
 msgstr "Rückwärts"
 
-#: gui/panels/GUI_TopMenubar.cpp:2465
+#: gui/panels/GUI_TopMenubar.cpp:2478
 msgctxt "LiveRepair"
 msgid "Left"
 msgstr "Links"
 
-#: gui/panels/GUI_TopMenubar.cpp:2466
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Height"
+#: gui/panels/GUI_TopMenubar.cpp:2479
 msgctxt "LiveRepair"
 msgid "Right"
-msgstr "Höhe"
+msgstr "Rechts"
 
-#: gui/panels/GUI_TopMenubar.cpp:2468
+#: gui/panels/GUI_TopMenubar.cpp:2481
 msgctxt "LiveRepair"
 msgid "Up"
 msgstr "Hoch"
 
-#: gui/panels/GUI_TopMenubar.cpp:2469
+#: gui/panels/GUI_TopMenubar.cpp:2482
 msgctxt "LiveRepair"
 msgid "Down"
 msgstr "Runter"
 
-#: gui/panels/GUI_TopMenubar.cpp:2472
-#, fuzzy
-#| msgid "Rotating: "
+#: gui/panels/GUI_TopMenubar.cpp:2485
 msgctxt "LiveRepair"
 msgid "Rotation"
-msgstr "Rotation: "
+msgstr "Rotation"
 
-#: gui/panels/GUI_TopMenubar.cpp:2476
-#, fuzzy
-#| msgid "steer left"
+#: gui/panels/GUI_TopMenubar.cpp:2489
 msgctxt "LiveRepair"
 msgid "Rot. left"
-msgstr "Nach links lenken"
+msgstr "Rot. Links"
 
-#: gui/panels/GUI_TopMenubar.cpp:2477
-#, fuzzy
-#| msgid "steer right"
+#: gui/panels/GUI_TopMenubar.cpp:2490
 msgctxt "LiveRepair"
 msgid "Rot. right"
-msgstr "Nach rechts lenken"
+msgstr "Rot. Rechts"
 
-#: gui/panels/GUI_TopMenubar.cpp:2480
+#: gui/panels/GUI_TopMenubar.cpp:2493
 msgctxt "LiveRepair"
 msgid "Modifiers"
 msgstr "Modifikatoren"
 
-#: gui/panels/GUI_TopMenubar.cpp:2486
+#: gui/panels/GUI_TopMenubar.cpp:2499
 msgctxt "LiveRepair"
 msgid "Slow step"
 msgstr "Langsamer Schritt"
 
 #. Left alt
-#: gui/panels/GUI_TopMenubar.cpp:2487
+#: gui/panels/GUI_TopMenubar.cpp:2500
 msgctxt "LiveRepair"
 msgid "Fast step"
 msgstr "Schneller Schritt"
 
-#: gui/panels/GUI_TopMenubar.cpp:2488
+#: gui/panels/GUI_TopMenubar.cpp:2501
 msgctxt "LiveRepair"
 msgid "10x step"
 msgstr "10-facher Schritt"
 
-#: gui/panels/GUI_TopMenubar.cpp:2492
-#, fuzzy
-#| msgid "toggle cruise control"
+#: gui/panels/GUI_TopMenubar.cpp:2505
 msgctxt "LiveRepair"
 msgid "Reset mode"
-msgstr "Tempomat an-/abschalten"
+msgstr "Rücksetzungsmodus"
 
-#: gui/panels/GUI_TopMenubar.cpp:2495
-#, fuzzy
-#| msgid "toggle cruise control"
+#: gui/panels/GUI_TopMenubar.cpp:2508
 msgctxt "LiveRepair"
 msgid "Switch reset mode"
-msgstr "Tempomat an-/abschalten"
+msgstr "Rücksetzungsmodus ändern"
 
 #. notice text
-#: gui/panels/GUI_TopMenubar.cpp:2503
-#, fuzzy
-#| msgid "This terrain does not have water."
+#: gui/panels/GUI_TopMenubar.cpp:2516
 msgctxt "TopMenubar"
 msgid "This terrain is read only."
-msgstr "Diese Karte hat kein Wasser."
+msgstr "Dieses Terrain kann nicht bearbeitet werden."
 
-#: gui/panels/GUI_TopMenubar.cpp:2509
+#: gui/panels/GUI_TopMenubar.cpp:2522
 msgctxt "TopMenubar"
 msgid "Import as editable project."
-msgstr ""
+msgstr "Als bearbeitbares Projekt importieren."
 
 #. Info text
-#: gui/panels/GUI_TopMenubar.cpp:2525
-#, fuzzy
-#| msgid "reset the simulation pace"
+#: gui/panels/GUI_TopMenubar.cpp:2538
 msgctxt "TopMenubar"
 msgid "Use 'Simulation' menu to save changes."
-msgstr "Simulationsgeschwindigkeit zurücksetzen"
+msgstr "Verwende das 'Simulation' Menü um Änderungen zu übernehmen."
 
-#: gui/panels/GUI_TopMenubar.cpp:2717
+#: gui/panels/GUI_TopMenubar.cpp:2730
 msgctxt "Tuning"
 msgid "Protected"
 msgstr "Geschützt"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:59
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:61
 msgctxt "VehicleButtons"
 msgid "Hover the mouse on the left to see controls"
 msgstr "Bewegen Sie die Maus nach links, um die Steuerelemente anzuzeigen"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:179
-#, fuzzy
-#| msgctxt "RepositorySelector"
-#| msgid "Basic"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:184
 msgctxt "TPanel"
 msgid "Basics"
-msgstr "Grundlegend"
-
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:186
-#, fuzzy
-#| msgctxt "GfxExtCamMode"
-#| msgid "Static"
-msgctxt "TPanel"
-msgid "Stats"
-msgstr "Statisch"
+msgstr "Grundlagen"
 
 #: gui/panels/GUI_VehicleInfoTPanel.cpp:193
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Commands"
+msgctxt "TPanel"
+msgid "Stats"
+msgstr "Werte"
+
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:202
 msgctxt "TPanel"
 msgid "Commands"
 msgstr "Befehle"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:200
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:211
 msgctxt "TPanel"
 msgid "Diag"
-msgstr ""
+msgstr "Diag"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:222
-#, fuzzy
-#| msgctxt "VehicleDescription"
-#| msgid "Description"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:254
 msgctxt "VehicleDescription"
 msgid "Description text:"
-msgstr "Beschreibung"
+msgstr "Beschreibungstext:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:233
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:265
 msgctxt "VehicleDescription"
 msgid "Help image:"
-msgstr ""
+msgstr "Hilfsbild:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:237
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:238
-#, fuzzy
-#| msgctxt "GfxVegetation"
-#| msgid "Full"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:269
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:270
 msgctxt "VehicleDescription"
 msgid "Full size"
-msgstr "Vollständig"
+msgstr "Volle Größe"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:264
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Show console"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:299
 msgctxt "VehicleDescription"
 msgid "Command controls:"
-msgstr "Zeige Konsole"
+msgstr "Befehlssteuerung:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:266
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:301
 msgctxt "VehicleDescription"
 msgid "Hover controls for on-vehicle highlight"
-msgstr ""
+msgstr "Hover-Steuerelemente für die Hervorhebung im Fahrzeug"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:278
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:313
 msgctxt "VehicleDescription"
 msgid "~unlabeled~"
-msgstr ""
+msgstr "~unbeschriftet~"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:397
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:432
 msgctxt "SimActorStats"
 msgid "Vehicle health: "
 msgstr "Fahrzeugzustand: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:401
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:436
 msgctxt "SimActorStats"
 msgid "Vehicle destruction: "
-msgstr "Fahrzeugzerstörung: "
+msgstr "Fahrzeugschaden: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:405
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:440
 msgctxt "SimActorStats"
 msgid "Beam count: "
 msgstr "Beam Anzahl: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:408
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:443
 msgctxt "SimActorStats"
 msgid "Broken beams count: "
 msgstr "Anzahl der gebrochenen Beams: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:411
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:446
 msgctxt "SimActorStats"
 msgid "Deformed beams count: "
 msgstr "Anzahl der deformierten Beams: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:414
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:449
 msgctxt "SimActorStats"
 msgid "Average deformation: "
 msgstr "Durchschnittliche Deformation: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:417
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:452
 msgctxt "SimActorStats"
 msgid "Average stress: "
 msgstr "Durchschnittliche Belastung: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:423
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:458
 msgctxt "SimActorStats"
 msgid "Node count: "
-msgstr "Anzahl Nodes: "
+msgstr "Anzahl Knoten: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:426
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:432
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:461
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:467
 msgctxt "SimActorStats"
 msgid "Total mass: "
 msgstr "Gesamte Masse: "
@@ -4275,14 +3999,14 @@ msgstr "Gesamte Masse: "
 # Finn Giangiacomo <finn.giangiacomo@gmail.com>, 2021.
 # Daniel Götter <daniel.goetter@gmx.de>, 2021.
 # "Mirko P." <michoo@outlook.de>, 2025.
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:427
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:428
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:433
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:434
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:506
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:507
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:512
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:513
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:462
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:463
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:468
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:469
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:541
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:542
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:547
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:548
 #, fuzzy
 #| msgid ""
 msgctxt "SimActorStats"
@@ -4302,313 +4026,303 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.13.1-rc\n"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:451
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:486
 msgctxt "SimActorStats"
 msgid "Engine RPM: "
 msgstr "Motordrehzahl: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:454
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:489
 msgctxt "SimActorStats"
 msgid "Input shaft RPM: "
 msgstr "Eingangswellen Drehzahl: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:456
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:491
 msgctxt "SimActorStats"
 msgid "Current torque: "
 msgstr "Aktuelles Drehmoment: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:461
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:465
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:496
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:500
 msgctxt "SimActorStats"
 msgid "Current power: "
 msgstr "Aktuelle Leistung: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:468
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:503
 msgctxt "SimActorStats"
 msgid "Current gear: "
 msgstr "Aktueller Gang: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:470
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:505
 msgctxt "SimActorStats"
 msgid "Drive ratio: "
 msgstr "Antriebsübersetzung: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:489
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:495
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:524
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:530
 msgctxt "SimActorStats"
 msgid "Wheel speed: "
 msgstr "Reifengeschwindigkeit: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:491
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:497
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:526
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:532
 msgctxt "SimActorStats"
 msgid "Vehicle speed: "
 msgstr "Geschwindigkeit: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:505
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:511
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:540
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:546
 msgctxt "SimActorStats"
 msgid "Current speed: "
 msgstr "Aktuelle Geschwindigkeit: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:521
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:556
 msgctxt "SimActorStats"
 msgid "Altitude: "
 msgstr "Höhe: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:526
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:543
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:561
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:578
 msgctxt "SimActorStats"
 msgid "Engine "
 msgstr "Motor "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:556
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:560
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:591
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:595
 msgctxt "SimActorStats"
 msgid "Top speed: "
 msgstr "Höchstgeschwindigkeit: "
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:565
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:600
 msgctxt "SimActorStats"
 msgid "G-Forces:"
 msgstr "G-Kräfte:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:575
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:610
 msgctxt "TopMenubar"
 msgid "Live diagnostic views:"
 msgstr "Live-Diagnose-Anzeige:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:576
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "(Toggle with '%s')"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:611
+#, c++-format
 msgctxt "TopMenubar"
 msgid "(Toggle with {})"
-msgstr "(Mit '%s' umschalten)"
+msgstr "(mit {} ein-/ausschalten)"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:577
-#, fuzzy, c++-format
-#| msgctxt "TopMenubar"
-#| msgid "(Cycle with '%s')"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:612
+#, c++-format
 msgctxt "TopMenubar"
 msgid "(Cycle with {})"
-msgstr "(Mit '%s' durchschalten)"
+msgstr "(mit {} durchschalten)"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:580
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:615
 msgctxt "TopMenubar"
 msgid "Normal view"
 msgstr "Normal-Ansicht"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:581
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:616
 msgctxt "TopMenubar"
 msgid "Skeleton view"
 msgstr "Skelett Ansicht"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:582
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:617
 msgctxt "TopMenubar"
 msgid "Node details"
 msgstr "Node Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:583
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:618
 msgctxt "TopMenubar"
 msgid "Beam details"
 msgstr "Beam Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:586
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:621
 msgctxt "TopMenubar"
 msgid "Wheel details"
 msgstr "Reifen Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:590
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:625
 msgctxt "TopMenubar"
 msgid "Shock details"
 msgstr "Stoßdämpfer Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:594
-#, fuzzy
-#| msgid "Rotators: "
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:629
 msgctxt "TopMenubar"
 msgid "Rotator details"
-msgstr "Dreheinrichtungen: "
+msgstr "Rotator Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:598
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:633
 msgctxt "TopMenubar"
 msgid "Slidenode details"
 msgstr "Slidenode Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:602
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:637
 msgctxt "TopMenubar"
 msgid "Submesh details"
 msgstr "Submesh Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:606
-#, fuzzy
-#| msgctxt "TopMenubar"
-#| msgid "Beam details"
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:641
 msgctxt "TopMenubar"
 msgid "Buoyancy details"
-msgstr "Beam Details"
+msgstr "Auftrieb Details"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:617
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:652
 msgctxt "TopMenubar"
 msgid "Settings:"
 msgstr "Einstellungen:"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:618
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:653
 msgctxt "TopMenubar"
 msgid "Hide broken beams"
 msgstr "Verstecke gebrochene Beams"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:619
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:654
 msgctxt "TopMenubar"
 msgid "Hide beam stress"
 msgstr "Verstecke Beam-Stress"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:620
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:655
 msgctxt "TopMenubar"
 msgid "Hide wheels"
 msgstr "Verstecke Räder"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:621
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:656
 msgctxt "TopMenubar"
 msgid "Hide nodes"
 msgstr "Verstecke Nodes"
 
-#: gui/panels/GUI_VehicleInfoTPanel.cpp:624
+#: gui/panels/GUI_VehicleInfoTPanel.cpp:659
 msgctxt "TopMenubar"
 msgid "Hide wheel info"
 msgstr "Verstecke Räder Info"
 
-#: main.cpp:395
+#: main.cpp:402
 msgid "Display mode changed to fullscreen"
 msgstr "Anzeigemodus zu Vollbild gewechselt"
 
-#: main.cpp:410
+#: main.cpp:417
 msgid "Display mode changed to windowed"
 msgstr "Anzeigemodus zu Fenster gewechselt"
 
-#: main.cpp:585
+#: main.cpp:626
+msgid "Stopping local server script engine before connecting to remote server."
+msgstr "Beenden des lokalen Serverskripts vor Verbindung zu externem Server"
+
+#: main.cpp:670
 msgctxt "Network"
 msgid "Network disconnected"
-msgstr "Netzwerk unterbrochen"
+msgstr "Verbindung unterbrochen"
 
-#: main.cpp:601
+#: main.cpp:686
 msgid "Network fatal error: "
-msgstr "Fataler Netzwerkfehler: "
+msgstr "Kritischer Netzwerkfehler: "
 
-#: main.cpp:688
+#: main.cpp:773
 msgctxt "Network"
 msgid "Multiplayer: connection failed"
 msgstr "Multiplayer: Verbindungsfehler"
 
-#: main.cpp:913
+#: main.cpp:998
 #, c++-format
 msgctxt "RepositorySelector"
 msgid "Repo file installation requested: {}"
-msgstr ""
+msgstr "Archivdatei Installation angefragt: {}"
 
-#: main.cpp:967
+#: main.cpp:1052
 msgid "Loading resources"
 msgstr "Lade Ressourcen"
 
-#: main.cpp:1006
-#, fuzzy, c++-format
-#| msgid "Press %s to start chatting"
+#: main.cpp:1091
+#, c++-format
 msgctxt "ChatBox"
 msgid "Press {} to start chatting"
-msgstr "Drücke %s um zu chatten"
+msgstr "Drücke {} um zu chatten"
 
-#: main.cpp:1081
-#, fuzzy
-#| msgid "Could not write config file"
+#: main.cpp:1166
 msgid "Could not read savegame file"
-msgstr "Konfigurierungsdatei konnte nicht geschrieben werden"
+msgstr "Konnte die Speicherdatei nicht lesen"
 
-#: main.cpp:1094 physics/Savegame.cpp:268
-#, fuzzy
-#| msgid "Error while loading landuse config"
+#: main.cpp:1179 physics/Savegame.cpp:268
 msgid "Error while loading scene: Terrain mismatch"
-msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
+msgstr "Fehler beim Laden der Szene: Inkompatibles Terrain"
 
-#: main.cpp:1631
+#: main.cpp:1718
 msgid "Entered terrain editing mode"
 msgstr "Terrain-Editor Modus aktiviert"
 
-#: main.cpp:1634
+#: main.cpp:1721
 #, c++-format
 msgid "Press {} or middle mouse click to select an object"
 msgstr ""
 "Drücken Sie {} oder klicken Sie mit der mittleren Maustaste, um ein Objekt "
 "auszuwählen"
 
-#: main.cpp:1656
+#: main.cpp:1743
 msgid "Left terrain editing mode"
 msgstr "Terrain-Editor Modus verlassen"
 
-#: main.cpp:1676
+#: main.cpp:1763
 msgid "Terrain files have been updated"
-msgstr ""
+msgstr "Terraindateien aktualisiert"
 
-#: main.cpp:2191
+#: main.cpp:2310
 msgid "An exception has occured!"
 msgstr "Eine Ausnahme ist aufgetreten!"
 
-#: main.cpp:2196
+#: main.cpp:2315
 msgid "An exception (std::runtime_error) has occured!"
 msgstr "Ein Ausnahmefehler (std::runtime_error) ist aufgetreten!"
 
 #. Atomic; instruct sender thread to stop
-#: network/Network.cpp:254
+#: network/Network.cpp:255
 msgctxt "Network"
 msgid "Error receiving data from network"
 msgstr "Fehler beim Empfangen von Netzwerkdaten"
 
-#: network/Network.cpp:297
+#: network/Network.cpp:298
 msgid "disconnected: remote side closed the connection"
 msgstr ""
 "Verbindung getrennt: Die Verbindung wurde von der Gegenseite unterbrochen"
 
-#: network/Network.cpp:315
+#: network/Network.cpp:316
 msgid "left the game"
 msgstr "hat das Spiel verlassen"
 
-#: network/Network.cpp:352
+#: network/Network.cpp:353
 msgid "joined the game"
 msgstr "ist dem Spiel beigetreten"
 
 #. Mark connect thread as started
-#: network/Network.cpp:407
+#: network/Network.cpp:408
 msgctxt "Network"
 msgid "Starting..."
 msgstr "Starte..."
 
-#: network/Network.cpp:413
+#: network/Network.cpp:414
 msgid "Failed to launch connection thread"
 msgstr "Verbindungsthread konnte nicht gestartet werden"
 
-#: network/Network.cpp:433
+#: network/Network.cpp:434
 msgctxt "Network"
 msgid "Estabilishing connection..."
 msgstr "Verbindung wird aufgebaut..."
 
-#: network/Network.cpp:439
+#: network/Network.cpp:440
 msgid "Could not create connection"
 msgstr "Konnte Verbindung nicht herstellen"
 
-#: network/Network.cpp:443
+#: network/Network.cpp:444
 msgctxt "Network"
 msgid "Getting server info..."
 msgstr "Empfange Server Informationen..."
 
-#: network/Network.cpp:446
+#: network/Network.cpp:447
 msgid "Establishing network session: error sending hello"
 msgstr "Stelle Netzwerkverbindung her: Fehler beim Senden des Initialen hallo"
 
-#: network/Network.cpp:456
+#: network/Network.cpp:457
 msgid "Establishing network session: error getting server version"
 msgstr "Stelle Netzwerkverbindung her: Fehler beim Abrufen der Server-Version"
 
-#: network/Network.cpp:463 network/Network.cpp:484
+#: network/Network.cpp:464 network/Network.cpp:485
 #, c-format
 msgid ""
 "Establishing network session: wrong server version, you are using version "
@@ -4617,124 +4331,112 @@ msgstr ""
 "Stelle Netzwerkverbindung her: Falsche Serverversion, du benutzt Version "
 "'%s' und der Server benutzt '%s'"
 
-#: network/Network.cpp:470
+#: network/Network.cpp:471
 msgid "server uses a different protocol version"
 msgstr "Der Server benutzt eine andere Protokollversion"
 
-#: network/Network.cpp:475
+#: network/Network.cpp:476
 msgid "Establishing network session: error getting server hello"
 msgstr "Stelle Netzwerkverbindung her: Fehler beim Senden des Initialen hallo"
 
-#: network/Network.cpp:489
+#: network/Network.cpp:490
 msgctxt "Network"
 msgid "Authorizing..."
 msgstr "Autorisieren..."
 
-#: network/Network.cpp:509
+#: network/Network.cpp:510
 msgid "Establishing network session: error sending user info"
 msgstr ""
 "Stelle Netzwerkverbindung her: Fehler beim Senden der Nutzerinformationen"
 
-#: network/Network.cpp:516
+#: network/Network.cpp:517
 msgid "Establishing network session: error getting server authorization"
 msgstr ""
 "Stelle Netzwerkverbindung her: Fehler beim Einholen der Servererlaubnis"
 
-#: network/Network.cpp:522
+#: network/Network.cpp:523
 msgid "Establishing network session: sorry, server has too many players"
 msgstr ""
 "Stelle Netzwerkverbindung her: Entschuldigung, auf dem Server sind bereits "
 "zu viele Spieler"
 
 #. Do NOT `disconnect()` the m_socket in this case - causes SocketW to terminate RoR.
-#: network/Network.cpp:528
+#: network/Network.cpp:529
 msgid "Establishing network session: sorry, you are banned!"
 msgstr "Stelle Netzwerkverbindung her: Entschuldige, du wurdest hier gebannt!"
 
-#: network/Network.cpp:533
+#: network/Network.cpp:534
 msgid "Establishing network session: sorry, wrong password!"
 msgstr "Stelle Netzwerkverbindung her: Entschuldigung, falsches Passwort!"
 
-#: network/Network.cpp:538
+#: network/Network.cpp:539
 msgid "Establishing network session: sorry, wrong protocol version!"
 msgstr "Stelle Netzwerkverbindung her: Falsche Protokollversion!"
 
-#: network/Network.cpp:543
-#, fuzzy
-#| msgid "Establishing network session: sorry, unknown server response"
+#: network/Network.cpp:544
 msgid "Establishing network session: sorry, this server requires a user token!"
 msgstr ""
-"Stelle Netzwerkverbindung her: Entschuldigung, unbekannte Server-Antwort"
+"Stelle Netzwerkverbindung her: Dieser Server erfordert eine Nutzerkennung"
 
-#: network/Network.cpp:551
+#: network/Network.cpp:552
 msgid "Establishing network session: sorry, unknown server response"
 msgstr ""
 "Stelle Netzwerkverbindung her: Entschuldigung, unbekannte Server-Antwort"
 
-#: network/Network.cpp:555
+#: network/Network.cpp:556
 msgctxt "Network"
 msgid "Finishing..."
 msgstr "Beenden..."
 
-#: network/Network.cpp:863
+#: network/Network.cpp:871
 msgctxt "NetUserAuth"
 msgid "Admin"
 msgstr "Administrator"
 
-#: network/Network.cpp:864
+#: network/Network.cpp:872
 msgctxt "NetUserAuth"
 msgid "Mod"
 msgstr "Mod"
 
-#: network/Network.cpp:865 network/Network.cpp:875
-#, fuzzy
-#| msgid "Boat"
+#: network/Network.cpp:873 network/Network.cpp:883
 msgctxt "NetUserAuth"
 msgid "Bot"
-msgstr "Boot"
+msgstr "Bot"
 
-#: network/Network.cpp:866
+#: network/Network.cpp:874
 msgctxt "NetUserAuth"
 msgid "Ranked"
 msgstr "Ranked"
 
-#: network/Network.cpp:867
+#: network/Network.cpp:875
 msgctxt "NetUserAuth"
 msgid "Banned"
-msgstr "Verbannt"
+msgstr "Gebannt"
 
-#: network/Network.cpp:868 network/Network.cpp:878
+#: network/Network.cpp:876 network/Network.cpp:886
 msgctxt "NetUserAuth"
 msgid "Guest"
 msgstr "Gast"
 
-#: network/Network.cpp:873
-#, fuzzy
-#| msgid "Server Administrator"
+#: network/Network.cpp:881
 msgctxt "NetUserAuth"
 msgid "Server Administrator"
 msgstr "Server Administrator"
 
-#: network/Network.cpp:874
-#, fuzzy
-#| msgid "Server Moderator"
+#: network/Network.cpp:882
 msgctxt "NetUserAuth"
 msgid "Server Moderator"
 msgstr "Server Moderator"
 
-#: network/Network.cpp:876
-#, fuzzy
-#| msgid "ranked user"
+#: network/Network.cpp:884
 msgctxt "NetUserAuth"
 msgid "Ranked user"
-msgstr "Registrierter Benutzer"
+msgstr "Bewerteter Nutzer"
 
-#: network/Network.cpp:877
-#, fuzzy
-#| msgid "ranked user"
+#: network/Network.cpp:885
 msgctxt "NetUserAuth"
 msgid "Banned user"
-msgstr "Registrierter Benutzer"
+msgstr "Gebannter Nutzer"
 
 #: physics/Actor.cpp:442
 msgid " content mismatch: "
@@ -4768,46 +4470,44 @@ msgstr "Aktor ist zu groß, um über das Netz gesendet zu werden."
 msgid "Network error!"
 msgstr "Netzwerk-Fehler!"
 
-#: physics/ActorManager.cpp:487
+#: physics/ActorManager.cpp:482
 msgid "spawned a new vehicle: "
 msgstr "hat ein neues Fahrzeug: "
 
-#: physics/ActorManager.cpp:500
+#: physics/ActorManager.cpp:495
 msgid "Mod not installed: "
 msgstr "Inhalt nicht installiert: "
 
-#: physics/ActorManager.cpp:1444
-#, fuzzy, c++-format
-#| msgctxt "CacheSystem"
-#| msgid "Could not copy file '{}' to project '{}', message: {}."
+#: physics/ActorManager.cpp:1452
+#, c++-format
 msgctxt "Truck"
 msgid "Failed to export truck '{}' to resource group '{}', message: {}"
 msgstr ""
-"Die Datei „{}“ konnte nicht in das Projekt „{}“ kopiert werden, Meldung: {}."
+"Konnte Truck '{}' nicht in Ressourcengruppe '{}' exportieren, Nachricht: {}"
 
-#: physics/ActorManager.cpp:1470 physics/ActorManager.cpp:1479
-#: physics/ActorManager.cpp:1497
+#: physics/ActorManager.cpp:1478 physics/ActorManager.cpp:1487
+#: physics/ActorManager.cpp:1505
 msgid "New simulation speed: "
 msgstr "Neue Simulationsgeschwindigkeit: "
 
-#: physics/ActorManager.cpp:1491
+#: physics/ActorManager.cpp:1499
 msgid "Simulation speed reset."
 msgstr "Simulationsgeschwindigkeit zurückgesetzt."
 
-#: physics/ActorManager.cpp:1517
+#: physics/ActorManager.cpp:1525
 msgid "Physics paused"
 msgstr "Physik pausiert"
 
-#: physics/ActorManager.cpp:1522
+#: physics/ActorManager.cpp:1530
 msgid "Physics unpaused"
 msgstr "Physik gestartet"
 
-#: physics/ActorSpawner.cpp:133
+#: physics/ActorSpawner.cpp:134
 #, c++-format
 msgid "Could not load addon part '{}' (file '{}')"
 msgstr "Der Addon-Teil „{}“ (Datei „{}“) konnte nicht geladen werden"
 
-#: physics/ActorSpawner.cpp:138
+#: physics/ActorSpawner.cpp:139
 #, c++-format
 msgid "Requested addon part '{}' is not installed"
 msgstr "Das angeforderte Add-on-Teil „{}“ ist nicht installiert"
@@ -4843,36 +4543,26 @@ msgid "You will lose all unsaved progress!"
 msgstr "Du wirst jeglichen ungespeicherten Fortschritt verlieren!"
 
 #: physics/Savegame.cpp:211
-#, fuzzy
-#| msgid "Loader"
 msgctxt "QuickloadDialog"
 msgid "Load"
-msgstr "Ladeprogramm"
+msgstr "Laden"
 
 #: physics/Savegame.cpp:217
-#, fuzzy
-#| msgid "Cancel"
 msgctxt "QuickloadDialog"
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: physics/Savegame.cpp:248
-#, fuzzy
-#| msgid "Error while loading landuse config"
 msgid "Error while loading scene: File invalid or missing"
-msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
+msgstr "Fehler beim Laden der Szene: Fehlerhafte oder fehlende Datei"
 
 #: physics/Savegame.cpp:254
-#, fuzzy
-#| msgid "Error while loading landuse config"
 msgid "Error while loading scene: File format mismatch"
-msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
+msgstr "Fehler beim Laden der Szene: Dateiformat stimmt nicht überein"
 
 #: physics/Savegame.cpp:274
-#, fuzzy
-#| msgid "Error while loading landuse config"
 msgid "Error while loading scene: Too many vehicles"
-msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
+msgstr "Fehler beim Laden der Szene: Zu viele Fahrzeuge"
 
 #: physics/Savegame.cpp:412
 msgid "Scene loaded"
@@ -4880,13 +4570,11 @@ msgstr "Szene geladen"
 
 #: physics/Savegame.cpp:429
 msgid "Error while saving scene: Too many vehicles"
-msgstr "Fehler beim Speichern der Szene: Zu viele Vehicle"
+msgstr "Fehler beim Speichern der Szene: Zu viele Fahrzeuge"
 
 #: physics/Savegame.cpp:774
-#, fuzzy
-#| msgid "Error while loading landuse config"
 msgid "Error while saving scene"
-msgstr "Fehler beim Laden der Landnutzungs-Konfiguration"
+msgstr "Fehler beim Speichern der Szene"
 
 #: physics/Savegame.cpp:781
 msgid "Scene saved"
@@ -4908,7 +4596,7 @@ msgstr ""
 #, c++-format
 msgctxt "CacheSystem"
 msgid "Mod '{}' was not found in cache; candidates ({}) are:"
-msgstr ""
+msgstr "Mod '{}' konnte nicht im Cache gefunden werden; Kandidaten ({}) sind:"
 
 #: resources/CacheSystem.cpp:252
 #, c++-format
@@ -4919,7 +4607,7 @@ msgstr ""
 #: resources/CacheSystem.cpp:573
 msgctxt "MainSelector"
 msgid "Non-Driveable"
-msgstr "Nicht angetrieben"
+msgstr "Nicht fahrbar"
 
 #: resources/CacheSystem.cpp:574
 msgctxt "MainSelector"
@@ -4944,7 +4632,7 @@ msgstr "Maschine"
 #: resources/CacheSystem.cpp:578
 msgctxt "MainSelector"
 msgid "A.I."
-msgstr "A.I."
+msgstr "K.I."
 
 #: resources/CacheSystem.cpp:1139
 msgid "Loading zips in group "
@@ -4989,30 +4677,30 @@ msgstr ""
 "Die Datei „{}“ konnte nicht in das Projekt „{}“ kopiert werden, Meldung: {}."
 
 #: resources/CacheSystem.cpp:1960
-#, fuzzy, c++-format
-#| msgid "Could not write config file"
+#, c++-format
 msgctxt "CacheSystem"
 msgid "Could not load project file '{}' to perform fixups."
-msgstr "Konfigurierungsdatei konnte nicht geschrieben werden"
+msgstr "Konnte Projektdatei '{}' nicht laden um Bereinigungen vorzunehmen."
 
 #: resources/CacheSystem.cpp:1993
-#, fuzzy, c++-format
-#| msgid "Could not write config file"
+#, c++-format
 msgctxt "CacheSystem"
 msgid "Could not save fixed-up project file '{}'."
-msgstr "Konfigurierungsdatei konnte nicht geschrieben werden"
+msgstr "Konnte bereinigte Projektdatei '{}' nicht speichern."
 
 #: resources/CacheSystem.cpp:2031
 #, c++-format
 msgctxt "Tuning"
 msgid "Addon part '{}' is already equipped."
-msgstr ""
+msgstr "Zusatzteil '{}' ist bereits ausgerüstet."
 
 #: resources/CacheSystem.cpp:2039
 #, c++-format
 msgctxt "Tuning"
 msgid "Addon part '{}' was not found in mod cache (probably not installed)."
 msgstr ""
+"Zusatzteil '{} konnte nicht im Mod Cache gefunden werden (nicht installiert?)"
+"."
 
 #: resources/CacheSystem.cpp:2198
 #, c++-format
@@ -5021,17 +4709,17 @@ msgid "Error loading tuneup: file '{}', not found in mod cache"
 msgstr "Fehler beim Laden von Tuneup: Datei ‚{}‘ nicht im Mod-Cache gefunden"
 
 #: resources/CacheSystem.cpp:2219
-#, fuzzy
-#| msgctxt "CacheSystem"
-#| msgid "Error loading tuneup: file '{}', not found in mod cache"
 msgctxt "CacheSystem"
 msgid "Error updating truck file: actor not found or disposed"
-msgstr "Fehler beim Laden von Tuneup: Datei ‚{}‘ nicht im Mod-Cache gefunden"
+msgstr ""
+"Fehler beim Aktualisieren der Truckdatei: Aktor nicht gefunden oder entfernt."
 
 #: resources/CacheSystem.cpp:2227
 msgctxt "CacheSystem"
 msgid "Error updating truck file: cache entry missing or not a project"
 msgstr ""
+"Fehler beim Aktualisieren der Truckdatei: Cacheeintrag fehlt oder ist nicht "
+"Teil eines Projekts"
 
 #: resources/CacheSystem.cpp:2276
 #, c++-format
@@ -5050,45 +4738,42 @@ msgstr ""
 "gelöscht werden"
 
 #: resources/CacheSystem.cpp:2473
-#, fuzzy, c++-format
-#| msgctxt "CacheSystem"
-#| msgid "Error loading tuneup: file '{}', not found in mod cache"
+#, c++-format
 msgctxt "CacheSystem"
 msgid "Could not delete resource bundle '{}': not found in mod cache."
-msgstr "Fehler beim Laden von Tuneup: Datei ‚{}‘ nicht im Mod-Cache gefunden"
+msgstr ""
+"Konnte das Ressourcenpaket '{}' nicht löschen: Konnte nicht im Mod-Cache "
+"gefunden werden."
 
 #: resources/CacheSystem.cpp:2486
 #, c++-format
 msgctxt "CacheSystem"
 msgid "Deleted {} '{}' because bundle {} is being removed."
-msgstr ""
+msgstr "{} '{}' gelöscht, da das Paket {} entfernt wird."
 
 #: resources/CacheSystem.cpp:2500
 #, c++-format
 msgctxt "CacheSystem"
 msgid "Could not delete resource bundle file '{}' from disk."
-msgstr ""
+msgstr "Konnte das Ressourcenpaket '{}' nicht von der Festplatte löschen."
 
 #: resources/CacheSystem.cpp:2510
-#, fuzzy, c++-format
-#| msgctxt "CacheSystem"
-#| msgid "Could not copy file '{}' to project '{}', message: {}."
+#, c++-format
 msgctxt "CacheSystem"
 msgid "Could not delete resource bundle '{}', message: {}."
-msgstr ""
-"Die Datei „{}“ konnte nicht in das Projekt „{}“ kopiert werden, Meldung: {}."
+msgstr "Konnte das Ressourcenpaket '{}' nicht löschen, Nachricht: {}."
 
 #. these are the category numbers from the repository. do not modify them!
 #. vehicles
 #: resources/CacheSystem.h:397
 msgctxt "ModCategory"
 msgid "Other Land Vehicles"
-msgstr "Andere Boden-Vehicle"
+msgstr "Andere Bodenfahrzeuge"
 
 #: resources/CacheSystem.h:399
 msgctxt "ModCategory"
 msgid "Street Cars"
-msgstr "Straßen Autos"
+msgstr "Straßenautos"
 
 #: resources/CacheSystem.h:400
 msgctxt "ModCategory"
@@ -5161,18 +4846,14 @@ msgid "Racing Trucks"
 msgstr "Renn-LKWs"
 
 #: resources/CacheSystem.h:416
-#, fuzzy
-#| msgid "reload truck"
 msgctxt "ModCategory"
 msgid "Offroad Trucks"
-msgstr "Fahrzeug neu laden"
+msgstr "Offroad LKWs"
 
 #: resources/CacheSystem.h:418
-#, fuzzy
-#| msgid "Boat"
 msgctxt "ModCategory"
 msgid "Boats"
-msgstr "Boot"
+msgstr "Boote"
 
 #: resources/CacheSystem.h:420
 msgctxt "ModCategory"
@@ -5196,12 +4877,9 @@ msgstr "Andere Objekte"
 
 #. terrains
 #: resources/CacheSystem.h:427
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Terrain"
 msgctxt "ModCategory"
 msgid "Addon Terrains"
-msgstr "Karte"
+msgstr "Addon Terrains"
 
 #: resources/CacheSystem.h:429
 msgctxt "ModCategory"
@@ -5217,79 +4895,77 @@ msgstr "U-Boot"
 #: resources/CacheSystem.h:434
 msgctxt "ModCategory"
 msgid "Dashboards - Generic"
-msgstr ""
+msgstr "Armaturenbretter - Allgemein"
 
 #: resources/CacheSystem.h:435
 msgctxt "ModCategory"
 msgid "Dashboards - Truck"
-msgstr ""
+msgstr "Armaturenbretter - Truck"
 
 #: resources/CacheSystem.h:436
 msgctxt "ModCategory"
 msgid "Dashboards - Boat"
-msgstr ""
+msgstr "Armaturenbretter - Boot"
+
+#: resources/CacheSystem.h:437
+msgctxt "ModCategory"
+msgid "Dashboards - RTT"
+msgstr "Armaturenbretter - RTT"
 
 #. gadgets
-#: resources/CacheSystem.h:439
-msgctxt "ModCategory"
-msgid "Gadgets - Generic"
-msgstr ""
-
 #: resources/CacheSystem.h:440
 msgctxt "ModCategory"
-msgid "Gadgets - Actor"
-msgstr ""
+msgid "Gadgets - Generic"
+msgstr "Apparat - Allgemein"
 
 #: resources/CacheSystem.h:441
-#, fuzzy
-#| msgid "Unloading Terrain"
+msgctxt "ModCategory"
+msgid "Gadgets - Actor"
+msgstr "Apparat - Aktor"
+
+#: resources/CacheSystem.h:442
 msgctxt "ModCategory"
 msgid "Gadgets - Terrain"
-msgstr "Verlasse Karte"
+msgstr "Apparat - Terrain"
 
 #. note: these categories are NOT in the repository:
-#: resources/CacheSystem.h:444
+#: resources/CacheSystem.h:445
 msgctxt "ModCategory"
 msgid "Official Terrains"
 msgstr "Offizielle Karten"
 
-#: resources/CacheSystem.h:445
-#, fuzzy
-#| msgctxt "Console"
-#| msgid "Terrain"
+#: resources/CacheSystem.h:446
 msgctxt "ModCategory"
 msgid "Night Terrains"
-msgstr "Karte"
+msgstr "Nachtterrains"
 
-#: resources/CacheSystem.h:447
+#: resources/CacheSystem.h:448
 msgctxt "ModCategory"
 msgid "Projects"
 msgstr "Projekte"
 
-#: resources/CacheSystem.h:448
+#: resources/CacheSystem.h:449
 msgctxt "ModCategory"
 msgid "Tuneups"
 msgstr "Tuning"
 
 #. do not use category numbers above 9000!
-#: resources/CacheSystem.h:451
+#: resources/CacheSystem.h:452
 msgctxt "ModCategory"
 msgid "Unsorted"
 msgstr "Ungeordnet"
 
-#: resources/CacheSystem.h:452
-#, fuzzy
-#| msgid "All"
+#: resources/CacheSystem.h:453
 msgctxt "ModCategory"
 msgid "All"
-msgstr "Alles"
+msgstr "Alle"
 
-#: resources/CacheSystem.h:453
+#: resources/CacheSystem.h:454
 msgctxt "ModCategory"
 msgid "Fresh"
 msgstr "Neu"
 
-#: resources/CacheSystem.h:454
+#: resources/CacheSystem.h:455
 msgctxt "ModCategory"
 msgid "Hidden"
 msgstr "Versteckt"
@@ -5297,55 +4973,46 @@ msgstr "Versteckt"
 #: resources/addonpart_fileformat/AddonPartFileFormat.cpp:976
 msgctxt "Tuning"
 msgid "Cannot install addon part, conflicts were detected."
-msgstr ""
+msgstr "Addon Teil kann aufgrund von Konflikten nicht installiert werden."
 
 #: resources/addonpart_fileformat/AddonPartFileFormat.cpp:977
-#, fuzzy, c++-format
-#| msgid "Could not load addon part '{}' (file '{}')"
+#, c++-format
 msgctxt "Tuning"
 msgid "Requested addon part: '{}' (file '{}')."
-msgstr "Der Addon-Teil „{}“ (Datei „{}“) konnte nicht geladen werden"
+msgstr "Addon Teil '{}' (file '{}') angefragt."
 
 #: resources/addonpart_fileformat/AddonPartFileFormat.cpp:979
 #, c++-format
 msgctxt "Tuning"
 msgid "Total conflicts: {}."
-msgstr ""
+msgstr "Anzahl Konflikte: {}."
 
 #: resources/addonpart_fileformat/AddonPartFileFormat.cpp:984
 #, c++-format
 msgctxt "Tuning"
 msgid "[{}/{}] '{}' (file '{}') conflicts with '{}' #{}."
-msgstr ""
+msgstr "[{}/{}] '{}' (file '{}') kollidiert mit '{}' #{}."
 
 #: resources/addonpart_fileformat/AddonPartFileFormat.cpp:992
-#, fuzzy
-#| msgctxt "MainSelector"
-#| msgid "OK"
 msgctxt "Tuning"
 msgid "OK"
 msgstr "OK"
+
+#: scripting/GameScript.cpp:905
+msgid "using Online API..."
+msgstr "nutze online Programmierschnittstelle..."
+
+#: scripting/GameScript.cpp:941
+msgid "Cannot use Online API in this build (CURL not available)"
+msgstr ""
+"Die Online-API kann in dieser Version nicht verwendet werden (CURL nicht "
+"verfügbar)"
 
 #: system/AppCommandLine.cpp:165
 msgid "Command Line Arguments"
 msgstr "Kommandozeilen Argumente"
 
 #: system/AppCommandLine.cpp:166
-#, fuzzy
-#| msgid ""
-#| "--help (this)\n"
-#| "-map <map> (loads map on startup)\n"
-#| "-pos <Vect> (overrides spawn position)\n"
-#| "-rot <float> (overrides spawn rotation)\n"
-#| "-truck <truck> (loads truck on startup)\n"
-#| "-truckconfig <section>\n"
-#| "-enter (player enters the selected truck)\n"
-#| "-resume loads previous autosave\n"
-#| "-checkcache forces cache update\n"
-#| "-version shows the version information\n"
-#| "-joinserver=<server>:<port> (join multiplayer server)\n"
-#| "For example: RoR.exe -map simple2 -pos '518 0 518' -rot 45 -truck "
-#| "semi.truck -enter"
 msgid ""
 "--help (this)\n"
 "-map <map> (loads map on startup)\n"
@@ -5362,165 +5029,154 @@ msgid ""
 "For example: RoR.exe -map simple2 -pos '518 0 518' -rot 45 -truck semi.truck "
 "-enter"
 msgstr ""
-"--help (Das hier)\n"
-"-map <map> (Lade Karte beim Starten)\n"
-"-pos <Vect> (Überschreibt Spawnposition)\n"
-"-rot <float> (Überschreibt Spawnroation)\n"
-"-truck <truck> (Lade Vehicle beim Start)\n"
-"-truckconfig <section>\n"
-"-enter (Spieler betritt das ausgewählte Vehicle)\n"
-"-resume (Ladet das letzte Autosave)\n"
-"-checkcache (Erzwingt Cacheupdate)\n"
-"-version (Zeigt die Version an)\n"
-"-joinserver=<server>:<port> (Betrete Server)\n"
-"Beispiel: RoR.exe -map simple2 -pos '518 0 518' -rot 45 -truck semi.truck "
-"-enter"
+"--help (dies)↵-map <map> (lädt die Karte beim Start)↵-pos <Vect> "
+"(überschreibt die Spawn-Position)↵-rot <float> (überschreibt die Spawn-"
+"Rotation)↵-truck <truck> (lädt den Lkw beim Start)↵-truckconfig <section> ↵-"
+"enter (Spieler steigt in den ausgewählten Lkw ein)↵-resume lädt den letzten "
+"automatischen Speicherstand↵-checkcache erzwingt eine Cache-Aktualisierung↵-"
+"version zeigt die Versionsinformationen an↵-joinserver=<server>:<port> "
+"(Multiplayer-Server beitreten)↵-runscript <Dateiname> (Skript laden, kann "
+"wiederholt werden)↵ Beispiel: RoR.exe -map simple2 -pos '518 0 518' -rot 45 -"
+"truck semi.truck -enter"
 
 #: system/AppCommandLine.cpp:183
 msgid "Version Information"
 msgstr "Versionsinformation"
 
-#: system/ConsoleCmd.cpp:62
+#: system/ConsoleCmd.cpp:63
 msgid "Get or set terrain gravity. Constants: earth/moon/mars/jupiter."
 msgstr ""
 "Abrufen oder Festlegen der Gravitation. Konstanten: Erde/Mond/Mars/Jupiter."
 
-#: system/ConsoleCmd.cpp:72
+#: system/ConsoleCmd.cpp:73
 msgid "Current gravity is: "
 msgstr "Aktuelle Gravitation: "
 
-#: system/ConsoleCmd.cpp:82
+#: system/ConsoleCmd.cpp:83
 msgid "Gravity set to: "
 msgstr "Gravitation eingestellt auf: "
 
-#: system/ConsoleCmd.cpp:92
+#: system/ConsoleCmd.cpp:93
 msgid "Get or set water level."
 msgstr "Erhalte oder ändere den Wasserspiegel."
 
-#: system/ConsoleCmd.cpp:105
+#: system/ConsoleCmd.cpp:106
 msgid "This terrain does not have water."
 msgstr "Diese Karte hat kein Wasser."
 
-#: system/ConsoleCmd.cpp:116
+#: system/ConsoleCmd.cpp:117
 msgid "Water level set to: "
 msgstr "Wasserstand eingestellt auf: "
 
-#: system/ConsoleCmd.cpp:125
+#: system/ConsoleCmd.cpp:126
 msgid "Get elevation of terrain at current position"
 msgstr "Erhalte Elevation der Karte an der aktuellen Position"
 
-#: system/ConsoleCmd.cpp:149
+#: system/ConsoleCmd.cpp:150
 msgid "Terrain height at position: "
 msgstr "Geländehöhe an der Position: "
 
-#: system/ConsoleCmd.cpp:159
+#: system/ConsoleCmd.cpp:160
 msgid "spawnobject  - spawn a object at the player position"
 msgstr "spawnobject - spawnt ein Objekt am Spieler"
 
-#: system/ConsoleCmd.cpp:178 system/ConsoleCmd.cpp:438
+#: system/ConsoleCmd.cpp:179 system/ConsoleCmd.cpp:439
+#: system/ConsoleCmd.cpp:479
 msgid "Missing parameter: "
 msgstr "Fehlende Parameter: "
 
-#: system/ConsoleCmd.cpp:186 terrain/TerrainEditor.cpp:102
+#: system/ConsoleCmd.cpp:187 terrain/TerrainEditor.cpp:102
 msgid "Spawned object at position: "
 msgstr "Objekt gespawnet bei: "
 
-#: system/ConsoleCmd.cpp:191
-#, fuzzy
-#| msgid "Could not create connection"
+#: system/ConsoleCmd.cpp:192
 msgid "Could not spawn object"
-msgstr "Konnte Verbindung nicht herstellen"
+msgstr "Konnte Objekt nicht spawnen"
 
-#: system/ConsoleCmd.cpp:207
+#: system/ConsoleCmd.cpp:208
 msgid "log - toggles log output on the console"
 msgstr "log - schaltet die Protokollausgabe auf der Konsole um"
 
-#: system/ConsoleCmd.cpp:228
+#: system/ConsoleCmd.cpp:229
 msgid "ver - shows the Rigs of Rods version"
 msgstr "ver - zeigt die RoR version"
 
-#: system/ConsoleCmd.cpp:247
+#: system/ConsoleCmd.cpp:248
 msgid "pos - outputs the current position"
 msgstr "pos - zeigt die aktuelle Position"
 
-#: system/ConsoleCmd.cpp:262
+#: system/ConsoleCmd.cpp:263
 msgid "Character position: "
 msgstr "Charakter Position: "
 
-#: system/ConsoleCmd.cpp:267
+#: system/ConsoleCmd.cpp:268
 msgid "Vehicle position: "
 msgstr "Fahrzeugposition: "
 
-#: system/ConsoleCmd.cpp:277
+#: system/ConsoleCmd.cpp:278
 msgid "goto <x> <y> <z> - jumps to the mentioned position"
 msgstr "goto <x> <y> <z> - springe zur angegebenen Position"
 
-#: system/ConsoleCmd.cpp:291
+#: system/ConsoleCmd.cpp:292
 msgid "usage: goto x y z"
 msgstr "Benutzung: goto x y z"
 
-#: system/ConsoleCmd.cpp:302
+#: system/ConsoleCmd.cpp:303
 msgid "Character position set to: "
 msgstr "Charakter Position gesetzt auf: "
 
-#: system/ConsoleCmd.cpp:308
+#: system/ConsoleCmd.cpp:309
 msgid "Vehicle position set to: "
 msgstr "Fahrzeugposition eingestellt auf: "
 
-#: system/ConsoleCmd.cpp:320
+#: system/ConsoleCmd.cpp:321
 msgid "Run AngelScript code snippet"
 msgstr "AngelScript Code ausführen"
 
-#: system/ConsoleCmd.cpp:351 system/ConsoleCmd.cpp:456
+#: system/ConsoleCmd.cpp:352 system/ConsoleCmd.cpp:457
+#: system/ConsoleCmd.cpp:527 system/ConsoleCmd.cpp:560
 msgid "Scripting disabled in this build"
 msgstr "Scripting in dieser Version nicht verfügbar"
 
-#: system/ConsoleCmd.cpp:360
-#, fuzzy
-#| msgid "pos - outputs the current position"
+#: system/ConsoleCmd.cpp:361
 msgid "speedofsound - outputs the current speed of sound"
-msgstr "pos - zeigt die aktuelle Position"
+msgstr "speedofsound - Gibt die aktuelle Schallgeschwindigkeit aus"
 
-#: system/ConsoleCmd.cpp:374
+#: system/ConsoleCmd.cpp:375
 msgid "unable to get sound manager"
-msgstr ""
+msgstr "Sound Manager konnte nicht geladen werden"
 
-#: system/ConsoleCmd.cpp:378
-#, fuzzy
-#| msgctxt "SimActorStats"
-#| msgid "Current speed: "
+#: system/ConsoleCmd.cpp:379
 msgid "Current speed of sound: "
-msgstr "Aktuelle Geschwindigkeit: "
+msgstr "Aktuelle Schallgeschwindigkeit: "
 
-#: system/ConsoleCmd.cpp:388
+#: system/ConsoleCmd.cpp:389
 msgid "quit - exit Rigs of Rods"
 msgstr "quit - beendet Rigs of Rods"
 
-#: system/ConsoleCmd.cpp:399
+#: system/ConsoleCmd.cpp:400
 msgid "help - information on commands (this)"
 msgstr "help - Infos zu Befehlen (das hier)"
 
-#: system/ConsoleCmd.cpp:404
+#: system/ConsoleCmd.cpp:405
 msgid "Available commands:"
 msgstr "Verfügbare Befehle:"
 
-#: system/ConsoleCmd.cpp:417
+#: system/ConsoleCmd.cpp:418
 msgid "Tips:"
 msgstr "Tipps:"
 
-#: system/ConsoleCmd.cpp:419
+#: system/ConsoleCmd.cpp:420
 msgid "- use Arrow Up/Down Keys in the InputBox to reuse old messages"
 msgstr ""
 "- verwende die Pfeiltasten Hoch/Runter in der Eingabemaske, um alte Eingaben "
 "wieder zu verwenden"
 
-#: system/ConsoleCmd.cpp:426
-#, fuzzy
-#| msgid "Run AngelScript code snippet"
+#: system/ConsoleCmd.cpp:427
 msgid "Runs an AngelScript file"
-msgstr "AngelScript Code ausführen"
+msgstr "Führt eine AngelSkript Datei aus"
 
-#: system/ConsoleCmd.cpp:446
+#: system/ConsoleCmd.cpp:447
 msgid ""
 "Failed to load script. See 'Angelscript.log' or use console command `log` "
 "and retry."
@@ -5528,138 +5184,167 @@ msgstr ""
 "Das Skript konnte nicht geladen werden. Siehe „Angelscript.log” oder "
 "verwende den Konsolenbefehl „log” und versuche es erneut."
 
-#: system/ConsoleCmd.cpp:451
+#: system/ConsoleCmd.cpp:452
 #, c++-format
 msgid "Script '{}' running with ID '{}'"
 msgstr "Skript „{}“ wird mit der ID „{}“ ausgeführt"
 
-#: system/ConsoleCmd.cpp:469
+#: system/ConsoleCmd.cpp:467
+msgid "Runs a RoRServer AngelScript file"
+msgstr "Führt eine RoRServer AngelScript Datei aus."
+
+#: system/ConsoleCmd.cpp:484
+msgid "Not allowed while connected to network."
+msgstr "Nicht Möglich während mit einem Netzwerk verbunden."
+
+#: system/ConsoleCmd.cpp:489
+msgid "Server script is already running."
+msgstr "Serverskript läuft bereits."
+
+#: system/ConsoleCmd.cpp:497
+msgid "Failed to load server script. See 'RoRServerScript.log'."
+msgstr "Konnte Serverskript nicht laden. Siehe 'RoRServerScript.log'."
+
+#: system/ConsoleCmd.cpp:522
+#, c++-format
+msgid "Server script '{}' started"
+msgstr "Serverskript '{}' gestartet"
+
+#: system/ConsoleCmd.cpp:537
+msgid "Stops a running RoRServer script"
+msgstr "Bricht ein laufendes RoRServer Skript ab"
+
+#: system/ConsoleCmd.cpp:549
+msgid "Server script was not running."
+msgstr "Serverskript war nicht aktiv."
+
+#: system/ConsoleCmd.cpp:556
+msgid "Server script stopped."
+msgstr "Serverskript angehalten."
+
+#: system/ConsoleCmd.cpp:573
 msgid "Print cvars with one of <expr> in name"
 msgstr "Gebe cvars mit einem <expr> im Namen aus"
 
-#: system/ConsoleCmd.cpp:508
+#: system/ConsoleCmd.cpp:612
 msgid "Get or set value of existing CVar"
 msgstr "Wert von CVar festlegen oder ausgeben"
 
-#: system/ConsoleCmd.cpp:536
+#: system/ConsoleCmd.cpp:640
 msgid "No such CVar: "
 msgstr "Keine CVar: "
 
-#: system/ConsoleCmd.cpp:598
+#: system/ConsoleCmd.cpp:702
 msgid "Set or create string CVar"
 msgstr "Änder oder erstelle CVar (String)"
 
-#: system/ConsoleCmd.cpp:604
+#: system/ConsoleCmd.cpp:708
 msgid "Set or create boolean CVar"
 msgstr "Ändere oder erstelle CVar (boolean)"
 
-#: system/ConsoleCmd.cpp:610
+#: system/ConsoleCmd.cpp:714
 msgid "Set or create integer CVar"
 msgstr "Ändere oder erstelle CVar (integer)"
 
-#: system/ConsoleCmd.cpp:616
+#: system/ConsoleCmd.cpp:720
 msgid "Set or create real-number CVar"
 msgstr "Ändere oder erstelle CVar (reale Zahl)"
 
-#: system/ConsoleCmd.cpp:622
+#: system/ConsoleCmd.cpp:726
 msgid "Clear console history. Types: all/info/net/chat/terrn/actor/script"
 msgstr ""
 "Löschen Sie den Konsolenverlauf. Typen: all/info/net/chat/terrn/actor/script"
 
-#: system/ConsoleCmd.cpp:659
+#: system/ConsoleCmd.cpp:763
 #, c++-format
 msgid "No such message type: {}"
 msgstr "Kein existierender Nachrichtentyp: {}"
 
-#: system/ConsoleCmd.cpp:711
+#: system/ConsoleCmd.cpp:817
 msgid ""
 "Using slashes before commands are deprecated, you can now type command "
 "without any slashes"
 msgstr "Slashes ( / ) werden nicht mehr vor Befehlen benutzt"
 
-#: system/ConsoleCmd.cpp:741
+#: system/ConsoleCmd.cpp:847
 msgid "unknown command: "
 msgstr "Unbekannter Befehl: "
 
-#: system/ConsoleCmd.cpp:757
+#: system/ConsoleCmd.cpp:863
 msgid "Only allowed when simulation is running"
 msgstr "Nur erlaubt wenn die Simulation läuft"
 
-#: system/ConsoleCmd.cpp:761
+#: system/ConsoleCmd.cpp:867
 msgid "Not allowed in current app state"
 msgstr "Nicht im aktuellen Appstatus erlaubt"
 
-#: terrain/Terrain.cpp:157
+#: terrain/Terrain.cpp:156
 msgid "Initializing Object Subsystem"
 msgstr "Lade Objekt-Subsystem"
 
 #. *.odef files
-#: terrain/Terrain.cpp:160
+#: terrain/Terrain.cpp:159
 msgid "Initializing Shadow Subsystem"
 msgstr "Lade Schatten-Subsystem"
 
-#: terrain/Terrain.cpp:163
+#: terrain/Terrain.cpp:162
 msgid "Initializing Geometry Subsystem"
 msgstr "Lade Geometrie-Subsystem"
 
-#: terrain/Terrain.cpp:166
+#: terrain/Terrain.cpp:165
 msgid "Initializing Camera Subsystem"
 msgstr "Lade Kamera-Subsystem"
 
 #. sky, must come after camera due to m_sight_range
-#: terrain/Terrain.cpp:170
+#: terrain/Terrain.cpp:169
 msgid "Initializing Sky Subsystem"
 msgstr "Lade Himmel-Subsystem"
 
-#: terrain/Terrain.cpp:173
+#: terrain/Terrain.cpp:172
 msgid "Initializing Light Subsystem"
 msgstr "Lade Licht-Subsystem"
 
-#: terrain/Terrain.cpp:178
+#: terrain/Terrain.cpp:177
 msgid "Initializing Fog Subsystem"
 msgstr "Lade Nebel-Subsystem"
 
-#: terrain/Terrain.cpp:182
+#: terrain/Terrain.cpp:181
 msgid "Initializing Vegetation Subsystem"
 msgstr "Lade Vegetations-Subsystem"
 
-#: terrain/Terrain.cpp:187
+#: terrain/Terrain.cpp:186
 msgid "Loading Terrain Geometry"
 msgstr "Lade Terrain-Geometrie"
 
-#: terrain/Terrain.cpp:193
+#: terrain/Terrain.cpp:192
 msgid "Initializing Collision Subsystem"
 msgstr "Lade Kollisions-Subsystem"
 
-#: terrain/Terrain.cpp:196
+#: terrain/Terrain.cpp:195
 msgid "Initializing Script Subsystem"
 msgstr "Lade Skript-Subsystem"
 
-#: terrain/Terrain.cpp:200
-#, fuzzy
-#| msgid "Initializing Camera Subsystem"
+#: terrain/Terrain.cpp:199
 msgid "Initializing Water Subsystem"
-msgstr "Lade Kamera-Subsystem"
+msgstr "Lade Wasser-Subsystem"
 
-#: terrain/Terrain.cpp:203
+#: terrain/Terrain.cpp:202
 msgid "Loading Terrain Objects"
 msgstr "Lade Terrain-Objekte"
 
-#: terrain/Terrain.cpp:209
+#: terrain/Terrain.cpp:208
 msgid "Initializing terrain light properties"
 msgstr "Initialisieren von Geländelichteigenschaften"
 
 #. *.terrn2 file feature
 #. Particle effects
-#: terrain/Terrain.cpp:217
+#: terrain/Terrain.cpp:216
 msgid "Initializing Overview Map Subsystem"
 msgstr "Lade Übersichtskarten-Subsystem"
 
-#: terrain/Terrain.cpp:221
-#, fuzzy
-#| msgid "Loading Terrain Objects"
+#: terrain/Terrain.cpp:220
 msgid "Loading Terrain Actors"
-msgstr "Lade Terrain-Objekte"
+msgstr "Lade Terrain Aktoren"
 
 #: terrain/TerrainEditor.cpp:127 terrain/TerrainEditor.cpp:130
 msgid "ry"
@@ -5691,24 +5376,19 @@ msgstr "Ausgewähltes Objekt: ["
 
 #. sync load since we want everything in place when we start
 #: terrain/TerrainGeometryManager.cpp:329
-#, fuzzy
-#| msgid "loading terrain pages"
 msgid "Loading terrain pages ..."
-msgstr "Lade Terrain-Daten"
+msgstr "Lade Terrain Seiten ..."
 
 #: terrain/TerrainGeometryManager.cpp:376
-#, fuzzy
-#| msgid "saving all terrain pages ..."
 msgid "Saving all terrain pages ..."
-msgstr "Speichere alle Terrain-Daten"
+msgstr "Speichere alle Terrainseiten ..."
 
-#: terrain/TerrainObjectManager.cpp:624
-#, fuzzy, c++-format
-#| msgid "Could not write config file"
+#: terrain/TerrainObjectManager.cpp:633
+#, c++-format
 msgid "Could not load file '{}'"
-msgstr "Konfigurierungsdatei konnte nicht geschrieben werden"
+msgstr "Konnte Datei '{}' nicht laden"
 
-#: terrain/TerrainObjectManager.cpp:649
+#: terrain/TerrainObjectManager.cpp:658
 #, c++-format
 msgid "Could not load mesh '{}' (used by object '{}')"
 msgstr "Das Netz „{}“ (verwendet vom Objekt „{}“) konnte nicht geladen werden"
@@ -5727,7 +5407,7 @@ msgstr ""
 
 #: utils/ErrorUtils.cpp:50
 msgid "FATAL ERROR"
-msgstr "FATALER FEHLER"
+msgstr "KRITISCHER FEHLER"
 
 #: utils/ForceFeedback.cpp:110
 msgid "Disabling force feedback - no controller found"
@@ -5735,45 +5415,33 @@ msgstr "FFB deaktiviert - kein Controller gefunden"
 
 #. Common: generic
 #: utils/InputEngine.cpp:39
-#, fuzzy
-#| msgid "accelerate the simulation"
 msgctxt "InputEvent"
 msgid "accelerate the simulation"
-msgstr "Erhöhe Simulationsgeschwindigkeit"
+msgstr "Beschleunigt die Simulation"
 
 #: utils/InputEngine.cpp:40
-#, fuzzy
-#| msgid "decelerate the simulation"
 msgctxt "InputEvent"
 msgid "decelerate the simulation"
-msgstr "Verlangsame Simulationsgeschwindigkeit"
+msgstr "Verlangsamt die Simulation"
 
 #: utils/InputEngine.cpp:41
-#, fuzzy
-#| msgid "reset the simulation pace"
 msgctxt "InputEvent"
 msgid "reset the simulation pace"
-msgstr "Simulationsgeschwindigkeit zurücksetzen"
+msgstr "Setzt die Simulationsgeschwindigkeit zurück"
 
 #: utils/InputEngine.cpp:42
-#, fuzzy
-#| msgid ""
-#| "write current position to log (you can open the logfile and reuse the "
-#| "position)"
 msgctxt "InputEvent"
 msgid ""
 "write current position to log (you can open the logfile and reuse the "
 "position)"
 msgstr ""
-"Aktuelle Position in der Logdatei speichern (du kannst die Logdatei öffnen "
-"und die Position wiederverwenden)"
+"trägt die aktuelle Position ins Protokoll ein (Sie können die Protokolldatei "
+"öffnen und die Position wiederverwenden)"
 
 #: utils/InputEngine.cpp:43
-#, fuzzy
-#| msgid "exit the game"
 msgctxt "InputEvent"
 msgid "exit the game"
-msgstr "Spiel beenden."
+msgstr "Das Spiel beenden"
 
 #: utils/InputEngine.cpp:44
 msgctxt "InputEvent"
@@ -5786,316 +5454,230 @@ msgid "quicksave scene"
 msgstr "Schnellspeicher Szene"
 
 #: utils/InputEngine.cpp:46
-#, fuzzy
-#| msgid "take a screenshot"
 msgctxt "InputEvent"
 msgid "take a screenshot"
-msgstr "Einen Screenshot machen"
+msgstr "Bildschirmfoto machen"
 
 #: utils/InputEngine.cpp:47
-#, fuzzy
-#| msgid "take a big screenshot (3 times the screen size)"
 msgctxt "InputEvent"
 msgid "take a big screenshot (3 times the screen size)"
-msgstr "Großen Screenshot erstellen (3-fache Bildschirmauflösung)"
+msgstr "Bildschirmfoto machen (dreifache Bildschirmgröße)"
 
 #: utils/InputEngine.cpp:48
-#, fuzzy
-#| msgid "debug purpose - dont use"
 msgctxt "InputEvent"
 msgid "debug purpose - dont use"
-msgstr "Analyse-Zwecke - nicht Benutzen"
+msgstr "Zu Debugzwecken - nicht verwenden"
 
 #: utils/InputEngine.cpp:49
-#, fuzzy
-#| msgid "enable or disable replay mode"
 msgctxt "InputEvent"
 msgid "enable or disable physics"
-msgstr "Wiedergabemodus aktivieren/deaktivieren"
+msgstr "Physik ein-/ausschalten"
 
 #: utils/InputEngine.cpp:50
-#, fuzzy
-#| msgid "decreases the current FOV value"
 msgctxt "InputEvent"
 msgid "decreases the current FOV value"
-msgstr "Sichtfeld verkleinern (relativ)"
+msgstr "Verringert das Sichtfeld"
 
 #: utils/InputEngine.cpp:51
-#, fuzzy
-#| msgid "increase the current FOV value"
 msgctxt "InputEvent"
 msgid "increase the current FOV value"
-msgstr "Sichtfeld vergrößern (relativ)"
+msgstr "Erhöht das Sichtfeld"
 
 #: utils/InputEngine.cpp:52
-#, fuzzy
-#| msgid "increase the current FOV value"
 msgctxt "InputEvent"
 msgid "reset the FOV value"
-msgstr "Sichtfeld vergrößern (relativ)"
+msgstr "Setzt das Sichtfeld zurück"
 
 #: utils/InputEngine.cpp:53
-#, fuzzy
-#| msgid "save the currently loaded terrain to a mesh file"
 msgctxt "InputEvent"
 msgid "save the currently loaded terrain to a mesh file"
-msgstr "Speichere die aktuell geladene Karte in eine Mesh-Datei"
+msgstr "Speichert das aktuell geladene Terrain in einer Mesh-Datei"
 
 #: utils/InputEngine.cpp:54
-#, fuzzy
-#| msgid "toggle terrain editor"
 msgctxt "InputEvent"
 msgid "toggle terrain editor"
-msgstr "Terrain-Editor Modus umschalten"
+msgstr "Terrain Editor ein-/ausschalten"
 
 #: utils/InputEngine.cpp:55
-#, fuzzy
-#| msgid "toggle between windowed and fullscreen mode"
 msgctxt "InputEvent"
 msgid "toggle between windowed and fullscreen mode"
-msgstr "Zwischen Fenster- und Vollbildmodus wechseln"
+msgstr "Zwischen Fenster- und Vollbildmodus umschalten"
 
 #. Comon: actor interaction
 #: utils/InputEngine.cpp:58
-#, fuzzy
-#| msgid "enter or exit a truck"
 msgctxt "InputEvent"
 msgid "enter or exit a truck"
-msgstr "Ein-/Aussteigen"
+msgstr "Einen Truck betreten oder verlassen"
 
 #: utils/InputEngine.cpp:59
-#, fuzzy
-#| msgid "enter next truck"
 msgctxt "InputEvent"
 msgid "enter next truck"
-msgstr "Nächstes Fahrzeug betreten"
+msgstr "nächsten Truck betreten"
 
 #: utils/InputEngine.cpp:60
-#, fuzzy
-#| msgid "enter previous truck"
 msgctxt "InputEvent"
 msgid "enter previous truck"
-msgstr "Vorheriges Fahrzeug betreten"
+msgstr "vorherigen Truck betreten"
 
 #: utils/InputEngine.cpp:61
-#, fuzzy
-#| msgid "remove current truck"
 msgctxt "InputEvent"
 msgid "remove current truck"
-msgstr "Aktuelles Fahrzeug entfernen"
+msgstr "aktuellen Truck entfernen"
 
 #: utils/InputEngine.cpp:62
-#, fuzzy
-#| msgid "delete current truck"
 msgctxt "InputEvent"
 msgid "delete current truck"
-msgstr "Aktuellen Truck löschen"
+msgstr "aktuellen Truck löschen"
 
 #: utils/InputEngine.cpp:63
-#, fuzzy
-#| msgid "respawn last truck"
 msgctxt "InputEvent"
 msgid "respawn last truck"
-msgstr "Letztes Fahrzeug erneut laden"
+msgstr "letzten Truck respawnen"
 
 #: utils/InputEngine.cpp:64
-#, fuzzy
-#| msgid "get new vehicle"
 msgctxt "InputEvent"
 msgid "get new vehicle"
 msgstr "Neues Fahrzeug holen"
 
 #: utils/InputEngine.cpp:65
-#, fuzzy
-#| msgid "decrease tire pressure (note: only very few trucks support this)"
 msgctxt "InputEvent"
 msgid "decrease tire pressure (note: only very few trucks support this)"
 msgstr ""
-"Reifendruck verringern (Achtung: Nur sehr wenige Fahrzeuge unterstützen das)"
+"Reifendruck senken (Hinweis: Nur sehr wenige Truck unterstützen diese "
+"Funktion)"
 
 #: utils/InputEngine.cpp:66
-#, fuzzy
-#| msgid "increase tire pressure (note: only very few trucks support this)"
 msgctxt "InputEvent"
 msgid "increase tire pressure (note: only very few trucks support this)"
 msgstr ""
-"Reifendruck erhöhen (Achtung: Nur sehr wenige Fahrzeuge unterstützen das)"
+"Reifendruck erhöhen (Hinweis: Nur sehr wenige Truck unterstützen diese "
+"Funktion)"
 
 #: utils/InputEngine.cpp:67
-#, fuzzy
-#| msgid "connect hook node to a node in close proximity"
 msgctxt "InputEvent"
 msgid "connect hook node to a node in close proximity"
-msgstr "Aufhängerknoten mit einem Knoten in unmittelbarer Nähe verbinden"
+msgstr "Einen Anhängerknoten mit einem Knoten in der Nähe verbinden"
 
 #: utils/InputEngine.cpp:68
-#, fuzzy
-#| msgid "unlock autolock hook node"
 msgctxt "InputEvent"
 msgid "unlock autolock hook node"
-msgstr "löse automatischen Aufhängeknoten"
+msgstr "Automatisch schließenden Hängerknoten öffnen"
 
 #: utils/InputEngine.cpp:69
-#, fuzzy
-#| msgid "connect a rope to a node in close proximity"
 msgctxt "InputEvent"
 msgid "connect a rope to a node in close proximity"
-msgstr "Verbinde ein Seil mit einem Knoten in unmittelbarer Nähe"
+msgstr "Ein Seil mit einem Knoten in der Nähe verbinden"
 
 #: utils/InputEngine.cpp:70
-#, fuzzy
-#| msgid "repair truck"
 msgctxt "InputEvent"
 msgid "repair truck"
-msgstr "Fahrzeug reparieren"
+msgstr "Truck reparieren"
 
 #: utils/InputEngine.cpp:71
-#, fuzzy
-#| msgid "toggle truck description"
 msgctxt "InputEvent"
 msgid "toggle truck interactive repair mode"
-msgstr "Fahrzeugbeschreibung ein/aus"
+msgstr "Interaktiven Truckreparaturmodus ein-/ausschalten"
 
 #: utils/InputEngine.cpp:72
-#, fuzzy
-#| msgid "teleport to rescue truck"
 msgctxt "InputEvent"
 msgid "teleport to rescue truck"
-msgstr "Zum Abschleppwagen teleportieren"
+msgstr "Zu Rettungstruck teleportieren"
 
 #: utils/InputEngine.cpp:73
-#, fuzzy
-#| msgid "reset truck to original starting position"
 msgctxt "InputEvent"
 msgid "reset truck to original starting position"
-msgstr "Fahrzeug zur Anfangsposition zurücksetzen"
+msgstr "Truck auf Startposition zurücksetzen"
 
 #: utils/InputEngine.cpp:74
-#, fuzzy
-#| msgid "toggle cruise control"
 msgctxt "InputEvent"
 msgid "toggle reset mode"
-msgstr "Tempomat an-/abschalten"
+msgstr "Rücksetzungsmodus ein-/ausschalten"
 
 #: utils/InputEngine.cpp:75
-#, fuzzy
-#| msgid "tie a load to the truck"
 msgctxt "InputEvent"
 msgid "tie a load to the truck"
-msgstr "eine Ladung am LKW anhängen"
+msgstr "Truck mit Ladung Verbinden"
 
 #: utils/InputEngine.cpp:76
-#, fuzzy
-#| msgid "toggle truck beacons"
 msgctxt "InputEvent"
 msgid "toggle truck beacons"
-msgstr "Rundumleuchte ein-/ausschalten"
+msgstr "Truckleuchten ein-/ausschalten"
 
 #: utils/InputEngine.cpp:77
-#, fuzzy
-#| msgid "toggle truck beacons"
 msgctxt "InputEvent"
 msgid "toggle truck low beams"
-msgstr "Rundumleuchte ein-/ausschalten"
+msgstr "Abblendleuchten des Trucks ein-/ausschalten"
 
 #: utils/InputEngine.cpp:78
-#, fuzzy
-#| msgid "toggle between transmission modes"
 msgctxt "InputEvent"
 msgid "cycle between light modes"
-msgstr "Zwischen den Getriebemodi wechseln"
+msgstr "Zwischen Lichtmodi wechseln"
 
 #: utils/InputEngine.cpp:79
-#, fuzzy
-#| msgid "toggle truck beacons"
 msgctxt "InputEvent"
 msgid "toggle truck high beams"
-msgstr "Rundumleuchte ein-/ausschalten"
+msgstr "Fernlichter des Trucks ein-/ausschalten"
 
 #: utils/InputEngine.cpp:80
-#, fuzzy
-#| msgid "toggle truck front lights"
 msgctxt "InputEvent"
 msgid "toggle truck fog lights"
-msgstr "Frontleuchten ein-/ausschalten"
+msgstr "Nebelleuchten des Trucks ein-/ausschalten"
 
 #: utils/InputEngine.cpp:81
-#, fuzzy
-#| msgid "toggle particle cannon"
 msgctxt "InputEvent"
 msgid "toggle particle cannon"
 msgstr "Partikelkanone ein-/ausschalten"
 
 #: utils/InputEngine.cpp:82
-#, fuzzy
-#| msgid "enable or disable replay mode"
 msgctxt "InputEvent"
 msgid "enable or disable replay mode"
-msgstr "Wiedergabemodus aktivieren/deaktivieren"
+msgstr "Replaymodus ein-/ausschalten"
 
 #: utils/InputEngine.cpp:83
-#, fuzzy
-#| msgid "more replay forward"
 msgctxt "InputEvent"
 msgid "more replay forward"
-msgstr "Wiedergabe vorwärts"
+msgstr "Vorwärts in der Wiederholung"
 
 #: utils/InputEngine.cpp:84
-#, fuzzy
-#| msgid "more replay backward"
 msgctxt "InputEvent"
 msgid "more replay backward"
-msgstr "Wiedergabe rückwärts"
+msgstr "Rückwärts in der Wiederholung"
 
 #: utils/InputEngine.cpp:85
-#, fuzzy
-#| msgid "move replay fast forward"
 msgctxt "InputEvent"
 msgid "move replay fast forward"
-msgstr "Wiedergabe vorspulen"
+msgstr "Wiederholung vorspulen"
 
 #: utils/InputEngine.cpp:86
-#, fuzzy
-#| msgid "move replay fast backward"
 msgctxt "InputEvent"
 msgid "move replay fast backward"
-msgstr "Wiedergabe zurückspulen"
+msgstr "Wiederholung zurückspulen"
 
 #. Common: UI
 #: utils/InputEngine.cpp:89
-#, fuzzy
-#| msgid "show / hide the console"
 msgctxt "InputEvent"
 msgid "show / hide the console"
-msgstr "Konsole ein-/ausblenden"
+msgstr "Konsole anzeigen/verstecken"
 
 #: utils/InputEngine.cpp:90
-#, fuzzy
-#| msgid "enter the chat"
 msgctxt "InputEvent"
 msgid "enter the chat"
-msgstr "Dem Chat beitreten"
+msgstr "Chat beitreten"
 
 #: utils/InputEngine.cpp:91
-#, fuzzy
-#| msgid "sends the entered text"
 msgctxt "InputEvent"
 msgid "sends the entered text"
-msgstr "Sendet den eigegebenen Text."
+msgstr "übermittelt den eingegebenen Text"
 
 #: utils/InputEngine.cpp:92
-#, fuzzy
-#| msgid "hide all GUI elements"
 msgctxt "InputEvent"
 msgid "hide all GUI elements"
-msgstr "Alle grafischen Benutzerelemente ausblenden"
+msgstr "Versteckt die Benutzeroberfläche"
 
 #: utils/InputEngine.cpp:93
-#, fuzzy
-#| msgid "display or hide net chat"
 msgctxt "InputEvent"
 msgid "display or hide the dashboard overlay"
-msgstr "Chat ein-/ausblenden"
+msgstr "Zeigt oder Versteckt das Armaturenbrettoverlay"
 
 #: utils/InputEngine.cpp:94
 msgctxt "InputEvent"
@@ -6108,437 +5690,313 @@ msgid "cycle debug views"
 msgstr "Debug-Ansichten durchschalten"
 
 #: utils/InputEngine.cpp:96
-#, fuzzy
-#| msgid "toggle truck HUD"
 msgctxt "InputEvent"
 msgid "toggle truck HUD"
-msgstr "Frontscheibenanzeige ein-/ausblenden"
+msgstr "Truck HUD ein-/ausschalten"
 
 #: utils/InputEngine.cpp:97
-#, fuzzy
-#| msgid "toggle truck description"
 msgctxt "InputEvent"
 msgid "toggle truck description"
-msgstr "Fahrzeugbeschreibung ein/aus"
+msgstr "Truckbeschreibung ein-/ausschalten"
 
 #: utils/InputEngine.cpp:98
-#, fuzzy
-#| msgid "display or hide net chat"
 msgctxt "InputEvent"
 msgid "display or hide net chat"
-msgstr "Chat ein-/ausblenden"
+msgstr "Net chat anzeigen oder Verstecken"
 
 #: utils/InputEngine.cpp:99
-#, fuzzy
-#| msgid "toggle between net chat display modes"
 msgctxt "InputEvent"
 msgid "toggle between net chat display modes"
-msgstr "Zwischen verfügbaren Anzeigemodi des Chats wechseln"
+msgstr "Chatanzeigemodi durchschalten"
 
 #: utils/InputEngine.cpp:100
-#, fuzzy
-#| msgid "toggle Ogre statistics (FPS etc.)"
 msgctxt "InputEvent"
 msgid "toggle Ogre statistics (FPS etc.)"
-msgstr "OGRE Statistiken ein-/ausblenden (Bildrate etc.)"
+msgstr "Ogre Statistiken (FPS etc.) anzeigen"
 
 #. Common: savegames
 #: utils/InputEngine.cpp:103
-#, fuzzy
-#| msgid "save position as slot 1"
 msgctxt "InputEvent"
 msgid "save scene in slot 01"
-msgstr "Speichere Position auf Platz 1"
+msgstr "Letzte Szene in Slot 01 speichern"
 
 #: utils/InputEngine.cpp:104
-#, fuzzy
-#| msgid "save position as slot 2"
 msgctxt "InputEvent"
 msgid "save scene in slot 02"
-msgstr "Speichere Position auf Platz 2"
+msgstr "Letzte Szene in Slot 02 speichern"
 
 #: utils/InputEngine.cpp:105
-#, fuzzy
-#| msgid "save position as slot 3"
 msgctxt "InputEvent"
 msgid "save scene in slot 03"
-msgstr "Speichere Position auf Platz 3"
+msgstr "Letzte Szene in Slot 03 speichern"
 
 #: utils/InputEngine.cpp:106
-#, fuzzy
-#| msgid "save position as slot 4"
 msgctxt "InputEvent"
 msgid "save scene in slot 04"
-msgstr "Speichere Position auf Platz 4"
+msgstr "Letzte Szene in Slot 04 speichern"
 
 #: utils/InputEngine.cpp:107
-#, fuzzy
-#| msgid "save position as slot 5"
 msgctxt "InputEvent"
 msgid "save scene in slot 05"
-msgstr "Speichere Position auf Platz 5"
+msgstr "Letzte Szene in Slot 05 speichern"
 
 #: utils/InputEngine.cpp:108
-#, fuzzy
-#| msgid "save position as slot 6"
 msgctxt "InputEvent"
 msgid "save scene in slot 06"
-msgstr "Speichere Position auf Platz 6"
+msgstr "Letzte Szene in Slot 06 speichern"
 
 #: utils/InputEngine.cpp:109
-#, fuzzy
-#| msgid "save position as slot 7"
 msgctxt "InputEvent"
 msgid "save scene in slot 07"
-msgstr "Speichere Position auf Platz 7"
+msgstr "Letzte Szene in Slot 07 speichern"
 
 #: utils/InputEngine.cpp:110
-#, fuzzy
-#| msgid "save position as slot 8"
 msgctxt "InputEvent"
 msgid "save scene in slot 08"
-msgstr "Speichere Position auf Platz 8"
+msgstr "Letzte Szene in Slot 08 speichern"
 
 #: utils/InputEngine.cpp:111
-#, fuzzy
-#| msgid "save position as slot 9"
 msgctxt "InputEvent"
 msgid "save scene in slot 09"
-msgstr "Speichere Position auf Platz 9"
+msgstr "Letzte Szene in Slot 09 speichern"
 
 #: utils/InputEngine.cpp:112
-#, fuzzy
-#| msgid "save position as slot 10"
 msgctxt "InputEvent"
 msgid "save scene in slot 10"
-msgstr "Speichere Position auf Platz 10"
+msgstr "Letzte Szene in Slot 10 speichern"
 
 #: utils/InputEngine.cpp:114
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 01"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 01 laden"
 
 #: utils/InputEngine.cpp:115
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 02"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 02 laden"
 
 #: utils/InputEngine.cpp:116
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 03"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 03 laden"
 
 #: utils/InputEngine.cpp:117
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 04"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 04 laden"
 
 #: utils/InputEngine.cpp:118
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 05"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 05 laden"
 
 #: utils/InputEngine.cpp:119
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 06"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 06 laden"
 
 #: utils/InputEngine.cpp:120
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 07"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 07 laden"
 
 #: utils/InputEngine.cpp:121
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 08"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 08 laden"
 
 #: utils/InputEngine.cpp:122
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 09"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 09 laden"
 
 #: utils/InputEngine.cpp:123
-#, fuzzy
-#| msgid "Loaded position from slot "
 msgctxt "InputEvent"
 msgid "load scene from slot 10"
-msgstr "Position wurde aus Slot geladen "
+msgstr "Szene in Slot 10 laden"
 
 #. Truck: generic
 #: utils/InputEngine.cpp:126
-#, fuzzy
-#| msgid "accelerate the truck"
 msgctxt "InputEvent"
 msgid "accelerate the truck"
-msgstr "das Fahrzeug beschleunigen"
+msgstr "Truck beschleunigen"
 
 #: utils/InputEngine.cpp:127
-#, fuzzy
-#| msgid "accelerate with 25 percent pedal input"
 msgctxt "InputEvent"
 msgid "accelerate with 25 percent pedal input"
-msgstr "Beschleunige mit 25% Pedalstellung"
+msgstr "Mit 25% Pedalinput beschleunigen"
 
 #: utils/InputEngine.cpp:128
-#, fuzzy
-#| msgid "accelerate with 50 percent pedal input"
 msgctxt "InputEvent"
 msgid "accelerate with 50 percent pedal input"
-msgstr "Beschleunige mit 50% Pedalstellung"
+msgstr "Mit 50% Pedalinput beschleunigen"
 
 #: utils/InputEngine.cpp:129
-#, fuzzy
-#| msgid "toggle left direction indicator (blinker)"
 msgctxt "InputEvent"
 msgid "toggle left direction indicator (blinker)"
-msgstr "linken Blinker ein-/ausschalten"
+msgstr "Linken Blinker ein-/ausschalten"
 
 #: utils/InputEngine.cpp:130
-#, fuzzy
-#| msgid "toggle right direction indicator (blinker)"
 msgctxt "InputEvent"
 msgid "toggle right direction indicator (blinker)"
-msgstr "rechten Blinker ein-/ausschalten"
+msgstr "Rechten Blinker ein-/ausschalten"
 
 #: utils/InputEngine.cpp:131
-#, fuzzy
-#| msgid "toggle all direction indicators"
 msgctxt "InputEvent"
 msgid "toggle all direction indicators"
-msgstr "Warnblinkanlage ein-/ausschalten"
+msgstr "Alle Blinker ein-/ausschalten"
 
 #: utils/InputEngine.cpp:132
-#, fuzzy
-#| msgid "brake"
 msgctxt "InputEvent"
 msgid "brake"
 msgstr "bremsen"
 
 #: utils/InputEngine.cpp:133
-#, fuzzy
-#| msgid "brake with 25 percent pedal input"
 msgctxt "InputEvent"
 msgid "brake with 25 percent pedal input"
-msgstr "Bremse mit 25% Pedalstellung"
+msgstr "Mit 25% Pedalinput bremsen"
 
 #: utils/InputEngine.cpp:134
-#, fuzzy
-#| msgid "brake with 50 percent pedal input"
 msgctxt "InputEvent"
 msgid "brake with 50 percent pedal input"
-msgstr "Bremse mit 50% Pedalstellung"
+msgstr "Mit 50% Pedalinput bremsen"
 
 #: utils/InputEngine.cpp:135
-#, fuzzy
-#| msgid "truck horn"
 msgctxt "InputEvent"
 msgid "truck horn"
-msgstr "Hupe"
+msgstr "Truckhupe"
 
 #: utils/InputEngine.cpp:136
-#, fuzzy
-#| msgid "toggle custom light 1"
 msgctxt "InputEvent"
 msgid "toggle custom light 1"
-msgstr "benutzerdefiniertes Licht 1 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 1 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:137
-#, fuzzy
-#| msgid "toggle custom light 2"
 msgctxt "InputEvent"
 msgid "toggle custom light 2"
-msgstr "benutzerdefiniertes Licht 2 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 2 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:138
-#, fuzzy
-#| msgid "toggle custom light 3"
 msgctxt "InputEvent"
 msgid "toggle custom light 3"
-msgstr "benutzerdefiniertes Licht 3 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 3 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:139
-#, fuzzy
-#| msgid "toggle custom light 4"
 msgctxt "InputEvent"
 msgid "toggle custom light 4"
-msgstr "benutzerdefiniertes Licht 4 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 4 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:140
-#, fuzzy
-#| msgid "toggle custom light 5"
 msgctxt "InputEvent"
 msgid "toggle custom light 5"
-msgstr "benutzerdefiniertes Licht 5 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 5 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:141
-#, fuzzy
-#| msgid "toggle custom light 6"
 msgctxt "InputEvent"
 msgid "toggle custom light 6"
-msgstr "benutzerdefiniertes Licht 6 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 6 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:142
-#, fuzzy
-#| msgid "toggle custom light 7"
 msgctxt "InputEvent"
 msgid "toggle custom light 7"
-msgstr "benutzerdefiniertes Licht 7 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 7 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:143
-#, fuzzy
-#| msgid "toggle custom light 8"
 msgctxt "InputEvent"
 msgid "toggle custom light 8"
-msgstr "benutzerdefiniertes Licht 8 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 8 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:144
-#, fuzzy
-#| msgid "toggle custom light 9"
 msgctxt "InputEvent"
 msgid "toggle custom light 9"
-msgstr "benutzerdefiniertes Licht 9 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 9 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:145
-#, fuzzy
-#| msgid "toggle custom light 10"
 msgctxt "InputEvent"
 msgid "toggle custom light 10"
-msgstr "benutzerdefiniertes Licht 10 ein-/ausschalten"
+msgstr "Benutzerdefiniertes Licht 10 ein-/ausschalten"
 
 #: utils/InputEngine.cpp:146
-#, fuzzy
-#| msgid "toggle parking brake"
 msgctxt "InputEvent"
 msgid "toggle parking brake"
-msgstr "Parkbremse ein/-ausschalten"
+msgstr "Handbremse ein-/ausschalten"
 
 #: utils/InputEngine.cpp:147
-#, fuzzy
-#| msgid "toggle parking brake"
 msgctxt "InputEvent"
 msgid "toggle trailer parking brake"
-msgstr "Parkbremse ein/-ausschalten"
+msgstr "Anhängerhandbremse ein-/ausschalten"
 
 #: utils/InputEngine.cpp:148
-#, fuzzy
-#| msgid "toggle antilock brake"
 msgctxt "InputEvent"
 msgid "toggle antilock brake"
-msgstr "Antiblockiersystem ein-/ausschalten"
+msgstr "ABS ein-/ausschalten"
 
 #: utils/InputEngine.cpp:149
-#, fuzzy
-#| msgid "toggle videocamera"
 msgctxt "InputEvent"
 msgid "toggle videocamera"
-msgstr "Kamera umschalten"
+msgstr "Videokamera ein-/ausschalten"
 
 #: utils/InputEngine.cpp:150
-#, fuzzy
-#| msgid "toggle traction control"
 msgctxt "InputEvent"
 msgid "toggle traction control"
 msgstr "Traktionskontrolle ein-/ausschalten"
 
 #: utils/InputEngine.cpp:151
-#, fuzzy
-#| msgid "toggle cruise control"
 msgctxt "InputEvent"
 msgid "toggle cruise control"
-msgstr "Tempomat an-/abschalten"
+msgstr "Tempomat ein-/ausschalten"
 
 #: utils/InputEngine.cpp:152
-#, fuzzy
-#| msgid "match target speed / rpm with current truck speed / rpm"
 msgctxt "InputEvent"
 msgid "match target speed / rpm with current truck speed / rpm"
-msgstr ""
-"Aktuelle Geschwindigkeit / Drehzahl zur neuen Wunsch-Geschwindigkeit / "
-"Drehzahl machen."
+msgstr "Zielgeschwindigkeit / rpm auf aktuelle Geschwindigkeit / rpm einstellen"
 
 #: utils/InputEngine.cpp:153
-#, fuzzy
-#| msgid "increase target speed / rpm"
 msgctxt "InputEvent"
 msgid "increase target speed / rpm"
-msgstr "Wunsch-Geschwindigkeit / Drehzahl erhöhen"
+msgstr "Zielgeschwindigkeit / rpm erhöhen"
 
 #: utils/InputEngine.cpp:154
-#, fuzzy
-#| msgid "decrease target speed / rpm"
 msgctxt "InputEvent"
 msgid "decrease target speed / rpm"
-msgstr "Wunsch-Geschwindigkeit / Drehzahl verringern"
+msgstr "Zielgeschwindigkeit / rpm senken"
 
 #: utils/InputEngine.cpp:155
-#, fuzzy
-#| msgid "hold to start the engine"
 msgctxt "InputEvent"
 msgid "hold to start the engine"
-msgstr "Halten, um den Motor zu starten"
+msgstr "gedrückt halten um den Motor zu starten"
 
 #: utils/InputEngine.cpp:156 utils/InputEngine.cpp:218
-#, fuzzy
-#| msgid "steer left"
 msgctxt "InputEvent"
 msgid "steer left"
-msgstr "Nach links lenken"
+msgstr "nach Links steuern"
 
 #. Airplane
 #: utils/InputEngine.cpp:157 utils/InputEngine.cpp:206
 #: utils/InputEngine.cpp:219
-#, fuzzy
-#| msgid "steer right"
 msgctxt "InputEvent"
 msgid "steer right"
-msgstr "Nach rechts lenken"
+msgstr "nach Rechts steuern"
 
 #: utils/InputEngine.cpp:158
-#, fuzzy
-#| msgid "toggle ignition"
 msgctxt "InputEvent"
 msgid "toggle ignition"
-msgstr "Zündung ein-/ausschalten"
+msgstr "Zündung betätigen"
 
 #: utils/InputEngine.cpp:159
-#, fuzzy
-#| msgid "toggle forwardcommands"
 msgctxt "InputEvent"
 msgid "toggle forwardcommands"
-msgstr "Steuerbefehle weitergeben"
+msgstr "forwardcommands aktivieren"
 
 #: utils/InputEngine.cpp:160
-#, fuzzy
-#| msgid "toggle importcommands"
 msgctxt "InputEvent"
 msgid "toggle importcommands"
-msgstr "Steuerbefehle importieren"
+msgstr "importcommands aktivieren"
 
 #: utils/InputEngine.cpp:161
-#, fuzzy
-#| msgid "toggle importcommands"
 msgctxt "InputEvent"
 msgid "toggle physics"
-msgstr "Steuerbefehle importieren"
+msgstr "Physik ein- / ausschalten"
 
 #: utils/InputEngine.cpp:162
 msgctxt "InputEvent"
@@ -6552,1389 +6010,997 @@ msgstr ""
 "Durchschalten zwischen verfügbaren Differentialmodi zwischen den Rädern"
 
 #: utils/InputEngine.cpp:164
-#, fuzzy
-#| msgid "toggle cruise control"
 msgctxt "InputEvent"
 msgid "toggle transfer case mode"
-msgstr "Tempomat an-/abschalten"
+msgstr "Verteilergetriebemodus ein-/ausschalten"
 
 #: utils/InputEngine.cpp:165
-#, fuzzy
-#| msgid "toggle parking brake"
 msgctxt "InputEvent"
 msgid "toggle transfer case gear ratio"
-msgstr "Parkbremse ein/-ausschalten"
+msgstr "Verteilergetriebeschaltung ein-/ausschalten"
 
 #: utils/InputEngine.cpp:166
-#, fuzzy
-#| msgid "move left mirror to the left"
 msgctxt "InputEvent"
 msgid "move left mirror to the left"
-msgstr "Den linken Spiegel nach links bewegen"
+msgstr "linken Spiegel nach links bewegen"
 
 #: utils/InputEngine.cpp:167
-#, fuzzy
-#| msgid "move left mirror to the right"
 msgctxt "InputEvent"
 msgid "move left mirror to the right"
-msgstr "Den linken Spiegel nach rechts bewegen"
+msgstr "linken Spiegel nach rechts bewegen"
 
 #: utils/InputEngine.cpp:168
-#, fuzzy
-#| msgid "more right mirror to the left"
 msgctxt "InputEvent"
 msgid "more right mirror to the left"
-msgstr "Den rechten Spiegel nach links bewegen"
+msgstr "rechten Spiegel nach links bewegen"
 
 #: utils/InputEngine.cpp:169
-#, fuzzy
-#| msgid "move right mirror to the right"
 msgctxt "InputEvent"
 msgid "move right mirror to the right"
-msgstr "Den rechten Spiegel nach rechts bewegen"
+msgstr "rechten Spiegel nach rechts bewegen"
 
 #. Truck: transmission
 #: utils/InputEngine.cpp:172
-#, fuzzy
-#| msgid "shift automatic transmission one gear down"
 msgctxt "InputEvent"
 msgid "shift automatic transmission one gear down"
-msgstr "Einen Gang runterschalten (Automatikschaltung)"
+msgstr "Bei automatischen Getrieben einen Gang herunterschalten"
 
 #: utils/InputEngine.cpp:173
-#, fuzzy
-#| msgid "shift automatic transmission one gear up"
 msgctxt "InputEvent"
 msgid "shift automatic transmission one gear up"
-msgstr "Einen Gang hochschalten (Automatikschaltung)"
+msgstr "Bei automatischen Getrieben einen Gang hochschalten"
 
 #: utils/InputEngine.cpp:174
-#, fuzzy
-#| msgid "manual clutch (for manual transmission)"
 msgctxt "InputEvent"
 msgid "manual clutch (for manual transmission)"
-msgstr "Manuelle Kupplung (bei manueller Schaltung)"
+msgstr "Manuelle Kupplung (bei Handschaltern)"
 
 #: utils/InputEngine.cpp:175
-#, fuzzy
-#| msgid "accelerate with 25 percent pedal input"
 msgctxt "InputEvent"
 msgid "manual clutch with 25 percent pedal input"
-msgstr "Beschleunige mit 25% Pedalstellung"
+msgstr "Mit 25% Pedalinput kuppeln"
 
 #: utils/InputEngine.cpp:176
-#, fuzzy
-#| msgid "accelerate with 50 percent pedal input"
 msgctxt "InputEvent"
 msgid "manual clutch with 50 percent pedal input"
-msgstr "Beschleunige mit 50% Pedalstellung"
+msgstr "Mit 50% Pedalinput kuppeln"
 
 #: utils/InputEngine.cpp:177
-#, fuzzy
-#| msgid "shift one gear down in manual transmission mode"
 msgctxt "InputEvent"
 msgid "shift one gear down in manual transmission mode"
-msgstr "Einen Gang runterschalten (manuelle Schaltung)"
+msgstr "Bei Handschaltern einen Gang herunterschalten"
 
 #: utils/InputEngine.cpp:178
-#, fuzzy
-#| msgid "shift to neutral gear in manual transmission mode"
 msgctxt "InputEvent"
 msgid "shift to neutral gear in manual transmission mode"
-msgstr "In den Leerlauf schalten bei manueller Schaltung"
+msgstr "Bei Handschaltern in den Leerlauf schalten"
 
 #: utils/InputEngine.cpp:179
-#, fuzzy
-#| msgid "shift one gear up in manual transmission mode"
 msgctxt "InputEvent"
 msgid "shift one gear up in manual transmission mode"
-msgstr "Einen Gang hochschalten (manuelle Schaltung)"
+msgstr "Bei Handschaltern einen Gang hochschalten"
 
 #: utils/InputEngine.cpp:180
-#, fuzzy
-#| msgid "shift directly to reverse gear"
 msgctxt "InputEvent"
 msgid "shift directly to reverse gear"
-msgstr "direkt in den Rückwärtsgang schalten"
+msgstr "Direkt in den Rückwärtsgang schalten"
 
 #: utils/InputEngine.cpp:181
-#, fuzzy
-#| msgid "shift directly to first gear"
 msgctxt "InputEvent"
 msgid "shift directly to first gear"
-msgstr "direkt in den 1. Gang schalten"
+msgstr "Direkt in den 1. Gang schalten"
 
 #: utils/InputEngine.cpp:182
-#, fuzzy
-#| msgid "shift directly to second gear"
 msgctxt "InputEvent"
 msgid "shift directly to second gear"
-msgstr "direkt in den 2. Gang schalten"
+msgstr "Direkt in den 2. Gang schalten"
 
 #: utils/InputEngine.cpp:183
-#, fuzzy
-#| msgid "shift directly to third gear"
 msgctxt "InputEvent"
 msgid "shift directly to third gear"
-msgstr "direkt in den 3. Gang schalten"
+msgstr "Direkt in den 3. Gang schalten"
 
 #: utils/InputEngine.cpp:184
-#, fuzzy
-#| msgid "shift directly to fourth gear"
 msgctxt "InputEvent"
 msgid "shift directly to fourth gear"
-msgstr "direkt in den 4. Gang schalten"
+msgstr "Direkt in den 4. Gang schalten"
 
 #: utils/InputEngine.cpp:185
-#, fuzzy
-#| msgid "shift directly to 5th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 5th gear"
-msgstr "direkt in den 5. Gang schalten"
+msgstr "Direkt in den 5. Gang schalten"
 
 #: utils/InputEngine.cpp:186
-#, fuzzy
-#| msgid "shift directly to 6th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 6th gear"
-msgstr "direkt in den 6. Gang schalten"
+msgstr "Direkt in den 6. Gang schalten"
 
 #: utils/InputEngine.cpp:187
-#, fuzzy
-#| msgid "shift directly to 7th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 7th gear"
-msgstr "direkt in den 7. Gang schalten"
+msgstr "Direkt in den 7. Gang schalten"
 
 #: utils/InputEngine.cpp:188
-#, fuzzy
-#| msgid "shift directly to 8th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 8th gear"
-msgstr "direkt in den 8. Gang schalten"
+msgstr "Direkt in den 8. Gang schalten"
 
 #: utils/InputEngine.cpp:189
-#, fuzzy
-#| msgid "shift directly to 9th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 9th gear"
-msgstr "direkt in den 9. Gang schalten"
+msgstr "Direkt in den 9. Gang schalten"
 
 #: utils/InputEngine.cpp:190
-#, fuzzy
-#| msgid "shift directly to 10th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 10th gear"
-msgstr "direkt in den 10. Gang schalten"
+msgstr "Direkt in den 10. Gang schalten"
 
 #: utils/InputEngine.cpp:191
-#, fuzzy
-#| msgid "shift directly to 11th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 11th gear"
-msgstr "direkt in den 11. Gang schalten"
+msgstr "Direkt in den 11. Gang schalten"
 
 #: utils/InputEngine.cpp:192
-#, fuzzy
-#| msgid "shift directly to 12th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 12th gear"
-msgstr "direkt in den 12. Gang schalten"
+msgstr "Direkt in den 12. Gang schalten"
 
 #: utils/InputEngine.cpp:193
-#, fuzzy
-#| msgid "shift directly to 13th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 13th gear"
-msgstr "direkt in den 13. Gang schalten"
+msgstr "Direkt in den 13. Gang schalten"
 
 #: utils/InputEngine.cpp:194
-#, fuzzy
-#| msgid "shift directly to 14th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 14th gear"
-msgstr "direkt in den 14. Gang schalten"
+msgstr "Direkt in den 14. Gang schalten"
 
 #: utils/InputEngine.cpp:195
-#, fuzzy
-#| msgid "shift directly to 15th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 15th gear"
-msgstr "direkt in den 15. Gang schalten"
+msgstr "Direkt in den 15. Gang schalten"
 
 #: utils/InputEngine.cpp:196
-#, fuzzy
-#| msgid "shift directly to 16th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 16th gear"
-msgstr "direkt in den 16. Gang schalten"
+msgstr "Direkt in den 16. Gang schalten"
 
 #: utils/InputEngine.cpp:197
-#, fuzzy
-#| msgid "shift directly to 17th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 17th gear"
-msgstr "direkt in den 17. Gang schalten"
+msgstr "Direkt in den 17. Gang schalten"
 
 #: utils/InputEngine.cpp:198
-#, fuzzy
-#| msgid "shift directly to 18th gear"
 msgctxt "InputEvent"
 msgid "shift directly to 18th gear"
-msgstr "direkt in den 18. Gang schalten"
+msgstr "Direkt in den 18. Gang schalten"
 
 #: utils/InputEngine.cpp:199
-#, fuzzy
-#| msgid "sets low range (1-6) for H-shaft"
 msgctxt "InputEvent"
 msgid "sets low range (1-6) for H-shaft"
-msgstr "Setzt H-Schaltung auf die Gänge 1-6 fest"
+msgstr "Niedrige Reichweite (1-6) für Handschaltung einstellen"
 
 #: utils/InputEngine.cpp:200
-#, fuzzy
-#| msgid "sets middle range (7-12) for H-shaft"
 msgctxt "InputEvent"
 msgid "sets middle range (7-12) for H-shaft"
-msgstr "Setzt H-Schaltung auf die Gänge 7-12 fest"
+msgstr "Mittlere Reichweite (7-12) für Handschaltung einstellen"
 
 #: utils/InputEngine.cpp:201
-#, fuzzy
-#| msgid "sets high range (13-18) for H-shaft"
 msgctxt "InputEvent"
 msgid "sets high range (13-18) for H-shaft"
-msgstr "Setzt H-Schaltung auf die Gänge 13-18 fest"
+msgstr "Hohe Reichweite (13-18) für Handschaltung einstellen"
 
 #: utils/InputEngine.cpp:202
 msgctxt "InputEvent"
 msgid "cycle through gear ranges"
-msgstr ""
+msgstr "Gangreichweiten durchschalten"
 
 #: utils/InputEngine.cpp:203
-#, fuzzy
-#| msgid "toggle between transmission modes"
 msgctxt "InputEvent"
 msgid "toggle between transmission modes"
-msgstr "Zwischen den Getriebemodi wechseln"
+msgstr "Zwischen Schaltungsmodi wechseln"
 
 #: utils/InputEngine.cpp:207
-#, fuzzy
-#| msgid "normal brake for an aircraft"
 msgctxt "InputEvent"
 msgid "normal brake for an aircraft"
-msgstr "normale Bremse für ein Flugzeug"
+msgstr "Normale Bremse eines Flugzeugs"
 
 #: utils/InputEngine.cpp:208
-#, fuzzy
-#| msgid "pull the elevator down in an aircraft."
 msgctxt "InputEvent"
 msgid "pull the elevator down in an aircraft."
-msgstr "Höhenruder in einem Flugzeug runterdrücken"
+msgstr "Höhenruder nach unten ziehen in einem Flugzeug"
 
 #: utils/InputEngine.cpp:209
-#, fuzzy
-#| msgid "pull the elevator up in an aircraft."
 msgctxt "InputEvent"
 msgid "pull the elevator up in an aircraft."
-msgstr "Höhenruder in einem Flugzeug hochziehen"
+msgstr "Höhenruder nach oben ziehen in einem Flugzeug"
 
 #: utils/InputEngine.cpp:210
-#, fuzzy
-#| msgid "full flaps in an aircraft."
 msgctxt "InputEvent"
 msgid "full flaps in an aircraft."
-msgstr "Volle Landeklappen"
+msgstr "Vollausgefahrene Klappen an einem Flugzeug."
 
 #: utils/InputEngine.cpp:211
-#, fuzzy
-#| msgid "one step less flaps."
 msgctxt "InputEvent"
 msgid "one step less flaps."
-msgstr "Landeklappen um einen Schritt einfahren"
+msgstr "Ein Schritt weniger Klappen"
 
 #: utils/InputEngine.cpp:212
-#, fuzzy
-#| msgid "one step more flaps."
 msgctxt "InputEvent"
 msgid "one step more flaps."
-msgstr "Landeklappen um einen Schritt ausfahren"
+msgstr "ein Schritt mehr Klappen"
 
 #: utils/InputEngine.cpp:213
-#, fuzzy
-#| msgid "no flaps."
 msgctxt "InputEvent"
 msgid "no flaps."
-msgstr "Keine Landeklappen."
+msgstr "Keine Klappen."
 
 #: utils/InputEngine.cpp:214
-#, fuzzy
-#| msgid "airplane parking brake."
 msgctxt "InputEvent"
 msgid "airplane parking brake."
-msgstr "Feststellbremse für Flugzeuge"
+msgstr "Flugzeugparkbremse"
 
 #: utils/InputEngine.cpp:215
-#, fuzzy
-#| msgid "reverse the turboprops"
 msgctxt "InputEvent"
 msgid "reverse the turboprops"
-msgstr "Propellerturbinen umkehren"
+msgstr "Tuboprops umkehren"
 
 #: utils/InputEngine.cpp:216
-#, fuzzy
-#| msgid "rudder left"
 msgctxt "InputEvent"
 msgid "rudder left"
-msgstr "Seitenruder nach links"
+msgstr "Linkes Ruder"
 
 #: utils/InputEngine.cpp:217
-#, fuzzy
-#| msgid "rudder right"
 msgctxt "InputEvent"
 msgid "rudder right"
-msgstr "Seitenruder nach rechts"
+msgstr "Rechtes ruder"
 
 #: utils/InputEngine.cpp:220 utils/InputEngine.cpp:239
-#, fuzzy
-#| msgid ""
-#| "throttle axis. Only use this if you have fitting hardware :) (i.e. a "
-#| "Slider)"
 msgctxt "InputEvent"
 msgid ""
 "throttle axis. Only use this if you have fitting hardware :) (i.e. a Slider)"
 msgstr ""
-"Leistungseinstellachse. Nutze dies nur wenn du die passende Hardware (z.B. "
-"einen Schubregler) hast."
+"Beschleunigungsachse. Nur mit passender Hardware verwenden :) (z.B. einem "
+"Regler)"
 
 #: utils/InputEngine.cpp:221
-#, fuzzy
-#| msgid "decreases the airplane thrust"
 msgctxt "InputEvent"
 msgid "decreases the airplane thrust"
-msgstr "den Schub von Flugzeugen verringern"
+msgstr "Flugzeugbeschleunigung reduzieren"
 
 #: utils/InputEngine.cpp:222
-#, fuzzy
-#| msgid "full thrust"
 msgctxt "InputEvent"
 msgid "full thrust"
-msgstr "voller Schub"
+msgstr "Volle Beschleunigung"
 
 #: utils/InputEngine.cpp:223 utils/InputEngine.cpp:234
-#, fuzzy
-#| msgid "no thrust"
 msgctxt "InputEvent"
 msgid "no thrust"
-msgstr "Kein Schub"
+msgstr "Keine Beschleunigung"
 
 #: utils/InputEngine.cpp:224
-#, fuzzy
-#| msgid "increase the airplane thrust"
 msgctxt "InputEvent"
 msgid "increase the airplane thrust"
-msgstr "den Schub von Flugzeugen erhöhen"
+msgstr "Flugzeugbeschleunigung erhöhen"
 
 #: utils/InputEngine.cpp:225
-#, fuzzy
-#| msgid "switch all engines on / off"
 msgctxt "InputEvent"
 msgid "switch all engines on / off"
 msgstr "Alle Motoren ein-/ausschalten"
 
 #: utils/InputEngine.cpp:226
-#, fuzzy
-#| msgid "no airbrakes"
 msgctxt "InputEvent"
 msgid "no airbrakes"
-msgstr "keine Bremsklappen"
+msgstr "Keine Luftdruckbremse"
 
 #: utils/InputEngine.cpp:227
-#, fuzzy
-#| msgid "full airbrakes"
 msgctxt "InputEvent"
 msgid "full airbrakes"
-msgstr "Volle Störklappen (Luftbremsen)"
+msgstr "Volle Luftdruckbremse"
 
 #: utils/InputEngine.cpp:228
-#, fuzzy
-#| msgid "less airbrakes"
 msgctxt "InputEvent"
 msgid "less airbrakes"
-msgstr "weniger Bremsklappen"
+msgstr "Weniger Luftdruckbremse"
 
 #: utils/InputEngine.cpp:229
-#, fuzzy
-#| msgid "more airbrakes"
 msgctxt "InputEvent"
 msgid "more airbrakes"
-msgstr "mehr Bremsklappen"
+msgstr "Mehr Luftdruckbremse"
 
 #: utils/InputEngine.cpp:230
-#, fuzzy
-#| msgid "airplane throttle"
 msgctxt "InputEvent"
 msgid "airplane throttle"
-msgstr "Flugzeugschub"
+msgstr "Flugzeugbeschleunigung"
 
 #. Boat
 #: utils/InputEngine.cpp:233
-#, fuzzy
-#| msgid "center the rudder"
 msgctxt "InputEvent"
 msgid "center the rudder"
-msgstr "Seitenruder zentrieren"
+msgstr "Ruder zentrieren"
 
 #: utils/InputEngine.cpp:235
-#, fuzzy
-#| msgid "steer left a step"
 msgctxt "InputEvent"
 msgid "steer left a step"
-msgstr "Nach links lenken (schrittweise)"
+msgstr "Einen Schritt nach links steuern"
 
 #: utils/InputEngine.cpp:236
-#, fuzzy
-#| msgid "steer left (analog value!)"
 msgctxt "InputEvent"
 msgid "steer left (analog value!)"
-msgstr "Nach links lenken (analog)"
+msgstr "Nach links steuern (Analogwert!)"
 
 #: utils/InputEngine.cpp:237
-#, fuzzy
-#| msgid "steer right a step"
 msgctxt "InputEvent"
 msgid "steer right a step"
-msgstr "Nach rechts lenken (schrittweise)"
+msgstr "Einen Schritt nach Rechts steuern"
 
 #: utils/InputEngine.cpp:238
-#, fuzzy
-#| msgid "steer right (analog value!)"
 msgctxt "InputEvent"
 msgid "steer right (analog value!)"
-msgstr "Nach rechts lenken (analog)"
+msgstr "Nach rechts steuern (Analogwert!)"
 
 #: utils/InputEngine.cpp:240
-#, fuzzy
-#| msgid "decrease throttle"
 msgctxt "InputEvent"
 msgid "decrease throttle"
-msgstr "Schub verringern"
+msgstr "Beschleunigung verringern"
 
 #: utils/InputEngine.cpp:241
-#, fuzzy
-#| msgid "increase throttle"
 msgctxt "InputEvent"
 msgid "increase throttle"
-msgstr "Schub erhöhen"
+msgstr "Beschleunigung erhöhen"
 
 #. Commands
 #: utils/InputEngine.cpp:244
-#, fuzzy
-#| msgid "Command 1"
 msgctxt "InputEvent"
 msgid "Command 1"
-msgstr "Funktion 1"
+msgstr "Befehl 1"
 
 #: utils/InputEngine.cpp:245
-#, fuzzy
-#| msgid "Command 2"
 msgctxt "InputEvent"
 msgid "Command 2"
-msgstr "Funktion 2"
+msgstr "Befehl 2"
 
 #: utils/InputEngine.cpp:246
-#, fuzzy
-#| msgid "Command 3"
 msgctxt "InputEvent"
 msgid "Command 3"
-msgstr "Funktion 3"
+msgstr "Befehl 3"
 
 #: utils/InputEngine.cpp:247
-#, fuzzy
-#| msgid "Command 4"
 msgctxt "InputEvent"
 msgid "Command 4"
-msgstr "Funktion 4"
+msgstr "Befehl 4"
 
 #: utils/InputEngine.cpp:248
-#, fuzzy
-#| msgid "Command 5"
 msgctxt "InputEvent"
 msgid "Command 5"
-msgstr "Funktion 5"
+msgstr "Befehl 5"
 
 #: utils/InputEngine.cpp:249
-#, fuzzy
-#| msgid "Command 6"
 msgctxt "InputEvent"
 msgid "Command 6"
-msgstr "Funktion 6"
+msgstr "Befehl 6"
 
 #: utils/InputEngine.cpp:250
-#, fuzzy
-#| msgid "Command 7"
 msgctxt "InputEvent"
 msgid "Command 7"
-msgstr "Funktion 7"
+msgstr "Befehl 7"
 
 #: utils/InputEngine.cpp:251
-#, fuzzy
-#| msgid "Command 8"
 msgctxt "InputEvent"
 msgid "Command 8"
-msgstr "Funktion 8"
+msgstr "Befehl 8"
 
 #: utils/InputEngine.cpp:252
-#, fuzzy
-#| msgid "Command 9"
 msgctxt "InputEvent"
 msgid "Command 9"
-msgstr "Funktion 9"
+msgstr "Befehl 9"
 
 #: utils/InputEngine.cpp:253
-#, fuzzy
-#| msgid "Command 10"
 msgctxt "InputEvent"
 msgid "Command 10"
-msgstr "Funktion 10"
+msgstr "Befehl 10"
 
 #: utils/InputEngine.cpp:254
-#, fuzzy
-#| msgid "Command 11"
 msgctxt "InputEvent"
 msgid "Command 11"
-msgstr "Funktion 11"
+msgstr "Befehl 11"
 
 #: utils/InputEngine.cpp:255
-#, fuzzy
-#| msgid "Command 12"
 msgctxt "InputEvent"
 msgid "Command 12"
-msgstr "Funktion 12"
+msgstr "Befehl 12"
 
 #: utils/InputEngine.cpp:256
-#, fuzzy
-#| msgid "Command 13"
 msgctxt "InputEvent"
 msgid "Command 13"
-msgstr "Funktion 13"
+msgstr "Befehl 13"
 
 #: utils/InputEngine.cpp:257
-#, fuzzy
-#| msgid "Command 14"
 msgctxt "InputEvent"
 msgid "Command 14"
-msgstr "Funktion 14"
+msgstr "Befehl 14"
 
 #: utils/InputEngine.cpp:258
-#, fuzzy
-#| msgid "Command 15"
 msgctxt "InputEvent"
 msgid "Command 15"
-msgstr "Funktion 15"
+msgstr "Befehl 15"
 
 #: utils/InputEngine.cpp:259
-#, fuzzy
-#| msgid "Command 16"
 msgctxt "InputEvent"
 msgid "Command 16"
-msgstr "Funktion 16"
+msgstr "Befehl 16"
 
 #: utils/InputEngine.cpp:260
-#, fuzzy
-#| msgid "Command 17"
 msgctxt "InputEvent"
 msgid "Command 17"
-msgstr "Funktion 17"
+msgstr "Befehl 17"
 
 #: utils/InputEngine.cpp:261
-#, fuzzy
-#| msgid "Command 18"
 msgctxt "InputEvent"
 msgid "Command 18"
-msgstr "Funktion 18"
+msgstr "Befehl 18"
 
 #: utils/InputEngine.cpp:262
-#, fuzzy
-#| msgid "Command 19"
 msgctxt "InputEvent"
 msgid "Command 19"
-msgstr "Funktion 19"
+msgstr "Befehl 19"
 
 #: utils/InputEngine.cpp:263
-#, fuzzy
-#| msgid "Command 20"
 msgctxt "InputEvent"
 msgid "Command 20"
-msgstr "Funktion 20"
+msgstr "Befehl 20"
 
 #: utils/InputEngine.cpp:264
-#, fuzzy
-#| msgid "Command 21"
 msgctxt "InputEvent"
 msgid "Command 21"
-msgstr "Funktion 21"
+msgstr "Befehl 21"
 
 #: utils/InputEngine.cpp:265
-#, fuzzy
-#| msgid "Command 22"
 msgctxt "InputEvent"
 msgid "Command 22"
-msgstr "Funktion 22"
+msgstr "Befehl 22"
 
 #: utils/InputEngine.cpp:266
-#, fuzzy
-#| msgid "Command 23"
 msgctxt "InputEvent"
 msgid "Command 23"
-msgstr "Funktion 23"
+msgstr "Befehl 23"
 
 #: utils/InputEngine.cpp:267
-#, fuzzy
-#| msgid "Command 24"
 msgctxt "InputEvent"
 msgid "Command 24"
-msgstr "Funktion 24"
+msgstr "Befehl 24"
 
 #: utils/InputEngine.cpp:268
-#, fuzzy
-#| msgid "Command 25"
 msgctxt "InputEvent"
 msgid "Command 25"
-msgstr "Funktion 25"
+msgstr "Befehl 25"
 
 #: utils/InputEngine.cpp:269
-#, fuzzy
-#| msgid "Command 26"
 msgctxt "InputEvent"
 msgid "Command 26"
-msgstr "Funktion 26"
+msgstr "Befehl 26"
 
 #: utils/InputEngine.cpp:270
-#, fuzzy
-#| msgid "Command 27"
 msgctxt "InputEvent"
 msgid "Command 27"
-msgstr "Funktion 27"
+msgstr "Befehl 27"
 
 #: utils/InputEngine.cpp:271
-#, fuzzy
-#| msgid "Command 28"
 msgctxt "InputEvent"
 msgid "Command 28"
-msgstr "Funktion 28"
+msgstr "Befehl 28"
 
 #: utils/InputEngine.cpp:272
-#, fuzzy
-#| msgid "Command 29"
 msgctxt "InputEvent"
 msgid "Command 29"
-msgstr "Funktion 29"
+msgstr "Befehl 29"
 
 #: utils/InputEngine.cpp:273
-#, fuzzy
-#| msgid "Command 30"
 msgctxt "InputEvent"
 msgid "Command 30"
-msgstr "Funktion 30"
+msgstr "Befehl 30"
 
 #: utils/InputEngine.cpp:274
-#, fuzzy
-#| msgid "Command 31"
 msgctxt "InputEvent"
 msgid "Command 31"
-msgstr "Funktion 31"
+msgstr "Befehl 31"
 
 #: utils/InputEngine.cpp:275
-#, fuzzy
-#| msgid "Command 32"
 msgctxt "InputEvent"
 msgid "Command 32"
-msgstr "Funktion 32"
+msgstr "Befehl 32"
 
 #: utils/InputEngine.cpp:276
-#, fuzzy
-#| msgid "Command 33"
 msgctxt "InputEvent"
 msgid "Command 33"
-msgstr "Funktion 33"
+msgstr "Befehl 33"
 
 #: utils/InputEngine.cpp:277
-#, fuzzy
-#| msgid "Command 34"
 msgctxt "InputEvent"
 msgid "Command 34"
-msgstr "Funktion 34"
+msgstr "Befehl 34"
 
 #: utils/InputEngine.cpp:278
-#, fuzzy
-#| msgid "Command 35"
 msgctxt "InputEvent"
 msgid "Command 35"
-msgstr "Funktion 35"
+msgstr "Befehl 35"
 
 #: utils/InputEngine.cpp:279
-#, fuzzy
-#| msgid "Command 36"
 msgctxt "InputEvent"
 msgid "Command 36"
-msgstr "Funktion 36"
+msgstr "Befehl 36"
 
 #: utils/InputEngine.cpp:280
-#, fuzzy
-#| msgid "Command 37"
 msgctxt "InputEvent"
 msgid "Command 37"
-msgstr "Funktion 37"
+msgstr "Befehl 37"
 
 #: utils/InputEngine.cpp:281
-#, fuzzy
-#| msgid "Command 38"
 msgctxt "InputEvent"
 msgid "Command 38"
-msgstr "Funktion 38"
+msgstr "Befehl 38"
 
 #: utils/InputEngine.cpp:282
-#, fuzzy
-#| msgid "Command 39"
 msgctxt "InputEvent"
 msgid "Command 39"
-msgstr "Funktion 39"
+msgstr "Befehl 39"
 
 #: utils/InputEngine.cpp:283
-#, fuzzy
-#| msgid "Command 40"
 msgctxt "InputEvent"
 msgid "Command 40"
-msgstr "Funktion 40"
+msgstr "Befehl 40"
 
 #: utils/InputEngine.cpp:284
-#, fuzzy
-#| msgid "Command 41"
 msgctxt "InputEvent"
 msgid "Command 41"
-msgstr "Funktion 41"
+msgstr "Befehl 41"
 
 #: utils/InputEngine.cpp:285
-#, fuzzy
-#| msgid "Command 42"
 msgctxt "InputEvent"
 msgid "Command 42"
-msgstr "Funktion 42"
+msgstr "Befehl 42"
 
 #: utils/InputEngine.cpp:286
-#, fuzzy
-#| msgid "Command 43"
 msgctxt "InputEvent"
 msgid "Command 43"
-msgstr "Funktion 43"
+msgstr "Befehl 43"
 
 #: utils/InputEngine.cpp:287
-#, fuzzy
-#| msgid "Command 44"
 msgctxt "InputEvent"
 msgid "Command 44"
-msgstr "Funktion 44"
+msgstr "Befehl 44"
 
 #: utils/InputEngine.cpp:288
-#, fuzzy
-#| msgid "Command 45"
 msgctxt "InputEvent"
 msgid "Command 45"
-msgstr "Funktion 45"
+msgstr "Befehl 45"
 
 #: utils/InputEngine.cpp:289
-#, fuzzy
-#| msgid "Command 46"
 msgctxt "InputEvent"
 msgid "Command 46"
-msgstr "Funktion 46"
+msgstr "Befehl 46"
 
 #: utils/InputEngine.cpp:290
-#, fuzzy
-#| msgid "Command 47"
 msgctxt "InputEvent"
 msgid "Command 47"
-msgstr "Funktion 47"
+msgstr "Befehl 47"
 
 #: utils/InputEngine.cpp:291
-#, fuzzy
-#| msgid "Command 48"
 msgctxt "InputEvent"
 msgid "Command 48"
-msgstr "Funktion 48"
+msgstr "Befehl 48"
 
 #: utils/InputEngine.cpp:292
-#, fuzzy
-#| msgid "Command 49"
 msgctxt "InputEvent"
 msgid "Command 49"
-msgstr "Funktion 49"
+msgstr "Befehl 49"
 
 #: utils/InputEngine.cpp:293
-#, fuzzy
-#| msgid "Command 50"
 msgctxt "InputEvent"
 msgid "Command 50"
-msgstr "Funktion 50"
+msgstr "Befehl 50"
 
 #: utils/InputEngine.cpp:294
-#, fuzzy
-#| msgid "Command 51"
 msgctxt "InputEvent"
 msgid "Command 51"
-msgstr "Funktion 51"
+msgstr "Befehl 51"
 
 #: utils/InputEngine.cpp:295
-#, fuzzy
-#| msgid "Command 52"
 msgctxt "InputEvent"
 msgid "Command 52"
-msgstr "Funktion 52"
+msgstr "Befehl 52"
 
 #: utils/InputEngine.cpp:296
-#, fuzzy
-#| msgid "Command 53"
 msgctxt "InputEvent"
 msgid "Command 53"
-msgstr "Funktion 53"
+msgstr "Befehl 53"
 
 #: utils/InputEngine.cpp:297
-#, fuzzy
-#| msgid "Command 54"
 msgctxt "InputEvent"
 msgid "Command 54"
-msgstr "Funktion 54"
+msgstr "Befehl 54"
 
 #: utils/InputEngine.cpp:298
-#, fuzzy
-#| msgid "Command 55"
 msgctxt "InputEvent"
 msgid "Command 55"
-msgstr "Funktion 55"
+msgstr "Befehl 55"
 
 #: utils/InputEngine.cpp:299
-#, fuzzy
-#| msgid "Command 56"
 msgctxt "InputEvent"
 msgid "Command 56"
-msgstr "Funktion 56"
+msgstr "Befehl 56"
 
 #: utils/InputEngine.cpp:300
-#, fuzzy
-#| msgid "Command 57"
 msgctxt "InputEvent"
 msgid "Command 57"
-msgstr "Funktion 57"
+msgstr "Befehl 57"
 
 #: utils/InputEngine.cpp:301
-#, fuzzy
-#| msgid "Command 58"
 msgctxt "InputEvent"
 msgid "Command 58"
-msgstr "Funktion 58"
+msgstr "Befehl 58"
 
 #: utils/InputEngine.cpp:302
-#, fuzzy
-#| msgid "Command 59"
 msgctxt "InputEvent"
 msgid "Command 59"
-msgstr "Funktion 59"
+msgstr "Befehl 59"
 
 #: utils/InputEngine.cpp:303
-#, fuzzy
-#| msgid "Command 60"
 msgctxt "InputEvent"
 msgid "Command 60"
-msgstr "Funktion 60"
+msgstr "Befehl 60"
 
 #: utils/InputEngine.cpp:304
-#, fuzzy
-#| msgid "Command 61"
 msgctxt "InputEvent"
 msgid "Command 61"
-msgstr "Funktion 61"
+msgstr "Befehl 61"
 
 #: utils/InputEngine.cpp:305
-#, fuzzy
-#| msgid "Command 62"
 msgctxt "InputEvent"
 msgid "Command 62"
-msgstr "Funktion 62"
+msgstr "Befehl 62"
 
 #: utils/InputEngine.cpp:306
-#, fuzzy
-#| msgid "Command 63"
 msgctxt "InputEvent"
 msgid "Command 63"
-msgstr "Funktion 63"
+msgstr "Befehl 63"
 
 #: utils/InputEngine.cpp:307
-#, fuzzy
-#| msgid "Command 64"
 msgctxt "InputEvent"
 msgid "Command 64"
-msgstr "Funktion 64"
+msgstr "Befehl 64"
 
 #: utils/InputEngine.cpp:308
-#, fuzzy
-#| msgid "Command 65"
 msgctxt "InputEvent"
 msgid "Command 65"
-msgstr "Funktion 65"
+msgstr "Befehl 65"
 
 #: utils/InputEngine.cpp:309
-#, fuzzy
-#| msgid "Command 66"
 msgctxt "InputEvent"
 msgid "Command 66"
-msgstr "Funktion 66"
+msgstr "Befehl 66"
 
 #: utils/InputEngine.cpp:310
-#, fuzzy
-#| msgid "Command 67"
 msgctxt "InputEvent"
 msgid "Command 67"
-msgstr "Funktion 67"
+msgstr "Befehl 67"
 
 #: utils/InputEngine.cpp:311
-#, fuzzy
-#| msgid "Command 68"
 msgctxt "InputEvent"
 msgid "Command 68"
-msgstr "Funktion 68"
+msgstr "Befehl 68"
 
 #: utils/InputEngine.cpp:312
-#, fuzzy
-#| msgid "Command 69"
 msgctxt "InputEvent"
 msgid "Command 69"
-msgstr "Funktion 69"
+msgstr "Befehl 69"
 
 #: utils/InputEngine.cpp:313
-#, fuzzy
-#| msgid "Command 70"
 msgctxt "InputEvent"
 msgid "Command 70"
-msgstr "Funktion 70"
+msgstr "Befehl 70"
 
 #: utils/InputEngine.cpp:314
-#, fuzzy
-#| msgid "Command 71"
 msgctxt "InputEvent"
 msgid "Command 71"
-msgstr "Funktion 71"
+msgstr "Befehl 71"
 
 #: utils/InputEngine.cpp:315
-#, fuzzy
-#| msgid "Command 72"
 msgctxt "InputEvent"
 msgid "Command 72"
-msgstr "Funktion 72"
+msgstr "Befehl 72"
 
 #: utils/InputEngine.cpp:316
-#, fuzzy
-#| msgid "Command 73"
 msgctxt "InputEvent"
 msgid "Command 73"
-msgstr "Funktion 73"
+msgstr "Befehl 73"
 
 #: utils/InputEngine.cpp:317
-#, fuzzy
-#| msgid "Command 74"
 msgctxt "InputEvent"
 msgid "Command 74"
-msgstr "Funktion 74"
+msgstr "Befehl 74"
 
 #: utils/InputEngine.cpp:318
-#, fuzzy
-#| msgid "Command 75"
 msgctxt "InputEvent"
 msgid "Command 75"
-msgstr "Funktion 75"
+msgstr "Befehl 75"
 
 #: utils/InputEngine.cpp:319
-#, fuzzy
-#| msgid "Command 76"
 msgctxt "InputEvent"
 msgid "Command 76"
-msgstr "Funktion 76"
+msgstr "Befehl 76"
 
 #: utils/InputEngine.cpp:320
-#, fuzzy
-#| msgid "Command 77"
 msgctxt "InputEvent"
 msgid "Command 77"
-msgstr "Funktion 77"
+msgstr "Befehl 77"
 
 #: utils/InputEngine.cpp:321
-#, fuzzy
-#| msgid "Command 78"
 msgctxt "InputEvent"
 msgid "Command 78"
-msgstr "Funktion 78"
+msgstr "Befehl 78"
 
 #: utils/InputEngine.cpp:322
-#, fuzzy
-#| msgid "Command 79"
 msgctxt "InputEvent"
 msgid "Command 79"
-msgstr "Funktion 79"
+msgstr "Befehl 79"
 
 #: utils/InputEngine.cpp:323
-#, fuzzy
-#| msgid "Command 80"
 msgctxt "InputEvent"
 msgid "Command 80"
-msgstr "Funktion 80"
+msgstr "Befehl 80"
 
 #: utils/InputEngine.cpp:324
-#, fuzzy
-#| msgid "Command 81"
 msgctxt "InputEvent"
 msgid "Command 81"
-msgstr "Funktion 81"
+msgstr "Befehl 81"
 
 #: utils/InputEngine.cpp:325
-#, fuzzy
-#| msgid "Command 82"
 msgctxt "InputEvent"
 msgid "Command 82"
-msgstr "Funktion 82"
+msgstr "Befehl 82"
 
 #: utils/InputEngine.cpp:326
-#, fuzzy
-#| msgid "Command 83"
 msgctxt "InputEvent"
 msgid "Command 83"
-msgstr "Funktion 83"
+msgstr "Befehl 83"
 
 #: utils/InputEngine.cpp:327
-#, fuzzy
-#| msgid "Command 84"
 msgctxt "InputEvent"
 msgid "Command 84"
-msgstr "Funktion 84"
+msgstr "Befehl 84"
 
 #. Character
 #: utils/InputEngine.cpp:330
-#, fuzzy
-#| msgid "step backwards with the character"
 msgctxt "InputEvent"
 msgid "step backwards with the character"
-msgstr "Schritt rückwärts mit dem Spieler"
+msgstr "Schritt rückwärts mit Charakter"
 
 #: utils/InputEngine.cpp:331
-#, fuzzy
-#| msgid "step forward with the character"
 msgctxt "InputEvent"
 msgid "step forward with the character"
-msgstr "Schritt nach vorn mit dem Spieler"
+msgstr "Schritt vorwärts mit Charakter"
 
 #: utils/InputEngine.cpp:332
-#, fuzzy
-#| msgid "let the character jump"
 msgctxt "InputEvent"
 msgid "let the character jump"
-msgstr "mit dem Spieler springen"
+msgstr "Springen mit Charakter"
 
 #: utils/InputEngine.cpp:333
-#, fuzzy
-#| msgid "rotate character left"
 msgctxt "InputEvent"
 msgid "rotate character left"
-msgstr "Spieler nach links drehen"
+msgstr "Charakter nach links drehen"
 
 #: utils/InputEngine.cpp:334
-#, fuzzy
-#| msgid "rotate character right"
 msgctxt "InputEvent"
 msgid "rotate character right"
-msgstr "Spieler nach rechts drehen"
+msgstr "Charakter nach rechts drehen"
 
 #: utils/InputEngine.cpp:335
-#, fuzzy
-#| msgid "let the character run"
 msgctxt "InputEvent"
 msgid "let the character run"
-msgstr "mit dem Spieler rennen"
+msgstr "Rennen mit Charakter"
 
 #: utils/InputEngine.cpp:336
-#, fuzzy
-#| msgid "sidestep to the left"
 msgctxt "InputEvent"
 msgid "sidestep to the left"
-msgstr "Ausfallschritt nach links"
+msgstr "Seitenschritt nach links"
 
 #: utils/InputEngine.cpp:337
-#, fuzzy
-#| msgid "sidestep to the right"
 msgctxt "InputEvent"
 msgid "sidestep to the right"
-msgstr "Ausfallschritt nach rechts"
+msgstr "Seitenschritt nach rechts"
 
 #: utils/InputEngine.cpp:338
-#, fuzzy
-#| msgid "rotate view up"
 msgctxt "InputEvent"
 msgid "rotate view up"
-msgstr "Ansicht nach oben drehen"
+msgstr "Blickfeld nach oben"
 
 #: utils/InputEngine.cpp:339
-#, fuzzy
-#| msgid "rotate view down"
 msgctxt "InputEvent"
 msgid "rotate view down"
-msgstr "Ansicht nach unten drehen"
+msgstr "Blickfeld nach unten"
 
 #. Camera
 #: utils/InputEngine.cpp:342
-#, fuzzy
-#| msgid "change camera mode"
 msgctxt "InputEvent"
 msgid "change camera mode"
 msgstr "Kameramodus ändern"
 
 #: utils/InputEngine.cpp:343
-#, fuzzy
-#| msgid "look back (toggles between normal and lookback)"
 msgctxt "InputEvent"
 msgid "look back (toggles between normal and lookback)"
-msgstr "Rückblick (zwischen normal und Rückblick umschalten)"
+msgstr "Nach hinten blicken (Wechselt zwischen normaler- und Rückwärtssicht"
 
 #: utils/InputEngine.cpp:344
-#, fuzzy
-#| msgid "reset the camera position"
 msgctxt "InputEvent"
 msgid "reset the camera position"
 msgstr "Kameraposition zurücksetzen"
 
 #: utils/InputEngine.cpp:345
-#, fuzzy
-#| msgid "rotate camera down"
 msgctxt "InputEvent"
 msgid "rotate camera down"
 msgstr "Kamera nach unten drehen"
 
 #: utils/InputEngine.cpp:346
-#, fuzzy
-#| msgid "rotate camera left"
 msgctxt "InputEvent"
 msgid "rotate camera left"
 msgstr "Kamera nach links drehen"
 
 #: utils/InputEngine.cpp:347
-#, fuzzy
-#| msgid "rotate camera right"
 msgctxt "InputEvent"
 msgid "rotate camera right"
 msgstr "Kamera nach rechts drehen"
 
 #: utils/InputEngine.cpp:348
-#, fuzzy
-#| msgid "rotate camera up"
 msgctxt "InputEvent"
 msgid "rotate camera up"
 msgstr "Kamera nach oben drehen"
 
 #: utils/InputEngine.cpp:349
-#, fuzzy
-#| msgid "zoom camera in"
 msgctxt "InputEvent"
 msgid "zoom camera in"
-msgstr "Ansicht vergrößern"
+msgstr "Hineinzoomen"
 
 #: utils/InputEngine.cpp:350
-#, fuzzy
-#| msgid "zoom camera in faster"
 msgctxt "InputEvent"
 msgid "zoom camera in faster"
-msgstr "Ansicht vergrößern (beschleunigt)"
+msgstr "Schneller hineinzoomen"
 
 #: utils/InputEngine.cpp:351
-#, fuzzy
-#| msgid "zoom camera out"
 msgctxt "InputEvent"
 msgid "zoom camera out"
-msgstr "Ansicht verkleinern"
+msgstr "Herauszoomen"
 
 #: utils/InputEngine.cpp:352
-#, fuzzy
-#| msgid "zoom camera out faster"
 msgctxt "InputEvent"
 msgid "zoom camera out faster"
-msgstr "Ansicht verkleinern (beschleunigt)"
+msgstr "Schneller herauszoomen"
 
 #: utils/InputEngine.cpp:353
-#, fuzzy
-#| msgid "fix the camera to a position"
 msgctxt "InputEvent"
 msgid "fix the camera to a position"
-msgstr "Kamera fixieren"
+msgstr "Kamera auf Position fixieren"
 
 #: utils/InputEngine.cpp:354
-#, fuzzy
-#| msgid "enable / disable free camera mode"
 msgctxt "InputEvent"
 msgid "enable / disable free camera mode"
-msgstr "Freien Kamera-Modus aktivieren/deaktivieren"
+msgstr "Freien Kameramodus ein-/ausschalten"
 
 #: utils/InputEngine.cpp:355
-#, fuzzy
-#| msgid "move camera up"
 msgctxt "InputEvent"
 msgid "move camera up"
 msgstr "Kamera nach oben bewegen"
 
 #: utils/InputEngine.cpp:356
-#, fuzzy
-#| msgid "move camera down"
 msgctxt "InputEvent"
 msgid "move camera down"
 msgstr "Kamera nach unten bewegen"
 
 #. Sky
 #: utils/InputEngine.cpp:359
-#, fuzzy
-#| msgid "decrease day-time"
 msgctxt "InputEvent"
 msgid "decrease day-time"
-msgstr "Tageszeit zurückspulen"
+msgstr "Tageszeit zurückdrehen"
 
 #: utils/InputEngine.cpp:360
-#, fuzzy
-#| msgid "decrease day-time a lot faster"
 msgctxt "InputEvent"
 msgid "decrease day-time a lot faster"
-msgstr "Tageszeit zurückspulen (stark beschleunigt)"
+msgstr "Tageszeit viel schneller zurückdrehen"
 
 #: utils/InputEngine.cpp:361
-#, fuzzy
-#| msgid "increase day-time"
 msgctxt "InputEvent"
 msgid "increase day-time"
-msgstr "Tageszeit vorspulen"
+msgstr "Tageszeit vorstellen"
 
 #: utils/InputEngine.cpp:362
-#, fuzzy
-#| msgid "increase day-time a lot faster"
 msgctxt "InputEvent"
 msgid "increase day-time a lot faster"
-msgstr "Tageszeit vorspulen (stark beschleunigt)"
+msgstr "Tageszeit viel schneller vorstellen"
 
 #. Grass
 #: utils/InputEngine.cpp:365
-#, fuzzy
-#| msgid "EXPERIMENTAL: remove some grass"
 msgctxt "InputEvent"
 msgid "EXPERIMENTAL: remove some grass"
-msgstr "EXPERIMENTELL: Etwas Gras entfernen"
+msgstr "EXPERIMENTELL: Einiges an Gras entfernen"
 
 #: utils/InputEngine.cpp:366
-#, fuzzy
-#| msgid "EXPERIMENTAL: add some grass"
 msgctxt "InputEvent"
 msgid "EXPERIMENTAL: add some grass"
-msgstr "EXPERIMENTELL: Gras hinzufügen"
+msgstr "EXPERIMENTELL: Einiges an Gras hinzufügen"
 
 #: utils/InputEngine.cpp:367
-#, fuzzy
-#| msgid "EXPERIMENTAL: set maximum amount of grass"
 msgctxt "InputEvent"
 msgid "EXPERIMENTAL: set maximum amount of grass"
-msgstr "EXPERIMENTELL: Die maximale Menge an Gras festlegen"
+msgstr "EXPERIMENTELL: Maximale Grasmenge festlegen"
 
 #: utils/InputEngine.cpp:368
-#, fuzzy
-#| msgid "EXPERIMENTAL: remove grass completely"
 msgctxt "InputEvent"
 msgid "EXPERIMENTAL: remove grass completely"
-msgstr "EXPERIMENTELL: Gras komplett entfernen"
+msgstr "EXPERIMENTELL: Gras vollständig entfernen"
 
 #: utils/InputEngine.cpp:369
-#, fuzzy
-#| msgid "EXPERIMENTAL: save changes to the grass density image"
 msgctxt "InputEvent"
 msgid "EXPERIMENTAL: save changes to the grass density image"
-msgstr "EXPERIMENTELL: Die Änderungen der Grasdichte speichern"
+msgstr "EXPERIMENTELL: Veränderungen bei Grasdichte speichern"
 
 #. Survey map
 #: utils/InputEngine.cpp:372
-#, fuzzy
-#| msgid "toggle importcommands"
 msgctxt "InputEvent"
 msgid "toggle map icons"
-msgstr "Steuerbefehle importieren"
+msgstr "Kartensymbole ein-/ausschalten"
 
 #: utils/InputEngine.cpp:373
-#, fuzzy
-#| msgid "toggle importcommands"
 msgctxt "InputEvent"
 msgid "toggle map"
-msgstr "Steuerbefehle importieren"
+msgstr "Karte ein-/ausschalten"
 
 #: utils/InputEngine.cpp:374
-#, fuzzy
-#| msgid "change camera mode"
 msgctxt "InputEvent"
 msgid "cycle map modes"
-msgstr "Kameramodus ändern"
+msgstr "Mapmodi durchschalten"
 
 #: utils/InputEngine.cpp:375
-#, fuzzy
-#| msgid "zoom in"
 msgctxt "InputEvent"
 msgid "zoom in"
-msgstr "heranzoomen"
+msgstr "Hineinzoomen"
 
 #: utils/InputEngine.cpp:376
-#, fuzzy
-#| msgid "zoom out"
 msgctxt "InputEvent"
 msgid "zoom out"
 msgstr "Herauszoomen"
 
 #. Menu
 #: utils/InputEngine.cpp:379
-#, fuzzy
-#| msgid "select next element in current category"
 msgctxt "InputEvent"
 msgid "select next element in current category"
-msgstr "Das nächste Element in der aktuellen Kategorie auswählen"
+msgstr "Nächstes Element in aktueller Kategorie auswählen"
 
 #: utils/InputEngine.cpp:380
-#, fuzzy
-#| msgid "select previous category"
 msgctxt "InputEvent"
 msgid "select previous category"
 msgstr "Vorherige Kategorie auswählen"
 
 #: utils/InputEngine.cpp:381
-#, fuzzy
-#| msgid "select next category"
 msgctxt "InputEvent"
 msgid "select next category"
 msgstr "Nächste Kategorie auswählen"
 
 #: utils/InputEngine.cpp:382
-#, fuzzy
-#| msgid "select focussed item and close menu"
 msgctxt "InputEvent"
 msgid "select focussed item and close menu"
-msgstr "das markierte Objekt auswählen und das Menü schließen"
+msgstr "Fokussierten Gegenstand auswählen und Menü schließen"
 
 #: utils/InputEngine.cpp:383
-#, fuzzy
-#| msgid "select previous element in current category"
 msgctxt "InputEvent"
 msgid "select previous element in current category"
-msgstr "Das vorherige Element in der aktuellen Kategorie auswählen"
+msgstr "Vorheriges Element in aktueller Kategorie auswählen"
 
 #. Truck editing
 #: utils/InputEngine.cpp:386
-#, fuzzy
-#| msgid "reload truck"
 msgctxt "InputEvent"
 msgid "reload truck"
-msgstr "Fahrzeug neu laden"
+msgstr "Truck neu laden"
 
 #. Road editing
 #: utils/InputEngine.cpp:389
@@ -7948,11 +7014,9 @@ msgid "go to road point"
 msgstr "zum Straßenpunkt gehen"
 
 #: utils/InputEngine.cpp:391
-#, fuzzy
-#| msgid "reset truck to original starting position"
 msgctxt "InputEvent"
 msgid "set road point position"
-msgstr "Fahrzeug zur Anfangsposition zurücksetzen"
+msgstr "Straßenpunktposition festlegen"
 
 #: utils/InputEngine.cpp:392
 msgctxt "InputEvent"
@@ -7981,7 +7045,7 @@ msgstr "Links Shift"
 #: utils/InputEngine.cpp:2254
 msgctxt "ModifierKey"
 msgid "Left Ctrl"
-msgstr "Links Ctrl"
+msgstr "Links Strg"
 
 #: utils/InputEngine.cpp:2256
 msgctxt "ModifierKey"
@@ -7996,7 +7060,7 @@ msgstr "Rechts Shift"
 #: utils/InputEngine.cpp:2258
 msgctxt "ModifierKey"
 msgid "Right Ctrl"
-msgstr "Rechts Ctrl"
+msgstr "Rechts Strg"
 
 #~ msgctxt "GameSettings"
 #~ msgid "Digital speedometer"
@@ -8090,14 +7154,6 @@ msgstr "Rechts Ctrl"
 #~ msgctxt "CacheSystem"
 #~ msgid "Unexpected error deleting project '{}'"
 #~ msgstr "Unerwarteter Fehler beim Löschen des Projekts '{}'"
-
-#~ msgid "using Online API..."
-#~ msgstr "nutze online Programmierschnittstelle..."
-
-#~ msgid "Cannot use Online API in this build (CURL not available)"
-#~ msgstr ""
-#~ "Die Online-API kann in dieser Version nicht verwendet werden (CURL nicht "
-#~ "verfügbar)"
 
 #~ msgctxt "GameSettings"
 #~ msgid "Classic material shaders (experimental)"
