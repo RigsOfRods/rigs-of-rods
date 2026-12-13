@@ -3305,27 +3305,36 @@ void Actor::setBlinkType(BlinkType blink)
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_RIGHT:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_WARN:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_1(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     case BlinkType::BLINK_NONE:
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_LEFT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_RIGHT);
         BITMASK_SET_0(m_lightmask, RoRnet::LIGHTMASK_BLINK_WARN);
-        SOUND_STOP(ar_instance_id, SS_TRIG_TURN_SIGNAL);
         break;
     }
+
+    // The turn signal sound is started/stopped by `updateTurnSignalSound()`.
+}
+
+void Actor::updateTurnSignalSound()
+{
+    // The turn signal is only heard in the vehicle the player sits in (any camera) - like in reality, the relay click
+    // of other vehicles can't be heard.
+    const bool audible = this->getBlinkType() != BLINK_NONE && App::GetGameContext()->GetPlayerActor().GetRef() == this;
+    if (audible)
+        SOUND_START(ar_instance_id, SS_TRIG_TURN_SIGNAL); // does nothing if already playing
+    else
+        SOUND_STOP(ar_instance_id, SS_TRIG_TURN_SIGNAL); // does nothing if not playing
 }
 
 void Actor::autoBlinkReset()
