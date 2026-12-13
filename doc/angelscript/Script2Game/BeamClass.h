@@ -341,17 +341,17 @@ public:
     int getCameraCount() const;
 
     /**
-    * Returns the position node number for the camera at the specified index.
+    * Returns the reference node (aka 'center' node) number for the camera at the specified index.
     */
-    int getCameraPosNode(int camIndex) const;
+    int getCameraRefNode(int camIndex) const;
 
     /**
-    * Returns the direction node number for the camera at the specified index.
+    * Returns the direction node (aka 'back' node) number for the camera at the specified index.
     */
     int getCameraDirNode(int camIndex) const;
 
     /**
-    * Returns the roll node number for the camera at the specified index.
+    * Returns the roll node (aka 'left' node) number for the camera at the specified index.
     */
     int getCameraRollNode(int camIndex) const;
     
