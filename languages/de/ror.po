@@ -19,7 +19,7 @@ msgstr ""
 "Project-Id-Version: Rigs of Rods\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 13:44+0200\n"
-"PO-Revision-Date: 2026-12-12 14:20+0000\n"
+"PO-Revision-Date: 2026-12-15 06:51+0000\n"
 "Last-Translator: Jan Thomas Linsmayer "
 "<lingvarta@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/rigs-of-rods/game/"
@@ -4602,7 +4602,7 @@ msgstr "Mod '{}' konnte nicht im Cache gefunden werden; Kandidaten ({}) sind:"
 #, c++-format
 msgctxt "CacheSystem"
 msgid "* {}:{}"
-msgstr ""
+msgstr "* {}:{}"
 
 #: resources/CacheSystem.cpp:573
 msgctxt "MainSelector"
