@@ -467,6 +467,14 @@ void GameSettings::DrawGraphicsSettings()
 
     DrawGCheckbox(App::gfx_auto_lod,      _LC("GameSettings", "Enable automatic mesh LOD generator (Increases loading times)"));
 
+    DrawGCheckbox(App::gfx_static_batching, _LC("GameSettings", "Static object batching (next terrain load)"));
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("%s", _LC("GameSettings", "Merges static terrain objects into fewer draw calls.\n"
+            "Faster on maps with many small objects, but uses more memory.\n"
+            "Batched objects can't be moved in the terrain editor."));
+    }
+
     DrawGCheckbox(App::gfx_envmap_enabled,   _LC("GameSettings", "Realtime reflections"));
     if (App::gfx_envmap_enabled->getBool())
     {

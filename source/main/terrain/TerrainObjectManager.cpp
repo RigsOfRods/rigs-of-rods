@@ -56,6 +56,11 @@
 
 #include <RTShaderSystem/OgreRTShaderSystem.h>
 #include <Overlay/OgreFontManager.h>
+#include <OgreStaticGeometry.h>
+
+#include <map>
+#include <tuple>
+#include <unordered_set>
 
 #ifdef USE_ANGELSCRIPT
 #    include "ExtinguishableFireAffector.h"
@@ -93,6 +98,11 @@ TerrainObjectManager::~TerrainObjectManager()
     {
         delete geom->getPageLoader();
         delete geom;
+    }
+
+    for (Ogre::StaticGeometry* sg : m_static_geometry)
+    {
+        App::GetGfxScene()->GetSceneManager()->destroyStaticGeometry(sg);
     }
 
 
@@ -263,6 +273,7 @@ void TerrainObjectManager::LoadTObjFile(Ogre::String tobj_name)
     }
 
     // Entries
+    const size_t first_object = m_editor_objects.size();
     for (TObjEntry entry : tobj->objects)
     {
         try
@@ -279,6 +290,18 @@ void TerrainObjectManager::LoadTObjFile(Ogre::String tobj_name)
         catch (...)
         {
             RoR::HandleGenericException(fmt::format("Error processing object line (ODEF: {}) from TOBJ file {}", entry.odef_name, tobj_name));
+        }
+    }
+
+    if (App::gfx_static_batching->getBool())
+    {
+        try
+        {
+            this->BatchStaticObjects(first_object, tobj_name);
+        }
+        catch (...)
+        {
+            RoR::HandleGenericException(fmt::format("Static batching of TOBJ file {}", tobj_name));
         }
     }
 
@@ -611,6 +634,92 @@ ODefDocument* TerrainObjectManager::FetchODef(std::string const & odef_name)
         LOG(fmt::format("[ODEF] An exception occurred when loading or parsing {}", filename));
         return nullptr;
     }
+}
+
+// Auto LOD leaves a degenerate triangle that StaticGeometry can't batch
+static bool HasDegenerateLod(const Ogre::MeshPtr& mesh)
+{
+    if (mesh->hasManualLodLevel())
+        return false; // Only the full mesh gets batched
+    for (Ogre::SubMesh* submesh : mesh->getSubMeshes())
+    {
+        for (Ogre::IndexData* lod : submesh->mLodFaceList)
+        {
+            if (lod->indexCount <= 3)
+                return true;
+        }
+    }
+    return false;
+}
+
+void TerrainObjectManager::BatchStaticObjects(size_t first_object, const std::string& tobj_name)
+{
+    std::unordered_set<Ogre::Entity*> animated;
+    for (AnimatedObject& ao : m_animated_objects)
+        animated.insert(ao.ent);
+
+    // StaticGeometry needs these to match across the whole batch
+    using BatchKey = std::tuple<bool, Ogre::uint32, Ogre::uint8, Ogre::Real, const Ogre::LodStrategy*>;
+    struct Batch
+    {
+        Ogre::StaticGeometry* sg = nullptr;
+        std::vector<std::pair<Ogre::SceneNode*, Ogre::Entity*>> objects;
+    };
+    std::map<BatchKey, Batch> batches;
+    for (size_t i = first_object; i < m_editor_objects.size(); i++)
+    {
+        Ogre::SceneNode* node = m_editor_objects[i]->static_object_node;
+        // Skip named objects (scripts use them) and nodes with children (particles, lights)
+        const bool named = !m_editor_objects[i]->instance_name.empty() && m_editor_objects[i]->instance_name.rfind("auto^", 0) != 0;
+        if (!node || named || node->numChildren() != 0 || node->numAttachedObjects() != 1)
+            continue;
+        Ogre::Entity* ent = dynamic_cast<Ogre::Entity*>(node->getAttachedObject(0));
+        if (!ent || animated.count(ent) || ent->hasSkeleton() || !ent->isVisible() || ent->getListener() != nullptr)
+            continue;
+        if (HasDegenerateLod(ent->getMesh()))
+            continue;
+
+        const BatchKey key = std::make_tuple(ent->getCastShadows(), ent->getVisibilityFlags(), ent->getRenderQueueGroup(),
+            ent->getRenderingDistance(), ent->getMesh()->getLodStrategy());
+        Batch& batch = batches[key];
+        if (!batch.sg)
+        {
+            batch.sg = App::GetGfxScene()->GetSceneManager()->createStaticGeometry(
+                fmt::format("{} static batch {}", tobj_name, m_static_geometry.size() + batches.size()));
+            batch.sg->setRegionDimensions(Ogre::Vector3(250.f, 250.f, 250.f));
+            batch.sg->setCastShadows(std::get<0>(key));
+            batch.sg->setVisibilityFlags(std::get<1>(key));
+            batch.sg->setRenderQueueGroup(std::get<2>(key));
+            batch.sg->setRenderingDistance(std::get<3>(key));
+        }
+        batch.sg->addEntity(ent, node->_getDerivedPosition(), node->_getDerivedOrientation(), node->_getDerivedScale());
+        batch.objects.push_back(std::make_pair(node, ent));
+    }
+
+    size_t num_batched = 0;
+    size_t num_batches = 0;
+    for (auto& entry : batches)
+    {
+        Batch& batch = entry.second;
+        try
+        {
+            batch.sg->build();
+        }
+        catch (Ogre::Exception& e)
+        {
+            LOG(fmt::format("[RoR|Terrain] Static batching '{}': skipped a batch of {} objects, {}", tobj_name, batch.objects.size(), e.getDescription()));
+            App::GetGfxScene()->GetSceneManager()->destroyStaticGeometry(batch.sg);
+            continue;
+        }
+        // Detach only after a successful build
+        for (auto& object : batch.objects)
+            object.first->detachObject(object.second); // The node stays for the editor and collisions
+        m_static_geometry.push_back(batch.sg);
+        num_batched += batch.objects.size();
+        num_batches++;
+    }
+    LOG(fmt::format("[RoR|Terrain] Static batching '{}': {} of {} objects in {} batches",
+        tobj_name, num_batched, m_editor_objects.size() - first_object, num_batches));
 }
 
 bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogre::Vector3& pos, const Ogre::Vector3& rot, const Ogre::String& instancename, const Ogre::String& type, float rendering_distance /* = 0 */, bool enable_collisions /* = true */, EvHandlerFuncID_t scripthandler /* = EVHANDLERFUNCID_INVALID */, bool uniquifyMaterial /* = false */)
