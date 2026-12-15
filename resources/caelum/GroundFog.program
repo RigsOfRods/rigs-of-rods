@@ -1,0 +1,62 @@
+// This file is part of the Caelum project.
+// It is subject to the license terms in the LICENSE file found in the top-level directory
+// of this distribution.
+
+vertex_program CaelumGroundFogVP glsl hlsl
+{
+	source GroundFog_vp.glsl
+	profiles vs_2_0 arbvp1
+	target vs_3_0
+
+	default_params
+	{
+		param_named_auto worldViewProj worldviewproj_matrix
+		param_named_auto world world_matrix
+	}
+}
+
+fragment_program CaelumGroundFogFP glsl hlsl
+{
+	source GroundFog_fp.glsl
+	profiles ps_2_0 arbfp1
+	target ps_3_0
+
+	default_params
+	{
+		param_named_auto camPos camera_position
+
+		// Not _auto, the fog formula differs from standard exp fog
+		param_named fogDensity float 0
+		param_named fogVerticalDecay float 0
+		param_named fogGroundLevel float 0
+		param_named fogColour float4 0 0 0 0
+	}
+}
+
+vertex_program CaelumGroundFogDomeVP glsl hlsl
+{
+	source GroundFogDome_vp.glsl
+	profiles vs_2_0 arbvp1
+	target vs_3_0
+
+	default_params
+	{
+		param_named_auto worldViewProj worldviewproj_matrix
+	}
+}
+
+fragment_program CaelumGroundFogDomeFP glsl hlsl
+{
+	source GroundFogDome_fp.glsl
+	profiles ps_2_0 arbfp1
+	target ps_3_0
+
+	default_params
+	{
+		param_named fogColour float4 0 0 0 0
+		param_named fogDensity float 0
+		param_named fogVerticalDecay float 0
+		param_named fogGroundLevel float 0
+		param_named cameraHeight float 0
+	}
+}

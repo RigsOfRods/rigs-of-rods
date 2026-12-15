@@ -121,6 +121,7 @@ void GameAbout::Draw()
     ImGui::NewLine();
     ImGui::TextColored(theme.value_blue_text_color, "%s:", _LC("About", "Used Libs"));
     ImGui::Text("%s%s", "Ogre3D:",         " 3D rendering engine");
+    ImGui::Text("%s%s", "Caelum:",         " Atmospheric effects");
 #ifdef USE_ANGELSCRIPT
     ImGui::Text("%s%s", "AngelScript:",    " Scripting Backend");
 #endif

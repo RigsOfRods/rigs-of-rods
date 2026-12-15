@@ -79,10 +79,14 @@ public:
     TerrainGeometryManager* getGeometryManager()          { return m_geometry_manager; }
     TerrainObjectManager*   getObjectManager()            { return m_object_manager; }
     RTSSManager*            getRTSSManager()              { return m_rtss_manager; }
+    SkyManager*             getSkyManager();
     TerrainEditor*          GetTerrainEditor()            { return &m_terrain_editor; }
     Collisions*             GetCollisions()               { return m_collisions; }
     Wavefield*              getWater()                    { return m_wavefield.get(); }
     IGfxWater*              getGfxWater()                 { return m_gfx_water.get(); }
+    void                    CreateSky();
+    void                    DestroySky();
+    GfxSkyMode              GetActiveSkyMode() const      { return m_active_sky_mode; }
     /// @}
 
     /// @name Visuals
@@ -114,12 +118,10 @@ private:
     void initCamera();
     void initTerrainCollisions();
     void initFog();
-    void initLight();
     void initObjects();
     void initScripting();
     void initAiPresets();
     void initShadows();
-    void initSkySubSystem();
     void initVegetation();
     void initWater();
 
@@ -135,7 +137,8 @@ private:
     TerrainEditor           m_terrain_editor;
     Collisions*             m_collisions = nullptr;
     RTSSManager*            m_rtss_manager = nullptr;
-
+    SkyManager*             m_sky_manager = nullptr;
+    GfxSkyMode              m_active_sky_mode = GfxSkyMode::NONE; //!< The currently loaded sky mode (cvar 'gfx_sky_mode' can be changed anytime).
     // Properties
 
     CacheEntryPtr           m_cache_entry;

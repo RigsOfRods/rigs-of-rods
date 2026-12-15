@@ -387,19 +387,39 @@ public:
 	TerrainClass@ getTerrain();
     
 	/**
-	 * @deprecated Caelum was removed; always returns false. Will be removed.
+	 * Checks if Caleum is enabled.
+	 * @return true if Caleum is available
 	 */
 	bool getCaelumAvailable();
     
-	/**
-	 * @deprecated Caelum was removed; always returns an empty string. Will be removed.
-	 */
-	string getCaelumTime();
-	
-	/**
-	 * @deprecated Caelum was removed; does nothing. Will be removed.
-	 */
-	void setCaelumTime(float value);
+    /**
+     * gets Caelum's astronomical time in Julian days (since noon 45 B.C.)
+     */
+    double getCaelumTime();
+
+    /**
+     * sets Caelum's astronomical time in Julian days (since noon 45 B.C.)
+     */
+    void setCaelumTime(double value);
+
+    /**
+     * gets the time of the day in seconds
+     * @return string with HH::MM::SS format
+     */
+    Ogre::String getCaelumPrettyTime();
+    
+    /**
+    * Set a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    */
+    bool setCaelumParameter(const string &in section, const string &in name, 
+                                      float arg1 = 0.f, float arg2 = 0.f, float arg3 = 0.f, float arg4 = 0.f);
+
+    
+    /**
+    * Set a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    */
+    bool getCaelumParameter(const string &in section, const string &in name,
+                                      float &out arg1, float &out arg2, float &out arg3, float &out arg4);    
     
 	/**
 	 * returns the currently set upo gravity

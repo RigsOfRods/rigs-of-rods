@@ -1,0 +1,30 @@
+// This file is part of the Caelum project.
+// It is subject to the license terms in the LICENSE file found in the top-level directory
+// of this distribution.
+
+vertex_program CaelumHazeVP glsl hlsl
+{
+	source Haze_vp.glsl
+	profiles vs_2_0 arbvp1 vp30
+	target vs_3_0
+
+	default_params
+	{
+		param_named_auto worldViewProj worldviewproj_matrix
+		param_named_auto camPos camera_position
+	}
+}
+
+fragment_program CaelumHazeFP glsl hlsl
+{
+	source Haze_fp.glsl
+	profiles ps_2_0 arbfp1 fp30
+	target ps_3_0
+
+	default_params
+	{
+		param_named_auto fogColour fog_colour
+		param_named atmRelativeDepth int 0
+		param_named gradientsMap int 1
+	}
+}

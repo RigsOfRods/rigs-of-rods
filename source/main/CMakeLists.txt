@@ -43,6 +43,7 @@ set(SOURCE_FILES
         gfx/RTSSPaged.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}
+        gfx/SkyManager.{h,cpp}
         gfx/SurveyMapTextureCreator.{h,cpp}
         gfx/GfxWater.{h,cpp}
         gfx/camera/CameraManager.{h,cpp}
@@ -52,6 +53,31 @@ set(SOURCE_FILES
         gfx/particle/FireExtinguisherAffector.{h,cpp}
         gfx/particle/FireExtinguisherAffectorFactory.h
         gfx/particle/OgreShaderParticleRenderer.{h,cpp}
+        gfx/caelum_sky/Astronomy.{h,cpp}
+        gfx/caelum_sky/BrightStarCatalogue.cpp
+        gfx/caelum_sky/Caelum.h
+        gfx/caelum_sky/CaelumDefaultTypeDescriptorData.cpp
+        gfx/caelum_sky/CaelumExceptions.h
+        gfx/caelum_sky/CaelumPlugin.{h,cpp}
+        gfx/caelum_sky/CaelumPrerequisites.h
+        gfx/caelum_sky/CaelumScriptTranslator.{h,cpp}
+        gfx/caelum_sky/CaelumSystem.{h,cpp}
+        gfx/caelum_sky/CameraBoundElement.{h,cpp}
+        gfx/caelum_sky/CloudSystem.{h,cpp}
+        gfx/caelum_sky/DepthComposer.{h,cpp}
+        gfx/caelum_sky/FastGpuParamRef.{h,cpp}
+        gfx/caelum_sky/FlatCloudLayer.{h,cpp}
+        gfx/caelum_sky/GroundFog.{h,cpp}
+        gfx/caelum_sky/InternalUtilities.{h,cpp}
+        gfx/caelum_sky/Moon.{h,cpp}
+        gfx/caelum_sky/PointStarfield.{h,cpp}
+        gfx/caelum_sky/PrecipitationController.{h,cpp}
+        gfx/caelum_sky/PrivatePtr.h
+        gfx/caelum_sky/SkyDome.{h,cpp}
+        gfx/caelum_sky/SkyLight.{h,cpp}
+        gfx/caelum_sky/Sun.{h,cpp}
+        gfx/caelum_sky/TypeDescriptor.{h,cpp}
+        gfx/caelum_sky/UniversalClock.{h,cpp}
         gui/DashBoardManager.{h,cpp}
         gui/GUIManager.{h,cpp}
         gui/GUIUtils.{h,cpp}
@@ -369,6 +395,7 @@ target_include_directories(${BINNAME} PRIVATE
         gfx
         gfx/camera
         gfx/particle
+        gfx/caelum_sky
         gui
         gui/imgui
         gui/mygui

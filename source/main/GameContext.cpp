@@ -39,6 +39,7 @@
 #include "Replay.h"
 #include "ScrewProp.h"
 #include "ScriptEngine.h"
+#include "SkyManager.h"
 #include "SoundScriptManager.h"
 #include "Terrain.h"
 #include "Terrn2FileFormat.h"
@@ -1281,6 +1282,43 @@ void GameContext::UpdateSimInputEvents(float dt)
     else
     {
         prev_pos = Ogre::Vector3::ZERO;
+    }
+}
+
+void GameContext::UpdateSkyInputEvents(float dt)
+{
+    if (App::GetGameContext()->GetTerrain()->GetActiveSkyMode() == GfxSkyMode::CAELUM &&
+        m_terrain->getSkyManager())
+    {
+        float time_factor = 1.0f;
+
+        if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_INCREASE_TIME))
+        {
+            time_factor = 1000.0f;
+        }
+        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_INCREASE_TIME_FAST))
+        {
+            time_factor = 10000.0f;
+        }
+        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_DECREASE_TIME))
+        {
+            time_factor = -1000.0f;
+        }
+        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_DECREASE_TIME_FAST))
+        {
+            time_factor = -10000.0f;
+        }
+        else if (App::gfx_sky_time_cycle->getBool())
+        {
+            time_factor = App::gfx_sky_time_speed->getInt();
+        }
+
+        if (time_factor != 1.f)
+        {
+            m_terrain->getSkyManager()->SetTime(m_terrain->getSkyManager()->GetTime() + (time_factor * dt));
+            Str<200> msg; msg << _L("Time set to ") << m_terrain->getSkyManager()->GetPrettyTime();
+            RoR::App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, msg.ToCStr());
+        }
     }
 }
 

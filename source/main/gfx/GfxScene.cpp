@@ -33,6 +33,7 @@
 #include "GUIUtils.h"
 #include "GUI_DirectionArrow.h"
 #include "OverlayWrapper.h"
+#include "SkyManager.h"
 #include "TerrainGeometryManager.h"
 #include "Terrain.h"
 #include "TerrainObjectManager.h"
@@ -317,6 +318,13 @@ void GfxScene::UpdateScene(float dt)
 
     // Terrain - lightmap; TODO: ported as-is from Terrain::update(), is it needed? ~ only_a_ptr, 05/2018
     App::GetGameContext()->GetTerrain()->getGeometryManager()->UpdateMainLightPosition(); // TODO: Is this necessary? I'm leaving it here just in case ~ only_a_ptr, 04/2017
+
+    // Terrain - sky
+    SkyManager* sky = App::GetGameContext()->GetTerrain()->getSkyManager();
+    if (sky != nullptr)
+    {
+        sky->UpdateSky(dt);
+    }
 
     // GUI - race
     if (m_simbuf.simbuf_race_in_progress != m_simbuf.simbuf_race_in_progress_prev)

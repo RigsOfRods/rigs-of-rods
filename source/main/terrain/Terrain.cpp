@@ -33,6 +33,7 @@
 #include "Language.h"
 #include "ScriptEngine.h"
 #include "RTSSManager.h"
+#include "SkyManager.h"
 #include "TerrainGeometryManager.h"
 #include "TerrainObjectManager.h"
 #include "Terrn2FileFormat.h"
@@ -46,6 +47,10 @@
 
 using namespace RoR;
 using namespace Ogre;
+
+static const Ogre::ColourValue SKYMODE_SANDSTORM_AMBIENT_LIGHT = Ogre::ColourValue(0.7f, 0.7f, 0.7f);
+static const Ogre::ColourValue SKYMODE_CAELUM_AMBIENT_LIGHT = Ogre::ColourValue(0.3f, 0.3f, 0.3f);
+static const Ogre::ColourValue SKYMODE_NONE_AMBIENT_LIGHT = Ogre::ColourValue(1.f, 1.f, 1.f);
 
 RoR::Terrain::Terrain(CacheEntryPtr entry, Terrn2DocumentPtr def)
     : m_collisions(0)
@@ -77,6 +82,12 @@ void RoR::Terrain::dispose()
     }
 
     //I think that the order is important
+
+    if (m_sky_manager != nullptr)
+    {
+        delete(m_sky_manager);
+        m_sky_manager = nullptr;
+    }
 
     if (m_main_light != nullptr)
     {
@@ -141,13 +152,13 @@ bool RoR::Terrain::initialize()
 
     // sky, must come after camera due to m_sight_range
     loading_window->SetProgress(25, _L("Initializing Sky Subsystem"));
-    this->initSkySubSystem();
+    this->CreateSky();
 
-    loading_window->SetProgress(27, _L("Initializing Light Subsystem"));
-    this->initLight();
-
-    loading_window->SetProgress(29, _L("Initializing Fog Subsystem"));
-    this->initFog();
+    if (m_active_sky_mode != GfxSkyMode::CAELUM) //Caelum has its own fog management
+    {
+        loading_window->SetProgress(29, _L("Initializing Fog Subsystem"));
+        this->initFog();
+    }
 
     loading_window->SetProgress(31, _L("Initializing Vegetation Subsystem"));
     this->initVegetation();
@@ -208,39 +219,89 @@ void RoR::Terrain::initCamera()
     // NOTE: camera far clip distance isn't linked to 'sight range'.
 }
 
-void RoR::Terrain::initSkySubSystem()
+void RoR::Terrain::DestroySky()
 {
-    // Static skybox. (Caelum and SkyX were removed; the terrn2 keys `CaelumConfigFile`,
-    // `CaelumFogStart/End` and `SkyXConfigFile` are still parsed but unused.)
-    if (!m_def->cubemap_config.empty())
+    App::GetGfxScene()->GetSceneManager()->setSkyBox(/* enable: */false, "");
+    if (m_active_sky_mode == GfxSkyMode::CAELUM && m_sky_manager)
     {
-        // use custom
-        App::GetGfxScene()->GetSceneManager()->setSkyBox(true, m_def->cubemap_config, 100, true);
+        delete m_sky_manager;
+        m_sky_manager = nullptr;
+        m_main_light = nullptr; // destroyed by Caelum
+    }
+    else if (m_active_sky_mode == GfxSkyMode::SANDSTORM)
+    {
+        App::GetGfxScene()->GetSceneManager()->destroySceneNode(m_main_light->getParentSceneNode());
+        App::GetGfxScene()->GetSceneManager()->destroyLight(m_main_light);
+        m_main_light = nullptr;
+    }
+    App::GetGfxScene()->GetSceneManager()->setAmbientLight(SKYMODE_NONE_AMBIENT_LIGHT);
+    m_active_sky_mode = GfxSkyMode::NONE;
+}
+
+void RoR::Terrain::CreateSky()
+{
+    // Caelum skies
+    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::CAELUM)
+    {
+        m_sky_manager = new SkyManager();
+
+        // try to load caelum config
+        if (m_def->caelum_config != "" && ResourceGroupManager::getSingleton().resourceExistsInAnyGroup(m_def->caelum_config))
+        {
+            // config provided and existing, use it :)
+            m_sky_manager->LoadCaelumScript(m_def->caelum_config, ResourceGroupManager::getSingleton().findGroupContainingResource(m_def->caelum_config));
+        }
+        else
+        {
+            // no config provided, fall back to the default one in 'resources/caelum/RoRSkies.os'
+            m_sky_manager->LoadCaelumScript("ror_default_sky", Ogre::RGN_DEFAULT);
+        }
+        // After the script, so the terrn2 boundaries win
+        m_sky_manager->SetupCaelumFog(m_def->caelum_fog_start, m_def->caelum_fog_end);
+
+        // initLight()
+        m_main_light = m_sky_manager->GetSkyMainLight();
+        App::GetGfxScene()->GetSceneManager()->setAmbientLight(SKYMODE_CAELUM_AMBIENT_LIGHT);
+    }
+    else if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::SANDSTORM)
+    {
+        if (!m_def->cubemap_config.empty())
+        {
+            // use custom
+            App::GetGfxScene()->GetSceneManager()->setSkyBox(true, m_def->cubemap_config, 100, true);
+        }
+        else
+        {
+            // use default
+            App::GetGfxScene()->GetSceneManager()->setSkyBox(true, "tracks/skyboxcol", 100, true);
+        }
+
+        // initLight()
+        // screw caelum, we will roll our own light
+
+        // Create a light
+        m_main_light = App::GetGfxScene()->GetSceneManager()->createLight("MainLight");
+        //directional light for shadow
+        m_main_light->setType(Light::LT_DIRECTIONAL);
+
+        m_main_light->setDiffuseColour(m_def->ambient_color);
+        m_main_light->setSpecularColour(m_def->ambient_color);
+        m_main_light->setCastShadows(true);
+        m_main_light->setShadowFarDistance(1000.0f);
+        m_main_light->setShadowNearClipDistance(-1);
+
+        // attach to scene node (can be retrieved by Ogre::Light::getParentSceneNode())
+        Ogre::SceneNode* snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
+        snode->attachObject(m_main_light);
+        snode->setDirection(Ogre::Vector3(0.785, -0.423, 0.453).normalisedCopy());
+
+        App::GetGfxScene()->GetSceneManager()->setAmbientLight(SKYMODE_SANDSTORM_AMBIENT_LIGHT);
     }
     else
     {
-        // use default
-        App::GetGfxScene()->GetSceneManager()->setSkyBox(true, "tracks/skyboxcol", 100, true);
+        App::GetGfxScene()->GetSceneManager()->setAmbientLight(SKYMODE_NONE_AMBIENT_LIGHT);
     }
-}
-
-void RoR::Terrain::initLight()
-{
-    // Create a light
-    m_main_light = App::GetGfxScene()->GetSceneManager()->createLight("MainLight");
-    //directional light for shadow
-    m_main_light->setType(Light::LT_DIRECTIONAL);
-
-    m_main_light->setDiffuseColour(m_def->ambient_color);
-    m_main_light->setSpecularColour(m_def->ambient_color);
-    m_main_light->setCastShadows(true);
-    m_main_light->setShadowFarDistance(1000.0f);
-    m_main_light->setShadowNearClipDistance(-1);
-
-    // attach to scene node (can be retrieved by Ogre::Light::getParentSceneNode())
-    Ogre::SceneNode* snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
-    snode->attachObject(m_main_light);
-    snode->setDirection(Ogre::Vector3(0.785, -0.423, 0.453).normalisedCopy());
+    m_active_sky_mode = App::gfx_sky_mode->getEnum<GfxSkyMode>();
 }
 
 void RoR::Terrain::initFog()
@@ -402,6 +463,11 @@ float RoR::Terrain::getHeightAt(float x, float z)
 Ogre::Vector3 RoR::Terrain::GetNormalAt(float x, float y, float z)
 {
     return m_geometry_manager->getNormalAt(x, y, z);
+}
+
+SkyManager* RoR::Terrain::getSkyManager()
+{
+    return m_sky_manager;
 }
 
 bool RoR::Terrain::isFlat()

@@ -23,6 +23,7 @@
 #include "Application.h"
 #include "AppContext.h"
 #include "CacheSystem.h"
+#include "Caelum.h"
 #include "CameraManager.h"
 #include "ChatSystem.h"
 #include "Collisions.h"
@@ -183,6 +184,7 @@ int main(int argc, char *argv[])
         App::GetContentManager()->AddResourcePack("fonts");
         App::GetContentManager()->AddResourcePack("OgreCore");
         App::GetContentManager()->AddResourcePack("shaderinc"); // OgreUnifiedShader.h & co, see CacheSystem::LoadResource()
+        App::GetContentManager()->AddResourcePack("caelum");
         App::GetContentManager()->AddResourcePack("paged");
         App::GetContentManager()->AddResourcePack("overlays");
         App::GetContentManager()->AddResourcePack("rtshader");
@@ -1104,8 +1106,6 @@ int main(int argc, char *argv[])
                             {
                                 SOUND_KILL(-1, SS_TRIG_MAIN_MENU);
                             }
-                            // 0.7 like the old Sandstorm static sky, matches the classic vehicle look
-                            App::GetGfxScene()->GetSceneManager()->setAmbientLight(Ogre::ColourValue(0.7f, 0.7f, 0.7f));
                             App::GetDiscordRpc()->UpdatePresence();
                             App::sim_state->setVal((int)SimState::RUNNING);
                             App::app_state->setVal((int)AppState::SIMULATION);
@@ -2074,6 +2074,20 @@ int main(int argc, char *argv[])
                     break;
                 }
 
+                case MSG_EDI_REINIT_SKY_REQUESTED:
+                {
+                    try
+                    {
+                        App::GetGameContext()->GetTerrain()->DestroySky();
+                        App::GetGameContext()->GetTerrain()->CreateSky();
+                    }
+                    catch (...)
+                    {
+                        HandleMsgQueueException(m.type);
+                    }
+                    break;
+                }
+                
                 default:;
                 }
 
@@ -2164,6 +2178,7 @@ int main(int argc, char *argv[])
                 {
                     if (App::sim_state->getEnum<SimState>() == SimState::EDITOR_MODE)
                     {
+                        App::GetGameContext()->UpdateSkyInputEvents(dt);
                         App::GetGameContext()->GetTerrain()->GetTerrainEditor()->UpdateInputEvents(dt);
                     }
                     else
@@ -2181,6 +2196,7 @@ int main(int argc, char *argv[])
                             App::GetGameContext()->UpdateSimInputEvents(dt);
                         }
 
+                        App::GetGameContext()->UpdateSkyInputEvents(dt);
                         for (ActorPtr actor : App::GetGameContext()->GetActorManager()->GetActors())
                         {
                             if (actor->ar_state != ActorState::NETWORKED_OK)

@@ -45,6 +45,7 @@
 #include "ActorSpawner.h"
 #include "RTSSManager.h"
 #include "SlideNode.h"
+#include "SkyManager.h"
 #include "SoundScriptManager.h"
 #include "Terrain.h"
 #include "TurboJet.h"
@@ -481,6 +482,13 @@ void RoR::GfxActor::UpdateVideoCameras(float dt)
 
     for (VideoCamera& vidcam: m_videocameras)
     {
+        // caelum needs to know that we changed the cameras
+        SkyManager* sky = App::GetGameContext()->GetTerrain()->getSkyManager();
+        if ((sky != nullptr) && (RoR::App::app_state->getEnum<AppState>() == RoR::AppState::SIMULATION))
+        {
+            sky->NotifySkyCameraChanged(vidcam.vcam_ogre_camera);
+        }
+
         if ((vidcam.vcam_role == VCAM_ROLE_MIRROR_PROP_LEFT)
             || (vidcam.vcam_role == VCAM_ROLE_MIRROR_PROP_RIGHT))
         {

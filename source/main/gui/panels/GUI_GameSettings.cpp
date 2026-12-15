@@ -426,6 +426,9 @@ void GameSettings::DrawGraphicsSettings()
             m_combo_items_shadow_quality.c_str());
     }
 
+    DrawGCombo(App::gfx_sky_mode, _LC("GameSettings", "Sky (next terrain load)"),
+        m_combo_items_sky_mode.c_str());
+
     DrawGIntSlider(App::gfx_sight_range, _LC("GameSettings", "Sight range (meters)"), 100, 5000);
 
     DrawGCombo(App::gfx_texture_filter , _LC("GameSettings", "Texture filtering"),
@@ -613,6 +616,14 @@ void GameSettings::SetVisible(bool v)
         ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "High"));
         ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "Ultra"));
         ImTerminateComboboxString(m_combo_items_shadow_quality);
+    }
+
+    if (m_combo_items_sky_mode == "")
+    {
+        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::NONE));
+        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::SANDSTORM));
+        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::CAELUM));
+        ImTerminateComboboxString(m_combo_items_sky_mode);
     }
 
     if (m_combo_items_tex_filter == "")

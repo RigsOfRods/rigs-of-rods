@@ -26,6 +26,7 @@
 #include "GfxActor.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
+#include "SkyManager.h"
 #include "Terrain.h"
 
 #include <OgreOverlaySystem.h>
@@ -231,6 +232,12 @@ void RoR::GfxEnvmap::UpdateEnvMap(Ogre::Vector3 center, GfxActor* gfx_actor, boo
 
     for (int i = 0; i < update_rate; i++)
     {
+        // caelum needs to know that we changed the cameras
+        if (App::GetGameContext()->GetTerrain()->getSkyManager())
+        {
+            App::GetGameContext()->GetTerrain()->getSkyManager()->NotifySkyCameraChanged(m_cameras[m_update_round]);
+        }
+
         try
         {
             m_render_targets[m_update_round]->update();
@@ -242,6 +249,11 @@ void RoR::GfxEnvmap::UpdateEnvMap(Ogre::Vector3 center, GfxActor* gfx_actor, boo
             break;
         }
         m_update_round = (m_update_round + 1) % NUM_FACES;
+    }
+
+    if (App::GetGameContext()->GetTerrain()->getSkyManager())
+    {
+        App::GetGameContext()->GetTerrain()->getSkyManager()->NotifySkyCameraChanged(App::GetCameraManager()->GetCamera());
     }
 
     if (gfx_actor != nullptr)

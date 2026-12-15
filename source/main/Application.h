@@ -171,6 +171,7 @@ enum MsgType
     MSG_EDI_ADD_FREEBEAMGFX_REQUESTED,     //!< Payload = RoR::FreeBeamGfxRequest* (owner)
     MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED,  //!< Payload = RoR::FreeBeamGfxRequest* (owner)
     MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED,  //!< Payload = RoR::FreeBeamGfxID_t* (owner)
+    MSG_EDI_REINIT_SKY_REQUESTED,
 };
 
 const char* MsgTypeToString(MsgType type);
@@ -415,6 +416,14 @@ enum class GfxWaterMode
     FULL_HQ,    //!< Reflection + refraction (quality optimized)
 };
 std::string ToLocalizedString(GfxWaterMode e);
+
+enum class GfxSkyMode
+{
+    NONE,       //!< No sky (simple color)
+    SANDSTORM,  //!< Sandstorm (fastest)
+    CAELUM,     //!< Caelum (best looking, slower)
+};
+std::string ToLocalizedString(GfxSkyMode e);
 
 enum class EfxReverbEngine
 {
@@ -787,6 +796,9 @@ extern CVar* gfx_flares_mode;
 extern CVar* gfx_polygon_mode;
 extern CVar* gfx_shadow_type;
 extern CVar* gfx_extcam_mode;
+extern CVar* gfx_sky_mode;
+extern CVar* gfx_sky_time_cycle;
+extern CVar* gfx_sky_time_speed;
 extern CVar* gfx_texture_filter;
 extern CVar* gfx_vegetation_mode;
 extern CVar* gfx_water_mode;

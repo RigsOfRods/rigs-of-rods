@@ -1,0 +1,90 @@
+// This file is part of the Caelum project.
+// It is subject to the license terms in the LICENSE file found in the top-level directory
+// of this distribution.
+
+fragment_program CaelumSkyDomeFP glsl hlsl
+{
+	source SkyDome_fp.glsl
+	preprocessor_defines HAZE
+	profiles ps_2_0 arbfp1
+	target ps_3_0
+
+	default_params
+	{
+		// Caelum sky properties
+		param_named offset float 0
+		param_named hazeColour float4 0 0 0 0
+		param_named gradientsMap int 0
+		param_named atmRelativeDepth int 1
+	}
+}
+
+fragment_program CaelumSkyDomeFP_NoHaze glsl hlsl
+{
+	source SkyDome_fp.glsl
+	profiles ps_2_0 arbfp1
+	target ps_3_0
+
+	default_params
+	{
+		// Caelum sky properties
+		param_named offset float 0
+		param_named gradientsMap int 0
+		param_named atmRelativeDepth int 1
+	}
+}
+
+vertex_program CaelumSkyDomeVP glsl hlsl
+{
+	source SkyDome_vp.glsl
+	profiles vs_2_0 arbvp1
+	target vs_3_0
+	
+	default_params
+	{
+		param_named_auto worldViewProj worldviewproj_matrix
+		param_named sunDirection float3 1 0 0
+	}
+}
+
+material CaelumSkyDomeMaterial
+{
+	receive_shadows off
+	
+	technique
+	{
+		pass
+		{
+			lighting off
+			depth_check off
+			depth_write off
+			scene_blend alpha_blend
+			fog_override true none
+			
+			vertex_program_ref CaelumSkyDomeVP
+			{
+			}
+			
+			fragment_program_ref CaelumSkyDomeFP
+			{
+			}
+
+			texture_unit
+			{
+				texture EarthClearSky2.png 0
+				tex_address_mode clamp
+				tex_coord_set 0
+			}
+
+			texture_unit
+			{
+				texture AtmosphereDepth.png 1d
+				tex_address_mode clamp
+				tex_coord_set 1
+			}
+		}
+	}
+
+	
+}
+

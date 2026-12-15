@@ -238,6 +238,9 @@ CVar* gfx_flares_mode;
 CVar* gfx_polygon_mode;
 CVar* gfx_shadow_type;
 CVar* gfx_extcam_mode;
+CVar* gfx_sky_mode;
+CVar* gfx_sky_time_cycle;
+CVar* gfx_sky_time_speed;
 CVar* gfx_texture_filter;
 CVar* gfx_vegetation_mode;
 CVar* gfx_water_mode;
@@ -514,6 +517,17 @@ std::string ToLocalizedString(GfxShadowType e)
     }
 }
 
+std::string ToLocalizedString(GfxSkyMode e)
+{
+    switch (e)
+    {
+    case GfxSkyMode::NONE:      return _LC("GfxSkyMode", "None");
+    case GfxSkyMode::SANDSTORM: return _LC("GfxSkyMode", "Classic");
+    case GfxSkyMode::CAELUM:    return _LC("GfxSkyMode", "Caelum");
+    default:                    return "";
+    }
+}
+
 std::string ToLocalizedString(GfxTexFilter e)
 {
     switch (e)
@@ -689,6 +703,7 @@ const char* MsgTypeToString(MsgType type)
     case MSG_EDI_ADD_FREEBEAMGFX_REQUESTED    : return "MSG_EDI_ADD_FREEBEAMGFX_REQUESTED";
     case MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED : return "MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED";
     case MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED : return "MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED";
+    case MSG_EDI_REINIT_SKY_REQUESTED : return "MSG_EDI_REINIT_SKY_REQUESTED";
 
     default: return "";
     }

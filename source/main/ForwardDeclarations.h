@@ -180,6 +180,7 @@ namespace RoR
     class  SkidmarkConfig;
     struct SkinDocument;
     class  SkinManager;
+    class  SkyManager;
     class  SlideNode;
     class  Sound;
     class  SoundManager;
