@@ -2330,6 +2330,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
     if (flare.fl_type == FlareType::HEADLIGHT && !using_default_material)
     {
         flare.fl_type = FlareType::TAIL_LIGHT;
+        m_legacy_tail_lights.push_back(flare_id); // Could still be a headlight with its own texture
     }
 
     if (flare.bbs != nullptr)
@@ -2371,69 +2372,44 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
     flare.intensity = 1.f;
     flare.light = nullptr;
 
-    if ((App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::CURR_VEHICLE_HEAD_ONLY) && size > 0.001 && !is_placeholder)
+    if (size > 0.001 && !is_placeholder)
+        this->CreateFlareLight(flare, flare_name);
+    m_actor->ar_flares.push_back(flare);
+}
+
+void ActorSpawner::CreateFlareLight(flare_t& flare, const std::string& name)
+{
+    // Cones are inner/outer full angles. Head, high beam and fog lights reach the road at a grazing angle
+    // (1 m up, 10 m ahead gets a tenth of the light), so they need power above 1 to light it like a street light does.
+    auto create_light = [&](Ogre::ColourValue color, float power, float range, Ogre::Vector3 falloff, float inner_deg, float outer_deg)
+    {
+        flare.light = App::GetGfxScene()->GetSceneManager()->createLight(name);
+        flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
+        flare.light->setDiffuseColour(color);
+        flare.light->setSpecularColour(color);
+        flare.light->setPowerScale(power);
+        flare.light->setAttenuation(range, falloff.x, falloff.y, falloff.z);
+        flare.light->setSpotlightRange(Ogre::Degree(inner_deg), Ogre::Degree(outer_deg));
+        flare.light->setCastShadows(false);
+        App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode()->attachObject(flare.light);
+    };
+    if (App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::CURR_VEHICLE_HEAD_ONLY)
     {
         if (flare.fl_type == FlareType::HEADLIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(200, 0.9, 0, 0);
-            flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 2.5f, 100.f, Ogre::Vector3(1.f, 0.f, 0.0004f), 30.f, 60.f);
         else if (flare.fl_type == FlareType::HIGH_BEAM)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
-            flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 4.f, 200.f, Ogre::Vector3(1.f, 0.f, 0.0001f), 15.f, 35.f);
         else if (flare.fl_type == FlareType::FOG_LIGHT)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
-            flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 1.5f, 40.f, Ogre::Vector3(1.f, 0.f, 0.003f), 50.f, 80.f);
     }
     // Tail lights, blinkers, side lights and user flares are billboards only and lights are capped per object
-    if ((App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::ALL_VEHICLES_ALL_LIGHTS) && size > 0.001 && !is_placeholder)
+    if (App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::ALL_VEHICLES_ALL_LIGHTS)
     {
         if (flare.fl_type == FlareType::REVERSE_LIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(20.0, 1, 0, 0);
-        }
+            create_light(Ogre::ColourValue::White, 1.5f, 20.f, Ogre::Vector3(1.f, 0.f, 0.01f), 60.f, 110.f);
         else if (flare.fl_type == FlareType::BRAKE_LIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
-        }
+            create_light(Ogre::ColourValue::Red, 1.f, 6.f, Ogre::Vector3(1.f, 0.3f, 0.3f), 90.f, 140.f);
     }
-
-    /* Finalize light */
-    if (flare.light != nullptr)
-    {
-        flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-        flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
-        flare.light->setCastShadows(false);
-
-        Ogre::SceneNode* snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
-        snode->attachObject(flare.light);
-    }
-    m_actor->ar_flares.push_back(flare);
 }
 
 void ActorSpawner::ProcessFlaregroupNoImport(RigDef::FlaregroupNoImport& def)
@@ -6992,6 +6968,24 @@ void ActorSpawner::FinalizeGfxSetup()
     }
 
     m_actor->ar_managed_materials = m_managed_materials;
+
+    // Headlights with their own texture fell under the tail light rule above; the ones facing forward are headlights after all
+    if (m_actor->ar_main_camera_node_pos != m_actor->ar_main_camera_node_dir)
+    {
+        const Ogre::Vector3 forward = m_actor->getDirection();
+        for (FlareID_t flare_id : m_legacy_tail_lights)
+        {
+            flare_t& flare = m_actor->ar_flares[flare_id];
+            const Ogre::Vector3 ref = m_actor->ar_nodes[flare.noderef].AbsPosition;
+            const Ogre::Vector3 normal = (m_actor->ar_nodes[flare.nodey].AbsPosition - ref).crossProduct(m_actor->ar_nodes[flare.nodex].AbsPosition - ref).normalisedCopy();
+            if ((-normal).dotProduct(forward) > 0.5f) // The light shines along -normal, see GfxActor::UpdateFlares()
+            {
+                flare.fl_type = FlareType::HEADLIGHT;
+                if (flare.bbs && flare.size > 0.001f && !flare.light)
+                    this->CreateFlareLight(flare, this->ComposeName("Flare", flare_id));
+            }
+        }
+    }
 }
 
 void ActorSpawner::ValidateRotator(int id, int axis1, int axis2, NodeNum_t *nodes1, NodeNum_t *nodes2)

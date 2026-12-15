@@ -175,6 +175,7 @@ private:
     void ProcessExtCamera(RigDef::ExtCamera & def);
     void ProcessFixedNode(RigDef::Node::Ref node_ref); // 'fixes'
     void ProcessFlare2(RigDef::Flare2 & def);
+    void CreateFlareLight(flare_t& flare, const std::string& name); //!< By flare type and gfx_flares_mode, may create nothing
     void ProcessFlare3(RigDef::Flare3 & def);
     void ProcessFlaregroupNoImport(RigDef::FlaregroupNoImport & def);
     void ProcessFlexbody(RigDef::Flexbody& def);
@@ -479,6 +480,7 @@ private:
     float                          m_fuse_y_max;    
     int                            m_first_wing_index;
     std::vector<CabTexcoord>       m_oldstyle_cab_texcoords;
+    std::vector<FlareID_t>         m_legacy_tail_lights;      //!< 'f' flares with a custom material, see FinalizeGfxSetup()
     std::vector<CabSubmesh>        m_oldstyle_cab_submeshes;
     RigDef::Keyword                m_current_keyword = RigDef::Keyword::INVALID; //!< For error reports
     std::shared_ptr<RigDef::Document::Module> m_current_module; //!< For resolving addonparts

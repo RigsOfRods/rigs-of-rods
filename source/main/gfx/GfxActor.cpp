@@ -2169,7 +2169,7 @@ void RoR::GfxActor::UpdateBeaconFlare(Prop & prop, float dt, bool is_player_acto
         // Transform
         pp_beacon_light->getParentSceneNode()->setPosition(beacon_scene_node->getPosition() + beacon_orientation * Ogre::Vector3(0, 0, 0.12));
         beacon_rotation_angle += dt * beacon_rotation_rate;//rotate baby!
-        pp_beacon_light->getParentSceneNode()->setDirection(beacon_orientation * Ogre::Vector3(cos(beacon_rotation_angle), sin(beacon_rotation_angle), 0));
+        pp_beacon_light->getParentSceneNode()->setDirection(beacon_orientation * Ogre::Vector3(cos(beacon_rotation_angle), sin(beacon_rotation_angle), 0), Ogre::Node::TS_WORLD);
         //billboard
         Ogre::Vector3 vdir = pp_beacon_light->getParentSceneNode()->getPosition() - App::GetCameraManager()->GetCameraNode()->getPosition(); // TODO: verify the position is already updated here ~ only_a_ptr, 06/2018
         float vlen = vdir.length();
@@ -2215,7 +2215,7 @@ void RoR::GfxActor::UpdateBeaconFlare(Prop & prop, float dt, bool is_player_acto
                 break;
             }
             prop.pp_beacon_rot_angle[k] += dt * prop.pp_beacon_rot_rate[k];//rotate baby!
-            prop.pp_beacon_light[k]->getParentSceneNode()->setDirection(orientation * Vector3(cos(prop.pp_beacon_rot_angle[k]), sin(prop.pp_beacon_rot_angle[k]), 0));
+            prop.pp_beacon_light[k]->getParentSceneNode()->setDirection(orientation * Vector3(cos(prop.pp_beacon_rot_angle[k]), sin(prop.pp_beacon_rot_angle[k]), 0), Ogre::Node::TS_WORLD);
             //billboard
             Vector3 vdir = prop.pp_beacon_light[k]->getParentSceneNode()->getPosition() - App::GetCameraManager()->GetCameraNode()->getPosition();
             float vlen = vdir.length();
@@ -3304,6 +3304,14 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
         Ogre::Vector3 mposition = nodes[flare.noderef].AbsPosition + flare.offsetx * (nodes[flare.nodex].AbsPosition - nodes[flare.noderef].AbsPosition) + flare.offsety * (nodes[flare.nodey].AbsPosition - nodes[flare.noderef].AbsPosition);
         Ogre::Vector3 vdir = mposition - App::GetCameraManager()->GetCameraNode()->getPosition();
         float vlen = vdir.length();
+        if (flare.light)
+        {
+            // Just in front of the lamp, independent of the camera, pointed at the ground a bit
+            flare.light->getParentSceneNode()->setPosition(mposition - 0.2f * normal);
+            flare.light->getParentSceneNode()->setDirection(-normal - Ogre::Vector3(0, 0.2, 0), Ogre::Node::TS_WORLD);
+            if (vlen > 500.0)
+                flare.light->setVisible(false);
+        }
         // not visible from 500m distance
         if (vlen > 500.0)
         {
@@ -3320,12 +3328,6 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
         {
             amplitude = 1;
             fsize *= -1;
-        }
-        if (flare.light)
-        {
-            flare.light->getParentSceneNode()->setPosition(mposition - 0.2 * amplitude * normal);
-            // point the real light towards the ground a bit
-            flare.light->getParentSceneNode()->setDirection(-normal - Ogre::Vector3(0, 0.2, 0));
         }
         if (flare.intensity > 0)
         {
