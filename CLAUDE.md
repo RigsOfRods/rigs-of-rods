@@ -13,6 +13,8 @@ The rest of this file is practical detail for working in this repository.
 
 - **A human reviews and submits.** Never open issues or pull requests, push, or comment on GitHub on your own. Commit only when asked.
 - **Stay in scope.** No drive-by refactors, renames, reformatting or "while I'm here" fixes. Mention them instead.
+- **Don't trust existing code as a model.** Treat it as likely sub-optimal, or as a workaround for a deeper bug or architectural problem. Before copying a pattern or building on it, ask why it is there (`git log -S`, `git blame`, the commit message). If it looks like a workaround, say so and look for the root cause; don't add another workaround on top. See "Workarounds pile up" and "Reading existing code" in the guidelines.
+- **Base changes on observed cases**, not on scenarios you imagined. If you can't point to a mod, log or repro, say the case is hypothetical.
 - **Check before you claim.** Forum posts, the wiki and older docs use outdated names (see "Renames happened" in the guidelines). Confirm every symbol in the current source and cite the file and line.
 - **Content parsers and the spawner are compatibility-critical.** Before changing `resources/*_fileformat/`, `physics/ActorSpawner*` or `terrain/TerrainObjectManager*`, list the quirks of the existing code and say how you keep each one.
 - **Ask when the intent is unclear.** Especially about which branch or design is current; the guidelines' "Direction of travel" table is the reference.

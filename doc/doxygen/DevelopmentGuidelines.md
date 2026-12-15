@@ -68,8 +68,14 @@ Key flows:
 - **Terrain collision covers only one terrain page.** Around 2015 the height query was copied from OGRE into `TerrainGeometryManager::getHeightAtTerrainPosition()` for speed, and the copy reads a single height array.
 - **Each format has its own parser.** TOBJ and ODEF use `sscanf`, truck uses regexes, terrn2 and OTC use `Ogre::ConfigFile`. Only newer formats such as addonpart use `GenericDocument`.
 - **Script bindings come in two flavours.** `bindings/native/` uses AngelScript's native calling convention, which works only on platforms AngelScript supports natively. `bindings/generic/` holds copies built with AngelScript's official wrapper macros (`scripting/autowrapper/`) for `AS_MAX_PORTABILITY` builds. Basic interfaces were ported first; the rest is open for anyone to port (issue #3438).
+- **Workarounds pile up.** Twenty years of fixes often treated the symptom, not the cause, and later code then built on the workaround. Example: `PointColDetector` kept its own copy of the actor list. In 2023 a crash showed it was a hack around a multithreading hazard: hooks were toggled from physics worker threads, touching actor reference counts and the global linkage table unprotected. The real fix routed linking through a new message, `MSG_SIM_ACTOR_LINKING_REQUESTED` (commit d36c4ec).
 
 # DO
+
+**Reading existing code**
+- Read existing code critically. Assume it is likely sub-optimal, or a workaround for a deeper bug or architectural problem, rather than a design to copy. Red flags: arbitrary constants, special cases, defensive copies, rules like "never do X when there are fewer than N of Y".
+- When you find such a workaround, look for the root cause, fix it there, and comment in the code what you found. The content-facing result stays the same (priority 1): the contract is what content sees, not the code behind it.
+- Before writing new code for one element, look for an existing mechanism to reuse or generalize. Example from the PR #3509 review: a detached aero engine should reuse the existing `failed` flag and the detacher logic, not get its own custom check.
 
 **Compatibility**
 - Treat every item under *What counts as a contract* as frozen. Extend it with new optional keywords, flags or cvars whose defaults keep the old behaviour.
@@ -95,6 +101,8 @@ Key flows:
 # DON'T
 
 - Don't "fix" content-facing behaviour because it looks wrong. If it must change, make the new behaviour opt-in.
+- Don't stack a workaround on a workaround, and don't add magic thresholds. If the existing logic (for example beam breaking) doesn't handle a case, find out why.
+- Don't justify a change with a hypothetical scenario. Point to an observed case: a mod, a log, steps to reproduce.
 - Don't remove a feature you don't fully understand. That is how `sectionconfig`/`nodes2` got lost for nine years.
 - Don't write new ad-hoc parsers with `sscanf`, regexes or hand-rolled tokenizers.
 - Don't propose replacing OGRE. The renderer isn't what limits the visuals; assets are.
