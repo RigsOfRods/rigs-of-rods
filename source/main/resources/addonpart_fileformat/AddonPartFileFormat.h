@@ -59,7 +59,7 @@ public:
     AddonPartUtility(bool silent_mode = false);
     ~AddonPartUtility();
 
-    /// transforms the addonpart to `RigDef::File::Module` (fake 'section/end_section') used for spawning.
+    /// transforms the addonpart to `RigDef::Document::Module` (fake 'section/end_section') used for spawning.
     /// @return nullptr on error
     std::shared_ptr<RigDef::Document::Module> TransformToRigDefModule(CacheEntryPtr& addonpart_entry);
 

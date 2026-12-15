@@ -1631,7 +1631,7 @@ material tracks/beamblack
 // Instantiated per-managedmaterial, globally
 // This is necessary to load meshes with original material names (= unchanged managed mat names)
 // - if not found, OGRE substitutes them with 'BaseWhite' which breaks subsequent processing.
-// See `RigSpawner::ProcessManagedMaterial()` in RigSpawner.cpp
+// See `ActorSpawner::ProcessManagedMaterial()` in ActorSpawner.cpp
 material rigsofrods/managedmaterial-placeholder
 {
     technique

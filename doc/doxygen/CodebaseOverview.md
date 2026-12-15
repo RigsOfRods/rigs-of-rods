@@ -58,17 +58,17 @@ The console receives text messages from all areas of the game; see RoR::Console:
 To view the messages in-game, use console window (GUI::ConsoleWindow) or on-screen chat display (GUI::GameChatBox). Both use GUI::ConsoleView to retrieve and filter the messages. All messages are also written to RoR.log.
 
 ### Console commands
-Each command is a RoR::ConsoleCmd object. Built-in commands are defined in ConsoleCmd.cpp and registered with RoR::Console::RegBuiltinCommands(). Invoking a command is done through RoR::Console::DoCommand().
+Each command is a RoR::ConsoleCmd object. Built-in commands are defined in ConsoleCmd.cpp and registered with RoR::Console::regBuiltinCommands(). Invoking a command is done through RoR::Console::DoCommand().
 
 ### Console variables (CVars)
-This concept is borrowed from Quake engine. CVars configure every aspect of the program; see source of RoR::Console::CVarSetupBuiltins() for complete listing and partial doc on <a href="https://github.com/RigsOfRods/rigs-of-rods/wiki/CVars-(console-variables)"> github wiki </a>.
-Cvars are stored in 'RoR.cfg' and loaded on startup by RoR::Console::LoadConfig(). Command-line arguments are also loaded as cvars, see RoR::Console::ProcessCommandLine().
+This concept is borrowed from Quake engine. CVars configure every aspect of the program; see source of RoR::Console::cVarSetupBuiltins() for complete listing and partial doc on <a href="https://github.com/RigsOfRods/rigs-of-rods/wiki/CVars-(console-variables)"> github wiki </a>.
+Cvars are stored in 'RoR.cfg' and loaded on startup by RoR::Console::loadConfig(). Command-line arguments are also loaded as cvars, see RoR::Console::processCommandLine().
 
 ## ModCache
 A database of all user-made content (mods). This includes terrains, trucks (.truck/load/etc.., see fileformat truck) and skins.
 ModCache is maintained by object RoR::CacheSystem (use `App::GetCacheSystem()`). The process of (re)building the database is called 'cache regen' or the like. It's done by RoR::CacheSystem::LoadModCache().
 
-Mods are distributed in zip archives, traditionally with extensions .zip (terrain/truck/skin) or .skinzip (skin). Loading from directiories is also possible. These locations are reffered to as 'bundles'. Each bundle may contain several mods of mixed types. Bundles are shared between mods and loaded only once, each gets it's own OGRE resource group named "bundle $FULLPATH$". To load a bundle, use RoR::CacheSystem::LoadResource(), or helper RoR::CacheSystem::CheckResourceLoaded().
+Mods are distributed in zip archives, traditionally with extensions .zip (terrain/truck/skin) or .skinzip (skin). Loading from directiories is also possible. These locations are reffered to as 'bundles'. Each bundle may contain several mods of mixed types. Bundles are shared between mods and loaded only once, each gets it's own OGRE resource group named "bundle $FULLPATH$". To load a bundle, use RoR::CacheSystem::LoadResource().
 Mods are located under 'Documents\\My Games\\Rigs of Rods\\mods', cached files are in 'Documents\\My Games\\Rigs of Rods\\cache' (see cvar 'sys_cache_dir').
 For each mod, a RoR::CacheEntry exists. To retrieve cache entries from modcache, use RoR::CacheSystem::Query() with RoR::CacheQuery, or RoR::CacheSystem::FindEntryByFilename(), or RoR::CacheSystem::FetchSkinByName().
 
@@ -87,22 +87,34 @@ Rigs of Rods is a sandbox physics simulator with static terrain, scriptable even
 The main interface to gameplay logic is RoR::GameContext. It maintains the simulation state, loads/updates/unloads individual elements and resolves their interactions.
 
 ## Terrain
-The primary interface to terrain is RoR::TerrainManager (use `App::GetSimTerrain()`).
+The primary interface to terrain is RoR::Terrain (use `App::GetGameContext()->GetTerrain()`).
 To request (un)loading a terrain, use RoR::MsgType::MSG_SIM_LOAD_TERRN_REQUESTED and RoR::MsgType::MSG_SIM_UNLOAD_TERRN_REQUESTED.
 The central definiton fileformat for terrain is <a href="https://docs.rigsofrods.org/terrain-creation/terrn2-subsystem/">terrn2</a>.
 
+All terrain files are plain text. Where each feature is configured:
+
+| File | Count | Contents |
+|---|---|---|
+| `.terrn2` | 1, required | `[General]`: name, GUID, category, version, start position/rotation, gravity, water on/off and height (`Water`, `WaterLine`), `CustomMaterial`, and references to the files below (`GeometryConfig`, `TractionMap`, `CaelumConfigFile`, `SkyXConfigFile`, `HydraxConfigFile`). Sections `[Authors]`, `[Objects]` (TOBJ list), `[Scripts]`, `[AssetPacks]`, `[AI Presets]`. Parsed with Ogre::ConfigFile, see Terrn2FileFormat.cpp. |
+| `.otc` | 1 global + optional 1 per page | Heightmap file, max height, size (required even without a heightmap), shading; per page: textures and blending. |
+| `.cfg` ('landusemap') | optional | Ground traction/friction (ground models) mapped onto the terrain, see RoR::Landusemap. |
+| `.os` | optional | Caelum sky and weather config (alternatives: SkyX `.skx`, Hydrax water `.hdx`). |
+| `.tobj` | any number | Terrain objects: ODEF placements, `trees`, `grass`/`grass2` (PagedGeometry), `begin_procedural_roads`/`end_procedural_roads`. |
+| `.odef` | 1 per object | Static object: visual mesh, collision mesh, event boxes. Built-ins live in resources. |
+| `.as` | any number | Terrain scripts, listed in `[Scripts]`. |
+
 Terrains are generated from elevation maps (aka heightmaps).
-This is done by RoR::TerrainGeometryManager (use `RoR::GetSimTerrain()->getGeometryManager()`) which relies on <a href="https://ogrecave.github.io/ogre/api/latest/group___terrain.html">OgreTerrain</a> to generate the geometry. Once generated, geometry is saved to cache folder (see ModCache).
+This is done by RoR::TerrainGeometryManager (use `App::GetGameContext()->GetTerrain()->getGeometryManager()`) which relies on <a href="https://ogrecave.github.io/ogre/api/latest/group___terrain.html">OgreTerrain</a> to generate the geometry. Once generated, geometry is saved to cache folder (see ModCache).
 Related file format is <a href="https://docs.rigsofrods.org/terrain-creation/terrn2-subsystem/#ogre-terrain-config-otc">OTC</a>.
 
 ### Terrain objects
-Managed by RoR::TerrainObjectManager (use `RoR::GetSimTerrain()->getObjectManager()`).
+Managed by RoR::TerrainObjectManager (use `App::GetGameContext()->GetTerrain()->getObjectManager()`).
 A terrain object is defined using <a href="https://docs.rigsofrods.org/terrain-creation/object-format/">ODEF</a> file format. This format defines visual meshes, collision meshes or event boxes.
 You can add terrain objects dynamically using RoR::TerrainObjectManager::LoadTerrainObject() or define them in <a href="https://docs.rigsofrods.org/terrain-creation/intro/#static-objects_1">TOBJ</a> file. Loading TOBJ files is done using TObjFileformat.h. For details visit RoR::TObjParser::ProcessCurrentLine()
 
 ### Procedural roads
-Dynamically generated meshes based on TOBJ file. There is a dedicated keyword 'begin/end_procedural_road', but regular object lines with predefined names are also processed, see RoR::TObj::SpecialObject.
-Procedural objects are defined using RoR::ProceduralManager, the actual mesh generation is done by RoR::Road2.
+Dynamically generated meshes based on TOBJ file. There is a dedicated keyword pair 'begin_procedural_roads/end_procedural_roads', but regular object lines with predefined names are also processed, see RoR::TObj::SpecialObject.
+Procedural objects are defined using RoR::ProceduralManager, the actual mesh generation is done by RoR::ProceduralRoad.
 
 ## Scripting
 Managed by RoR::ScriptEngine (use `App::GetScriptEngine()`). Scripts can come from several sources:
@@ -135,7 +147,7 @@ See RoR::node_t and RoR::beam_t. Processing in RoR::Actor::CalcNodes() and RoR::
 
 ## Collisions
 
-Handled by RoR::Collisions (use `App::GetSimTerrain()->GetCollisions()`). Only node vs. static surface are supported.
+Handled by RoR::Collisions (use `App::GetGameContext()->GetTerrain()->GetCollisions()`). Only node vs. static surface are supported.
 Surface properties are defined by RoR::ground_model_t. Nodes have no friction properties.
 
 * Static terrain - Ground models are mapped to terrain using RoR::Landusemap, loaded by RoR::Collisions::setupLandUse(). All nodes are checked against the terrain heightmap unless 'c' option is given in truck file. Done by RoR::Collisions::groundCollision().
@@ -160,7 +172,7 @@ While simulation resumes, scene updates (often CPU heavy) are done.
 ## Actor gfx
 
 Represented by RoR::GfxActor. The goal is to create it after RoR::Actor, using simbuffers as much as possible.
-Currently though, it's done at the same time. See RoR::ActorSpawner::CreateGfxActor() and RoR::GfxActor::FinalizeGfxSetup().
+Currently though, it's done at the same time. See RoR::ActorSpawner::ProcessNewActor() and RoR::GfxActor::FinalizeGfxSetup().
 
 ### Flexbodies
 

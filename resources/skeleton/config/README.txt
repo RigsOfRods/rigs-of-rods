@@ -113,7 +113,7 @@ RoR.cfg
     RigImporter_Debug_TraverseAndLogAllNodes (bool, default false | 0.4.5+)
     
     RigImporter_PrintMessagesToLog (bool, default false | 0.4.5+)
-        Affects both RoR.log + RigSpawner report window
+        Affects both RoR.log + ActorSpawner report window
         
     RigImporter_PrintNodeStatsToLog (bool, default false | 0.4.5+)
     

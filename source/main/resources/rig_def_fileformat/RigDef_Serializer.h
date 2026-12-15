@@ -33,7 +33,7 @@ namespace RigDef
 /// @class  Serializer
 /// @author Petr Ohlidal
 ///
-/// @brief Serializes the `RigDef::File` data structure to string.
+/// @brief Serializes the `RigDef::Document` data structure to string.
 class Serializer
 {
 public:
