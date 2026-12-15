@@ -63,6 +63,8 @@ To report bugs, go to [rigs-of-rods Issue tracker](https://github.com/RigsOfRods
 
 Please see [rigs-of-rods Wiki](https://github.com/RigsOfRods/rigs-of-rods/wiki) for developer setup & building guides.
 
+Before contributing code, read the [development guidelines](@ref DevelopmentGuidelinesPage) (priorities, do's and don'ts, direction of travel).
+
 For introduction to the game development, see [codebase overview](@ref CodebaseOverviewPage) page.
 
 For technical reference, use the 'Topics' link on the top of this page - it shows the entire codebase separated to categories (loosely matching the source tree).
