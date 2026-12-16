@@ -19,9 +19,10 @@ IN(vec4 uv0, TEXCOORD0)
 
 OUT(vec3 noiseCoord, TEXCOORD0)
 OUT(vec4 projectionCoord, TEXCOORD1)
-OUT(vec4 refractCoord, TEXCOORD4)
 OUT(vec3 eyeDir, TEXCOORD2)
 OUT(vec3 oNormal, TEXCOORD3)
+// RoR: keep these in the same order as the fragment shaders, D3D11 links them by order and the water broke
+OUT(vec4 refractCoord, TEXCOORD4)
 MAIN_DECLARATION
 {
 	gl_Position = mul(worldViewProjMatrix, position);
