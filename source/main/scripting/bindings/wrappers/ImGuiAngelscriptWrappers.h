@@ -98,6 +98,24 @@ static void ImDrawList_AddText(ImDrawList* drawlist, Ogre::Vector2 const& pos, O
     drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
 }
 
+static void ImDrawList_AddTextSized(ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text, float font_size)
+{
+    // Text bigger than the UI font is drawn from the largest loaded font (see `OgreImGui::AddFonts()`):
+    // scaled down it stays sharp, the UI font scaled up looks blocky.
+    ImFont* font = ImGui::GetFont();
+    if (font_size > font->FontSize)
+    {
+        for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
+        {
+            if (f->FontSize > font->FontSize)
+            {
+                font = f;
+            }
+        }
+    }
+    drawlist->AddText(font, font_size, ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
+}
+
 static void ImDrawList_PathClear(ImDrawList* drawlist)
 {
     drawlist->PathClear();
