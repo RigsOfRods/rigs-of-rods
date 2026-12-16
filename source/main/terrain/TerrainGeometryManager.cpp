@@ -486,6 +486,9 @@ void TerrainGeometryManager::configureTerrainDefaults()
                 matProfile->setLayerSpecularMappingEnabled(m_spec->spec_map_enabled);
             }
 
+            // OGRE turns parallax on by default and reads height from the normal map alpha, most maps have none and the texture slid around
+            matProfile->setLayerParallaxMappingEnabled(m_spec->parallax_enabled);
+
             terrainManager->getRTSSManager()->applyToTerrain(matProfile);
         }
     }
