@@ -66,6 +66,7 @@
 #include "TurboJet.h"
 #include "TurboProp.h"
 #include "Utils.h"
+#include "ApproxMath.h"
 #include "VehicleAI.h"
 #include "GfxWater.h"
 #include <cmath>
@@ -1687,8 +1688,8 @@ void Actor::SyncReset(bool reset_position)
     // resetting 'on the spot' would put the actor there again, so use the initial position instead.
     const float MAX_COORD = 1.0e6f;
     if (!reset_position &&
-        !(std::abs(cur_position.x) < MAX_COORD && std::abs(cur_position.y) < MAX_COORD && std::abs(cur_position.z) < MAX_COORD && // also false for NaN
-          std::isfinite(cur_rot)))
+        !(IsFiniteVector(cur_position) && IsFiniteFloat(cur_rot) &&
+          std::abs(cur_position.x) < MAX_COORD && std::abs(cur_position.y) < MAX_COORD && std::abs(cur_position.z) < MAX_COORD))
     {
         reset_position = true;
     }

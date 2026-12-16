@@ -1133,7 +1133,8 @@ void Collisions::findPotentialEventBoxes(Actor* actor, CollisionBoxPtrVec& out_b
     const Vector3 hi = aabb.getMaximum();
     const float MAX_COORD = 1.0e6f;  // far beyond any terrain, still well inside `int` range in cells
     const float MAX_EXTENT = 1000.f; // max. 500x500 cells
-    if (!(lo.x >= -MAX_COORD && hi.x <= MAX_COORD && lo.z >= -MAX_COORD && hi.z <= MAX_COORD && // also false for NaN
+    if (!(IsFiniteVector(lo) && IsFiniteVector(hi) &&
+          lo.x >= -MAX_COORD && hi.x <= MAX_COORD && lo.z >= -MAX_COORD && hi.z <= MAX_COORD &&
           hi.x - lo.x <= MAX_EXTENT && hi.z - lo.z <= MAX_EXTENT))
     {
         return;

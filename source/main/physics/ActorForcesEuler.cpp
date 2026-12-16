@@ -1655,8 +1655,9 @@ void Actor::CalcNodes()
 
         Real approx_speed = approx_sqrt(ar_nodes[i].Velocity.squaredLength());
 
-        // anti-explsion guard (mach 20) - the negated check also catches NaN/infinite velocities
-        if (!(ar_nodes[i].Velocity.squaredLength() <= 6860.f * 6860.f) && !m_ongoing_reset)
+        // anti-explsion guard (mach 20), also for NaN/infinite velocities
+        const float speed_squared = ar_nodes[i].Velocity.squaredLength();
+        if ((!IsFiniteFloat(speed_squared) || speed_squared > 6860.f * 6860.f) && !m_ongoing_reset)
         {
             ActorModifyRequest* rq = new ActorModifyRequest; // actor exploded, schedule reset
             rq->amr_actor = this->ar_instance_id;
