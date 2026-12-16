@@ -110,7 +110,7 @@ void RoR::RegisterActorGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool getForcedCinecam(int& inout, int& inout)", WRAP_MFN(Actor, getForcedCinecam), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getNumCinecams() const", WRAP_MFN(Actor, getNumCinecams), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraCount() const", WRAP_MFN(Actor, getCameraCount), asCALL_GENERIC); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("BeamClass", "int getCameraPosNode(int) const", WRAP_MFN(Actor, getCameraPosNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getCameraRefNode(int) const", WRAP_MFN(Actor, getCameraRefNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraDirNode(int) const", WRAP_MFN(Actor, getCameraDirNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("BeamClass", "int getCameraRollNode(int) const", WRAP_MFN(Actor, getCameraRollNode), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     

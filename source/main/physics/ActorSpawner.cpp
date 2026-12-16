@@ -334,7 +334,7 @@ void ActorSpawner::InitializeRig()
     m_actor->ar_num_cameras=0;
     for (int i = 0; i < MAX_CAMERAS; ++i)
     {
-        m_actor->ar_camera_node_pos [i] = NODENUM_INVALID;
+        m_actor->ar_camera_node_ref [i] = NODENUM_INVALID;
         m_actor->ar_camera_node_dir [i] = NODENUM_INVALID;
         m_actor->ar_camera_node_roll[i] = NODENUM_INVALID;
     }
@@ -457,7 +457,7 @@ void ActorSpawner::FinalizeRig()
         }
     }
 
-    m_actor->ar_main_camera_node_pos  = (m_actor->ar_camera_node_pos[0] != NODENUM_INVALID) ? m_actor->ar_camera_node_pos[0]  : (NodeNum_t)0;
+    m_actor->ar_main_camera_node_pos  = (m_actor->ar_camera_node_ref[0] != NODENUM_INVALID) ? m_actor->ar_camera_node_ref[0]  : (NodeNum_t)0;
     m_actor->ar_main_camera_node_dir  = (m_actor->ar_camera_node_dir[0] != NODENUM_INVALID) ? m_actor->ar_camera_node_dir[0]  : (NodeNum_t)0;
     m_actor->ar_main_camera_node_roll = (m_actor->ar_camera_node_roll[0]!= NODENUM_INVALID) ? m_actor->ar_camera_node_roll[0] : (NodeNum_t)0;
     
@@ -566,10 +566,10 @@ void ActorSpawner::FinalizeRig()
         m_actor->ar_main_camera_dir_corr = Ogre::Quaternion(Ogre::Radian(offset), Ogre::Vector3::UNIT_Y);
     }
 
-    if (m_actor->ar_camera_node_pos[0] != NODENUM_INVALID)
+    if (m_actor->ar_camera_node_ref[0] != NODENUM_INVALID)
     {
         // store the y-difference between the trucks lowest node and the campos-node for the gwps system
-        m_actor->ar_posnode_spawn_height = m_actor->ar_nodes[m_actor->ar_camera_node_pos[0]].RelPosition.y - m_actor->ar_posnode_spawn_height;
+        m_actor->ar_posnode_spawn_height = m_actor->ar_nodes[m_actor->ar_camera_node_ref[0]].RelPosition.y - m_actor->ar_posnode_spawn_height;
     } 
     else
     {
@@ -580,8 +580,8 @@ void ActorSpawner::FinalizeRig()
     //cameras workaround
     for (int i=0; i<m_actor->ar_num_cameras; i++)
     {
-        Ogre::Vector3 dir_node_offset = m_actor->ar_nodes[m_actor->ar_camera_node_dir[i]].RelPosition - m_actor->ar_nodes[m_actor->ar_camera_node_pos[i]].RelPosition;
-        Ogre::Vector3 roll_node_offset = m_actor->ar_nodes[m_actor->ar_camera_node_roll[i]].RelPosition - m_actor->ar_nodes[m_actor->ar_camera_node_pos[i]].RelPosition;
+        Ogre::Vector3 dir_node_offset = m_actor->ar_nodes[m_actor->ar_camera_node_dir[i]].RelPosition - m_actor->ar_nodes[m_actor->ar_camera_node_ref[i]].RelPosition;
+        Ogre::Vector3 roll_node_offset = m_actor->ar_nodes[m_actor->ar_camera_node_roll[i]].RelPosition - m_actor->ar_nodes[m_actor->ar_camera_node_ref[i]].RelPosition;
         Ogre::Vector3 cross = dir_node_offset.crossProduct(roll_node_offset);
         
         m_actor->ar_camera_node_roll_inv[i]=cross.y > 0;
@@ -600,7 +600,7 @@ void ActorSpawner::FinalizeRig()
                 & m_actor->ar_nodes[m_airplane_left_light],
                 & m_actor->ar_nodes[m_airplane_right_light],
                 m_actor->m_fusealge_back,
-                & m_actor->ar_nodes[m_actor->ar_camera_node_pos[0]]
+                & m_actor->ar_nodes[m_actor->ar_camera_node_ref[0]]
                 );
         }
         //inform wing segments
@@ -618,7 +618,7 @@ void ActorSpawner::FinalizeRig()
     // For electric engine, leave it as NODENUM_INVALID (engine needs no air intake).
     if (m_actor->ar_engine && m_actor->ar_engine->getEngineType() != 'e' && m_actor->ar_num_cameras > 0)
     {
-        m_actor->ar_engine->m_air_intake_node = m_actor->ar_camera_node_pos[0];
+        m_actor->ar_engine->m_air_intake_node = m_actor->ar_cinecam_node[0];
     }
 
     m_flex_factory.SaveFlexbodiesToCache();
@@ -5653,7 +5653,7 @@ void ActorSpawner::ProcessCamera(RigDef::Camera & def)
 {
     if (def.center_node.IsValidAnyState())
     {
-        m_actor->ar_camera_node_pos[m_actor->ar_num_cameras] = GetNodeIndexOrThrow(def.center_node);
+        m_actor->ar_camera_node_ref[m_actor->ar_num_cameras] = GetNodeIndexOrThrow(def.center_node);
     }
 
     if (def.back_node.IsValidAnyState())

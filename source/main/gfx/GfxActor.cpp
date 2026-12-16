@@ -1790,7 +1790,7 @@ void RoR::GfxActor::UpdateSimDataBuffer()
     m_simbuf.simbuf_aabb = m_actor->ar_bounding_box;
     if (m_actor->ar_num_cameras > 0)
     {
-        m_simbuf.simbuf_camera0_pos_node  = m_actor->ar_camera_node_pos[0];
+        m_simbuf.simbuf_camera0_pos_node  = m_actor->ar_camera_node_ref[0];
         m_simbuf.simbuf_camera0_roll_node = m_actor->ar_camera_node_roll[0];
     }
 

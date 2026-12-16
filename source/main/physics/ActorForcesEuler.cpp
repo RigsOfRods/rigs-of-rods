@@ -77,7 +77,7 @@ void Actor::CalcForceFeedback(bool doUpdate)
 
         if (ar_current_cinecam != CINECAMERAID_INVALID)
         {
-            m_force_sensors.accu_body_forces += ar_nodes[ar_camera_node_pos[ar_current_cinecam]].Forces;
+            m_force_sensors.accu_body_forces += ar_nodes[ar_camera_node_ref[ar_current_cinecam]].Forces;
         }
 
         for (hydrobeam_t& hydrobeam: ar_hydros)
