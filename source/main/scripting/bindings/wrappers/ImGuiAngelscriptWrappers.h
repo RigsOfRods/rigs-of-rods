@@ -558,6 +558,13 @@ static bool ImGui_SliderFloat(const string& n, float& v, float mn, float mx)
     return ImGui::SliderFloat(n.c_str(), &v, mn, mx);
 }
 
+/// The script only picks the number of decimals - the format string is built here, so it can't be malformed.
+static bool ImGui_SliderFloatDecimals(const string& n, float& v, float mn, float mx, int decimals)
+{
+    const std::string format = "%." + std::to_string(Ogre::Math::Clamp(decimals, 0, 9)) + "f"; // one digit is plenty for a slider
+    return ImGui::SliderFloat(n.c_str(), &v, mn, mx, format.c_str());
+}
+
 static bool ImGui_SliderFloat2(const string& n, Vector2& v, float mn, float mx)
 {
     return ImGui::SliderFloat2(n.c_str(), &v.x, mn, mx);
