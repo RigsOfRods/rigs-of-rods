@@ -37,6 +37,7 @@ The rest of this file is practical detail for working in this repository.
 - New source files start with the project's GPLv3 header (copy it from a neighbour such as `GameContext.cpp`, add your own copyright line). Vendored third-party code keeps its own license header.
 - Match the style of the surrounding code: 4-space indentation, `m_` member prefix, `RoR::` namespace. The full style guide is on the wiki: https://github.com/RigsOfRods/rigs-of-rods/wiki/Coding-style
 - Commit subjects use the gitmoji prefixes from https://github.com/RigsOfRods/rigs-of-rods/wiki/Commit-style (for example `:bug:`, `:wrench:`, `:broom:`, `:books:`, `:angel:Script:`). One logical change per commit.
+- When drafting a commit message, add a `MERGE NOTES:` paragraph for anything content creators will notice but can't see in their files: magic constants and thresholds, heuristics, new limits, changed defaults. Example: `MERGE NOTES: introduces a magic flarelight-merge threshold distance '0.6' to avoid clogging shader params`. When you report your work, list these too, so the human can write them into the commit.
 - The working tree uses CRLF line endings (`core.autocrlf`). Don't rewrite line endings of files you edit.
 
 ## Where things are documented
