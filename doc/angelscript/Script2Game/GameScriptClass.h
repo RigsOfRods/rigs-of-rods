@@ -132,8 +132,9 @@ public:
     
     /**
     * Proxy to `Ogre::ResourceGroupManager::findResourceFileInfo()`, see https://ogrecave.github.io/ogre/api/1.11/class_ogre_1_1_resource_group_manager.html#a662f68163310401718d3c3981a7baec4
+    * @return Array of file info as dictionary { 'filename':string (relative path within the RG), 'basename':string (only filename and extension), 'compressedSize':uint (bytes), 'uncompressedSize':uint (bytes) }
     */
-    AngelScript::CScriptArray* findResourceFileInfo(const std::string& resource_group, const std::string& pattern, bool dirs = false);
+    array<dictionary> findResourceFileInfo(const std::string& resource_group, const std::string& pattern, bool dirs = false);
     
 
     /**
