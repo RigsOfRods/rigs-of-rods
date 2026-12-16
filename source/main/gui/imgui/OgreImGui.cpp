@@ -96,6 +96,14 @@ void OgreImGui::AddFonts(float font_scale)
 {
     m_imgui_overlay->addFont("rigsofrods/fonts/Roboto-Medium",
         ContentManager::ResourcePack::FONTS.resource_group_name, font_scale);
+
+    // Large copy for big text (dashboard gauges): drawing the normal font scaled up looks blocky.
+    // 3x covers the biggest digits of the dashboards (speed, gear); smaller text is drawn scaled down from it.
+    // Latin-1 only, to keep the font texture small. Picked by `ImDrawList::AddText(..., font_size)` in AngelScript.
+    static const ImWchar LARGE_FONT_RANGES[] = { 0x0020, 0x00FF, 0 };
+    const float LARGE_FONT_SCALE = 3.f;
+    m_imgui_overlay->addFont("rigsofrods/fonts/Roboto-Medium",
+        ContentManager::ResourcePack::FONTS.resource_group_name, font_scale * LARGE_FONT_SCALE, LARGE_FONT_RANGES);
 }
 
 void OgreImGui::InjectMouseMoved( const OIS::MouseEvent &arg )
