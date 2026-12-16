@@ -48,7 +48,7 @@ public:
     void UpdateSimulation();
     void UpdateVisuals();
     void DiscardVisuals();
-    void ReleaseActor(ActorPtr actor); //!< Lets go of the actor if it's being dragged (it was reset, moved or deleted)
+    void ReleaseActorGrab(ActorPtr actor); //!< Lets go of the actor if it's being dragged (mouse released, actor reset, moved or deleted)
 
 protected:
 
@@ -62,7 +62,6 @@ protected:
     Ogre::Vector3 lastgrabpos;
     int lastMouseX, lastMouseY;
 
-    void releaseMousePick();
     Ogre::Ray getMouseRay();
     void reset();
 };

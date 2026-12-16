@@ -419,7 +419,7 @@ void GameContext::ModifyActor(ActorModifyRequest& rq)
         rq.amr_type == ActorModifyRequest::Type::RESTORE_SAVED ||
         rq.amr_type == ActorModifyRequest::Type::SOFT_RESPAWN)
     {
-        m_scene_mouse.ReleaseActor(actor);
+        m_scene_mouse.ReleaseActorGrab(actor);
     }
 
     if (rq.amr_type == ActorModifyRequest::Type::SOFT_RESET)
@@ -503,7 +503,7 @@ void GameContext::DeleteActor(ActorPtr actor)
         m_last_spawned_actor = nullptr;
     }
 
-    m_scene_mouse.ReleaseActor(actor);
+    m_scene_mouse.ReleaseActorGrab(actor);
 
     // Find linked actors and un-tie if tied
     for (auto actorx : m_actor_manager.GetLocalActors())
