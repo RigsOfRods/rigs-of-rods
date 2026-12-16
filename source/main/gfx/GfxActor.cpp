@@ -3307,7 +3307,10 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
         if (flare.light)
         {
             // Just in front of the lamp, independent of the camera, pointed at the ground a bit
-            flare.light->getParentSceneNode()->setPosition(mposition - 0.2f * normal);
+            const Ogre::Vector3 ref = nodes[flare.noderef].AbsPosition;
+            const Ogre::Vector3 lamp_middle = ref + flare.light_offset.x * (nodes[flare.nodex].AbsPosition - ref)
+                + flare.light_offset.y * (nodes[flare.nodey].AbsPosition - ref) + flare.light_offset.z * normal;
+            flare.light->getParentSceneNode()->setPosition(lamp_middle - 0.2f * normal);
             flare.light->getParentSceneNode()->setDirection(-normal - Ogre::Vector3(0, 0.2, 0), Ogre::Node::TS_WORLD);
             if (vlen > 500.0)
                 flare.light->setVisible(false);

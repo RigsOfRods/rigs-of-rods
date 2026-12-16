@@ -175,6 +175,7 @@ private:
     void ProcessExtCamera(RigDef::ExtCamera & def);
     void ProcessFixedNode(RigDef::Node::Ref node_ref); // 'fixes'
     void ProcessFlare2(RigDef::Flare2 & def);
+    void CreateFlareLights(); //!< One light per lamp, after all flares are known
     void CreateFlareLight(flare_t& flare, const std::string& name); //!< By flare type and gfx_flares_mode, may create nothing
     void ProcessFlare3(RigDef::Flare3 & def);
     void ProcessFlaregroupNoImport(RigDef::FlaregroupNoImport & def);

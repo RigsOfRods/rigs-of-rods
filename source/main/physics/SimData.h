@@ -615,6 +615,7 @@ struct flare_t
     float intensity;
     bool uses_inertia = false; //!< Only 'flares3'
     SimpleInertia inertia; //!< Only 'flares3'
+    Ogre::Vector3 light_offset = Ogre::Vector3::ZERO; //!< Light spot along (nodex, nodey, normal), the middle of its lamp
 };
 
 /// User input state for animated props with 'source:event'.

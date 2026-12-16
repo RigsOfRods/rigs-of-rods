@@ -162,6 +162,9 @@ void FFP_Lights(
 #endif
 				)
 {
+#if defined(OGRE_HLSL) && !defined(USE_FROXELS)
+	[unroll] // RoR: D3D11 mixed up the light arrays in the dynamic loop, headlights never lit anything
+#endif
 	for (int n = 0; n < CURRENT_LIGHT_COUNT; ++n)
 	{
 		int i = GET_LIGHT_INDEX(n);

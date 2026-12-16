@@ -2370,10 +2370,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
         }
     }
     flare.intensity = 1.f;
-    flare.light = nullptr;
-
-    if (size > 0.001 && !is_placeholder)
-        this->CreateFlareLight(flare, flare_name);
+    flare.light = nullptr; // See CreateFlareLights()
     m_actor->ar_flares.push_back(flare);
 }
 
@@ -2393,6 +2390,7 @@ void ActorSpawner::CreateFlareLight(flare_t& flare, const std::string& name)
         flare.light->setCastShadows(false);
         App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode()->attachObject(flare.light);
     };
+
     if (App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::CURR_VEHICLE_HEAD_ONLY)
     {
         if (flare.fl_type == FlareType::HEADLIGHT)
@@ -2408,7 +2406,90 @@ void ActorSpawner::CreateFlareLight(flare_t& flare, const std::string& name)
         if (flare.fl_type == FlareType::REVERSE_LIGHT)
             create_light(Ogre::ColourValue::White, 1.5f, 20.f, Ogre::Vector3(1.f, 0.f, 0.01f), 60.f, 110.f);
         else if (flare.fl_type == FlareType::BRAKE_LIGHT)
-            create_light(Ogre::ColourValue::Red, 1.f, 6.f, Ogre::Vector3(1.f, 0.3f, 0.3f), 90.f, 140.f);
+            create_light(Ogre::ColourValue::Red, 0.4f, 4.f, Ogre::Vector3(1.f, 0.5f, 0.5f), 60.f, 100.f);
+    }
+}
+
+void ActorSpawner::CreateFlareLights()
+{
+    // Flares of one type, facing the same way and chained closer than this make one lamp with one light.
+    // Some cars split a brake light into 8 flares and the shader only has 8 light slots per object.
+    const float LAMP_GAP = 0.6f;
+
+    const FlareID_t num_flares = static_cast<FlareID_t>(m_actor->ar_flares.size());
+    std::vector<Ogre::Vector3> pos(num_flares), normal(num_flares);
+    std::vector<bool> is_lit(num_flares, false);
+    for (FlareID_t i = 0; i < num_flares; ++i)
+    {
+        const flare_t& f = m_actor->ar_flares[i];
+        const FlareType t = f.fl_type;
+        is_lit[i] = f.bbs != nullptr && f.size > 0.001f && (t == FlareType::HEADLIGHT || t == FlareType::HIGH_BEAM
+            || t == FlareType::FOG_LIGHT || t == FlareType::REVERSE_LIGHT || t == FlareType::BRAKE_LIGHT);
+        if (!is_lit[i])
+        {
+            continue;
+        }
+        const Ogre::Vector3 ref = m_actor->ar_nodes[f.noderef].AbsPosition;
+        const Ogre::Vector3 x = m_actor->ar_nodes[f.nodex].AbsPosition - ref;
+        const Ogre::Vector3 y = m_actor->ar_nodes[f.nodey].AbsPosition - ref;
+        pos[i] = ref + f.offsetx * x + f.offsety * y;
+        normal[i] = y.crossProduct(x).normalisedCopy(); // Same as GfxActor::UpdateFlares()
+    }
+
+    std::vector<bool> is_grouped(num_flares, false);
+    for (FlareID_t first = 0; first < num_flares; ++first)
+    {
+        if (!is_lit[first] || is_grouped[first])
+        {
+            continue;
+        }
+
+        // Gather the lamp
+        std::vector<FlareID_t> lamp = { first };
+        is_grouped[first] = true;
+        for (size_t n = 0; n < lamp.size(); ++n)
+        {
+            for (FlareID_t k = 0; k < num_flares; ++k)
+            {
+                if (is_lit[k] && !is_grouped[k]
+                    && m_actor->ar_flares[k].fl_type == m_actor->ar_flares[first].fl_type
+                    && pos[k].squaredDistance(pos[lamp[n]]) < LAMP_GAP * LAMP_GAP
+                    && normal[k].dotProduct(normal[lamp[n]]) > 0.7f)
+                {
+                    is_grouped[k] = true;
+                    lamp.push_back(k);
+                }
+            }
+        }
+
+        Ogre::Vector3 center = Ogre::Vector3::ZERO;
+        for (FlareID_t i : lamp)
+        {
+            center += pos[i];
+        }
+        center /= static_cast<float>(lamp.size());
+
+        // The flare nearest the middle carries the light, so it moves with that part of the body
+        FlareID_t owner = first;
+        for (FlareID_t i : lamp)
+        {
+            if (pos[i].squaredDistance(center) < pos[owner].squaredDistance(center))
+            {
+                owner = i;
+            }
+        }
+
+        flare_t& flare = m_actor->ar_flares[owner];
+        flare.light_offset = Ogre::Vector3(flare.offsetx, flare.offsety, 0.f);
+        const Ogre::Vector3 ref = m_actor->ar_nodes[flare.noderef].AbsPosition;
+        Ogre::Matrix3 axes, inverse;
+        axes.FromAxes(m_actor->ar_nodes[flare.nodex].AbsPosition - ref, m_actor->ar_nodes[flare.nodey].AbsPosition - ref, normal[owner]);
+        if (axes.Inverse(inverse))
+        {
+            flare.light_offset = inverse * (center - ref);
+        }
+
+        this->CreateFlareLight(flare, this->ComposeName("Flare", owner));
     }
 }
 
@@ -6981,11 +7062,11 @@ void ActorSpawner::FinalizeGfxSetup()
             if ((-normal).dotProduct(forward) > 0.5f) // The light shines along -normal, see GfxActor::UpdateFlares()
             {
                 flare.fl_type = FlareType::HEADLIGHT;
-                if (flare.bbs && flare.size > 0.001f && !flare.light)
-                    this->CreateFlareLight(flare, this->ComposeName("Flare", flare_id));
             }
         }
     }
+
+    this->CreateFlareLights();
 }
 
 void ActorSpawner::ValidateRotator(int id, int axis1, int axis2, NodeNum_t *nodes1, NodeNum_t *nodes2)
