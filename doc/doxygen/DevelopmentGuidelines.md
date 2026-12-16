@@ -88,6 +88,16 @@ Key flows:
 - Keep refactors separate from behaviour changes, in separate commits and ideally separate PRs.
 - Read the code you replace, plus its history (`git log -S`, `git blame`), before you change it.
 
+**Commit messages**
+- Message should be self-contained, not relying on external context such as working branch/pul request/author's previous work.
+- Add a `MERGE NOTES:` paragraph to the commit message whenever the change adds or alters behaviour that content creators will notice but can't see in their files: magic constants and thresholds, heuristics, new limits, changed defaults.
+  Example: `MERGE NOTES: 'flares[2/3]': introduces a magic lightsource-merge threshold distance '0.6' to avoid clogging shader params`.
+  These notes are how we find what to document for modders, or what to amend later (`git log --grep="MERGE NOTES"`). Without them, modders end up reverse-engineering what the game does.
+- Whenever changing controls or settings used by players or modders (UI, cvars, fileformats, log entries), add a `User-facing changes:` section to the commit message.
+  Example: https://github.com/RigsOfRods/rigs-of-rods/pull/3466/changes/094aa6ef59867438ec0a18d04b214385f70dc0fc
+- Whenever doing any change to AngelScript bindings or includes (breaking or not), add a `AngelScript changes:` section.
+  Example: https://github.com/RigsOfRods/rigs-of-rods/pull/3466/changes/8ea5e5fad1482a2f36aea1706944d759f3287afb
+
 **Architecture**
 - Change simulation state through the message queue. Never mutate it directly from GUI, script callbacks or network threads.
 - Keep simulation code free of OGRE scene objects. Graphics read from sim buffers.
@@ -101,7 +111,7 @@ Key flows:
 # DON'T
 
 - Don't "fix" content-facing behaviour because it looks wrong. If it must change, make the new behaviour opt-in.
-- Don't stack a workaround on a workaround, and don't add magic thresholds. If the existing logic (for example beam breaking) doesn't handle a case, find out why.
+- Don't stack a workaround on a workaround, and don't add magic thresholds. If the existing logic (for example beam breaking) doesn't handle a case, find out why. If a magic number is truly unavoidable, record it in `MERGE NOTES:`.
 - Don't justify a change with a hypothetical scenario. Point to an observed case: a mod, a log, steps to reproduce.
 - Don't remove a feature you don't fully understand. That is how `sectionconfig`/`nodes2` got lost for nine years.
 - Don't write new ad-hoc parsers with `sscanf`, regexes or hand-rolled tokenizers.
