@@ -503,6 +503,7 @@ void TerrainGeometryManager::configureTerrainDefaults()
     terrainOptions->setSkirtSize           (m_spec->skirt_size);
     terrainOptions->setLightMapSize        (m_spec->lightmap_size);
     terrainOptions->setUseRayBoxDistanceCalculation(false);
+    terrainOptions->setCastsDynamicShadows(true); // Hills shade valleys, off by default in OGRE
 
     // TODO: Hydrax needed vertex compression off. Hydrax was removed - try turning it back on
     //       (check the RTSS terrain shaders, shadows and normals still look right).
