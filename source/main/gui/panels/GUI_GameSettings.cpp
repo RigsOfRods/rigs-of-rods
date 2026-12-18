@@ -454,7 +454,7 @@ void GameSettings::DrawGraphicsSettings()
 
     DrawGIntSlider(App::gfx_fps_limit,       _LC("GameSettings", "FPS limit"), 0, 240);
 
-    DrawGIntCheck(App::gfx_particles_mode,   _LC("GameSettings", "Enable particle gfx"));
+    DrawGIntCheck(App::gfx_particles_mode,   _LC("GameSettings", "Enable particle gfx (applies on next terrain load)"));
     DrawGCheckbox(App::gfx_heathaze,         _LC("GameSettings", "Heat haze behind jet/turboprop engines (applies on next terrain load)"));
     if (App::gfx_particles_mode->getInt() == 0 && App::gfx_heathaze->getBool())
     {

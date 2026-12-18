@@ -62,7 +62,11 @@ RoR::GfxActor::GfxActor(ActorPtr actor, ActorSpawner* spawner, std::string ogre_
     m_actor(actor),
     m_custom_resource_group(ogre_resource_group)
 {
-    // Setup particles
+    // Setup particles - none if particles are off: OGRE updates every particle system each frame, even an idle one
+    if (App::gfx_particles_mode->getInt() != 1)
+    {
+        return;
+    }
     m_particles_drip   = new DustPool(App::GetGfxScene()->GetSceneManager(), "tracks/Drip",   50, spawner->ComposeName("Drip"));
     m_particles_dust   = new DustPool(App::GetGfxScene()->GetSceneManager(), "tracks/Dust",   20, spawner->ComposeName("Dust"));
     m_particles_splash = new DustPool(App::GetGfxScene()->GetSceneManager(), "tracks/Splash", 20, spawner->ComposeName("Splash"));
@@ -318,12 +322,15 @@ RoR::GfxActor::~GfxActor()
     }
         try
         {
-            m_particles_drip->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_drip;
-            m_particles_dust->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_dust;
-            m_particles_splash->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_splash;
-            m_particles_ripple->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_ripple;
-            m_particles_sparks->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_sparks;
-            m_particles_clump->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_clump;
+            if (m_particles_drip != nullptr) // all pools exist or none
+            {
+                m_particles_drip->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_drip;
+                m_particles_dust->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_dust;
+                m_particles_splash->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_splash;
+                m_particles_ripple->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_ripple;
+                m_particles_sparks->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_sparks;
+                m_particles_clump->Discard(App::GetGfxScene()->GetSceneManager()); delete m_particles_clump;
+            }
         }
         catch (...)
         {
@@ -588,6 +595,11 @@ void RoR::GfxActor::UpdateVideoCameras(float dt)
 
 void RoR::GfxActor::UpdateParticles(float dt)
 {
+    if (m_particles_drip == nullptr) // all pools exist or none; none if particles were off when spawned
+    {
+        return;
+    }
+
     float water_height = 0.f; // Unused if terrain has no water
     if (App::GetGameContext()->GetTerrain()->getWater() != nullptr)
     {
