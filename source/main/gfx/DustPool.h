@@ -78,8 +78,8 @@ protected:
     };
 
     Ogre::ColourValue colours[MAX_DUSTS];
-    Ogre::ParticleSystem* pss[MAX_DUSTS];
-    Ogre::SceneNode* sns[MAX_DUSTS];
+    Ogre::ParticleSystem* m_psys = nullptr;           //!< One system for the whole pool, at the world origin
+    Ogre::ParticleEmitter* emitters[MAX_DUSTS];        //!< One emitter per slot, positioned in world space
     Ogre::SceneNode* parent_snode;
     Ogre::Vector3 positions[MAX_DUSTS];
     Ogre::Vector3 velocities[MAX_DUSTS]; //!< Velocity in wall time, ignoring the time scale.

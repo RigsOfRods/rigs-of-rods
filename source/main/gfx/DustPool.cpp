@@ -43,21 +43,35 @@ DustPool::DustPool(Ogre::SceneManager* sm, const char* dname, int dsize, const s
 {
     std::string poolname = fmt::format("DustPools/{}", custom_name.empty() ? dname : custom_name);
     parent_snode = sm->getRootSceneNode()->createChildSceneNode(poolname);
+    for (int i = 0; i < MAX_DUSTS; i++)
+    {
+        emitters[i] = nullptr;
+    }
 
+    // One particle system for the whole pool, one emitter per slot: OGRE updates and draws every particle
+    // system each frame, so one system per slot cost time even while idle.
+    m_psys = sm->createParticleSystem(poolname, dname);
+    if (m_psys == nullptr || m_psys->getNumEmitters() == 0)
+    {
+        size = 0;
+        return;
+    }
+    parent_snode->attachObject(m_psys); // at the world origin - the emitters are positioned in world space
+    m_psys->setCastShadows(false);
+    m_psys->setVisibilityFlags(RoR::DEPTHMAP_DISABLED);
+    m_psys->setBoundsAutoUpdated(true, 0.f); // the emitters move all over the map; OGRE would stop following after 10 s
+    m_psys->setParticleQuota(m_psys->getParticleQuota() * size); // the template's quota is for one emitter
+
+    // Slot 0 uses the template's emitter, the other slots get copies of it
+    emitters[0] = m_psys->getEmitter(0);
+    for (int i = 1; i < size; i++)
+    {
+        emitters[i] = m_psys->addEmitter(emitters[0]->getType());
+        emitters[0]->copyParametersTo(emitters[i]);
+    }
     for (int i = 0; i < size; i++)
     {
-        sns[i] = parent_snode->createChildSceneNode();
-        pss[i] = sm->createParticleSystem(fmt::format("{}_{}", poolname, i), dname);
-        if (pss[i])
-        {
-            sns[i]->attachObject(pss[i]);
-            pss[i]->setCastShadows(false);
-            pss[i]->setVisibilityFlags(RoR::DEPTHMAP_DISABLED);
-            if (pss[i]->getNumEmitters() > 0)
-            {
-                pss[i]->getEmitter(0)->setEnabled(false);
-            }
-        }
+        emitters[i]->setEnabled(false);
     }
 }
 
@@ -68,27 +82,24 @@ DustPool::~DustPool()
 
 void DustPool::Discard(Ogre::SceneManager* sm)
 {
-	for (int i = 0; i < size; i++)
-	{
-		sns[i]->removeAndDestroyAllChildren();
-		sm->destroySceneNode(sns[i]);
-		sns[i] = nullptr;
-
-		if (pss[i])
-		{
-			sm->destroyParticleSystem(pss[i]);
-			pss[i] = nullptr;
-		}
-	}
+    if (m_psys != nullptr)
+    {
+        sm->destroyParticleSystem(m_psys); // also destroys the emitters
+        m_psys = nullptr;
+    }
+    for (int i = 0; i < MAX_DUSTS; i++)
+    {
+        emitters[i] = nullptr;
+    }
     sm->destroySceneNode(parent_snode);
 	m_is_discarded = true;
 }
 
 void DustPool::setVisible(bool s)
 {
-    for (int i = 0; i < size; i++)
+    if (m_psys != nullptr)
     {
-        pss[i]->setVisible(s);
+        m_psys->setVisible(s);
     }
 }
 
@@ -193,10 +204,9 @@ void DustPool::allocRipple(Vector3 pos, Vector3 vel)
 
 void DustPool::AdjustDustPoolSpeedFactor(GfxActor* gfx_actor /* = nullptr */)
 {
-    // This must be done over all particle system, even those not allocated at the moment
-    for (int i = 0; i < size; i++)
+    if (m_psys != nullptr)
     {
-        App::GetGfxScene()->AdjustParticleSystemTimeFactor(pss[i], gfx_actor);
+        App::GetGfxScene()->AdjustParticleSystemTimeFactor(m_psys, gfx_actor);
     }
 }
 
@@ -204,7 +214,7 @@ void DustPool::update()
 {
     for (int i = 0; i < allocated; i++)
     {
-        ParticleEmitter* emit = pss[i]->getEmitter(0);
+        ParticleEmitter* emit = emitters[i];
         Vector3 ndir = velocities[i];
         Real vel = ndir.length();
         ColourValue col = colours[i];
@@ -219,7 +229,7 @@ void DustPool::update()
         {
             emit->setDirection(ndir);
             emit->setParticleVelocity(vel);
-            sns[i]->setPosition(positions[i]);
+            emit->setPosition(positions[i]);
         }
 
         if (types[i] == DUST_NORMAL)
@@ -286,7 +296,7 @@ void DustPool::update()
         else if (types[i] == DUST_RIPPLE)
         {
             positions[i].y = RoR::App::GetGameContext()->GetTerrain()->getWater()->GetStaticWaterHeight() - 0.02;
-            sns[i]->setPosition(positions[i]);
+            emit->setPosition(positions[i]);
 
             col.a = vel * 0.04;
             col.b = 0.9;
@@ -300,7 +310,7 @@ void DustPool::update()
     }
     for (int i = allocated; i < size; i++)
     {
-        pss[i]->getEmitter(0)->setEnabled(false);
+        emitters[i]->setEnabled(false);
     }
     allocated = 0;
 }
