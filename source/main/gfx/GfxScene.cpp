@@ -181,6 +181,10 @@ void GfxScene::UpdateHeatHaze()
 void GfxScene::CreateDustPools()
 {
     ROR_ASSERT(m_dustpools.size() == 0);
+    if (App::gfx_particles_mode->getInt() != 1)
+    {
+        return; // OGRE updates every particle system each frame, even an idle one - create none if particles are off
+    }
     m_dustpools["dust"]   = new DustPool(m_scene_manager, "tracks/Dust",   20);
     m_dustpools["clump"]  = new DustPool(m_scene_manager, "tracks/Clump",  20);
     m_dustpools["sparks"] = new DustPool(m_scene_manager, "tracks/Sparks", 10);
