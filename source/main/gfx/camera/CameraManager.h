@@ -116,6 +116,7 @@ protected:
     Ogre::Real           m_cct_dt;
     Ogre::Real           m_cct_trans_scale;
     float                m_cct_sim_speed; // TODO: duplicates `ActorManager::m_simulation_speed`
+    float                m_fov_stepspeed{0.f}; // Current FOV change speed (0.f - 1.f); applied if `gfx_fov_smoothstep` is non-zero.
     // Old `CameraBehaviorOrbit` attributes
     Ogre::Radian         m_cam_rot_x;
     Ogre::Radian         m_cam_rot_y;
