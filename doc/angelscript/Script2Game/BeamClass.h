@@ -172,6 +172,16 @@ public:
      * @return The flaps level for aircraft, from 0 (flaps up) to 5 (flaps fully down).
      */
     int getAircraftFlaps();
+
+    /**
+     * @return Angle of attack [deg] of the 5th wing (the main wing by convention); 0 without wings.
+     */
+    float getAircraftWingAOA();
+
+    /**
+     * @return Direction the vehicle is facing (from its camera reference nodes).
+     */
+    vector3 getDirection();
     
     //! @}
     
@@ -354,6 +364,116 @@ public:
     * Returns the roll node (aka 'left' node) number for the camera at the specified index.
     */
     int getCameraRollNode(int camIndex) const;
+
+    /**
+     * @return Target speed of the cruise control [m/s].
+     */
+    float getCruiseControlSpeed();
+
+    /**
+     * @return True if the speed limiter is active.
+     */
+    bool getSpeedLimiterEnabled();
+
+    /**
+     * @return Speed limit [m/s].
+     */
+    float getSpeedLimit();
+
+    /**
+     * @return Tyre pressure [psi]; -1 = no adjustable tyre pressure.
+     */
+    float getTyrePressurePsi();
+
+    /**
+     * @return Active inter-axle differential: 0 = split, 1 = open, 2 = viscous, 3 = locked; -1 = none.
+     */
+    int getAxleDiffType();
+
+    /**
+     * @return Active inter-wheel differential, same values as getAxleDiffType(); -1 = none.
+     */
+    int getWheelDiffType();
+
+    /**
+     * @return True if the vehicle has a transfer case.
+     */
+    bool hasTransferCase();
+
+    /**
+     * @return True if the transfer case is in 4WD mode.
+     */
+    bool isTransferCase4WD();
+
+    /**
+     * @return True if the transfer case is in the low range.
+     */
+    bool isTransferCaseLowRange();
+
+    /**
+     * @return True if the transfer case can switch between 2WD and 4WD.
+     */
+    bool canTransferCaseSwitch4WD();
+
+    /**
+     * @return True if the transfer case has a high and a low range.
+     */
+    bool canTransferCaseSwitchRange();
+
+    /**
+     * @return True if the command key (1 - MAX_COMMANDS) moves beams or rotators.
+     */
+    bool isCommandKeyInUse(int key);
+
+    /**
+     * @return Number of command key pairs (as shown in the vehicle info panel).
+     */
+    int getCommandKeyPairCount();
+
+    /**
+     * @return Description of the command key pair.
+     */
+    string getCommandKeyPairDescription(int index);
+
+    /**
+     * @return First command key of the pair (1 - MAX_COMMANDS), -1 if invalid.
+     */
+    int getCommandKeyPairKey1(int index);
+
+    /**
+     * @return Second command key of the pair (1 - MAX_COMMANDS), -1 if invalid.
+     */
+    int getCommandKeyPairKey2(int index);
+
+    /**
+     * @return Number of hooks.
+     */
+    int getHookCount();
+
+    /**
+     * @return Hook group as defined in the truck file; -1 = invalid index.
+     */
+    int getHookGroup(int index);
+
+    /**
+     * @return Node number of the hook (use with `getNodePosition()` or for 'hook_mousenode' of MSG_SIM_ACTOR_LINKING_REQUESTED); -1 = invalid index.
+     */
+    int getHookNode(int index);
+
+    /**
+     * @return 0 = unlocked, 1 = prelock, 2 = locked; -1 = invalid index.
+     */
+    int getHookLockState(int index);
+
+    /**
+     * @return Name of the vehicle the hook is locked to, or an empty string.
+     */
+    string getHookLockedActorName(int index);
+
+    /**
+     * @return State of a toggle-prop (animation with event lock) bound to the input event: -1 = none, 0 = off, 1 = on.
+     */
+    int getPropAnimKeyState(inputEvents);
     
     //! @}
 
@@ -523,6 +643,41 @@ public:
      * Counts flares using the given type.
      */
     int countFlaresByType(FlareType);
+
+    /**
+     * @return True if the side lights are on.
+     */
+    bool getSideLightsVisible();
+
+    /**
+     * Switches the side lights.
+     */
+    void setSideLightsVisible(bool);
+
+    /**
+     * @return True if the headlights are on.
+     */
+    bool getHeadlightsVisible();
+
+    /**
+     * Switches the headlights.
+     */
+    void setHeadlightsVisible(bool);
+
+    /**
+     * @return True if the high beams are on.
+     */
+    bool getHighBeamsVisible();
+
+    /**
+     * @return True if the fog lights are on.
+     */
+    bool getFogLightsVisible();
+
+    /**
+     * @return Number of beacon props.
+     */
+    int countBeaconProps();
     
     //! @}
     
