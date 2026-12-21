@@ -262,6 +262,7 @@ CVar* gfx_fov_external;
 CVar* gfx_fov_external_default;
 CVar* gfx_fov_internal;
 CVar* gfx_fov_internal_default;
+CVar* gfx_fov_smoothstep;
 CVar* gfx_static_cam_fov_exp;
 CVar* gfx_fixed_cam_tracking;
 CVar* gfx_fps_limit;

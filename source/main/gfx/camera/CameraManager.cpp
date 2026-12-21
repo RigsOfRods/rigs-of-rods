@@ -183,6 +183,30 @@ bool CameraManager::EvaluateSwitchBehavior()
     }
 }
 
+void CameraManager::SwitchDirectlyToBehavior(CameraBehaviors new_behavior, int index)
+{
+    // Not all behaviors are the same; some are 'toggled' and some 'cycled'.
+    // * Cycled (see `EV_COMMON_CAMERA_BEHAVIOR_CYCLE`): Character, Static, Vehicle, Vehicle Spline ~ can be changed freely via `switchBehavior()`
+    // * Toggled (see `EV_COMMON_CAMERA_BEHAVIOR_TOGGLE`): Free, Fixed ~ must be changed via `ToggleCameraBehavior()` to keep history for hotkeys.
+    // --------------------------------------------------------------------------------------------------
+
+    switch (new_behavior)
+    {
+    case CameraManager::CAMERA_BEHAVIOR_FREE:
+    case CameraManager::CAMERA_BEHAVIOR_FIXED:
+        this->ToggleCameraBehavior(new_behavior);
+        break;
+
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM:
+        this->switchBehavior(new_behavior);
+        break;
+
+    default:
+        this->switchBehavior(new_behavior);
+        break;
+    }
+}
+
 void CameraManager::UpdateCurrentBehavior()
 {
     switch(m_current_behavior)
@@ -290,18 +314,38 @@ void CameraManager::UpdateInputEvents(float dt) // Called every frame
     }
 
     // camera FOV settings
+    float FOV_SMOOTHSTEP_ACCEL = 1.f;
     if (this->GetCurrentBehavior() != CameraManager::CAMERA_BEHAVIOR_STATIC) // the static camera has its own fov logic
     {
         CVar* cvar_fov = ((this->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM))
             ? App::gfx_fov_internal : App::gfx_fov_external;
 
-        int modifier = 0;
-        modifier = (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_FOV_LESS, 0.1f)) ? -1 : 0;
-        modifier += (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_FOV_MORE, 0.1f)) ?  1 : 0;
-        int fov = -1;
+        const bool fov_less = App::GetInputEngine()->getEventBoolValue(EV_COMMON_FOV_LESS);
+        const bool fov_more = App::GetInputEngine()->getEventBoolValue(EV_COMMON_FOV_MORE);
+        float modifier = 0;
+        if (App::gfx_fov_smoothstep->getFloat() > 0.f)
+        {
+            if (fov_less != fov_more)
+            {
+                m_fov_stepspeed = std::min(m_fov_stepspeed + (FOV_SMOOTHSTEP_ACCEL * dt), 1.f);
+            }
+            else
+            {
+                m_fov_stepspeed = std::max(m_fov_stepspeed - (FOV_SMOOTHSTEP_ACCEL * dt), 0.f);
+            }
+            modifier = (fov_less && !fov_more) ? -1 : (fov_more && !fov_less) ? 1 : 0;
+            modifier *= m_fov_stepspeed * App::gfx_fov_smoothstep->getFloat() * dt;
+        }
+        else
+        {
+            modifier = (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_FOV_LESS, 0.1f)) ? -1 : 0;
+            modifier += (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_FOV_MORE, 0.1f)) ?  1 : 0;
+        }
+
+        float fov = -1;
         if (modifier != 0)
         {
-            fov = cvar_fov->getInt() + modifier;
+            fov = cvar_fov->getFloat() + modifier;
             if (fov >= 10 && fov <= 160)
             {
                 cvar_fov->setVal(fov);
@@ -315,13 +359,12 @@ void CameraManager::UpdateInputEvents(float dt) // Called every frame
         {
             CVar* cvar_fov_default = ((this->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM))
                 ? App::gfx_fov_internal_default : App::gfx_fov_external_default;
-            cvar_fov->setVal(cvar_fov_default->getInt());
+            cvar_fov->setVal(cvar_fov_default->getFloat());
         }
 
         if (fov != -1)
         {
-            Str<100> msg; msg << _L("FOV: ") << fov;
-            App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, msg.ToCStr());
+            App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, fmt::format("{} {:.2f}", _L("FOV: "), fov));
         }
     }
 }
@@ -1385,4 +1428,21 @@ void CameraManager::CameraBehaviorVehicleSplineUpdateSplineDisplay()
         m_splinecam_mo->position(position);
     }
     m_splinecam_mo->end();
+}
+
+std::string RoR::ToLocalizedString(CameraManager::CameraBehaviors behavior)
+{
+    switch (behavior)
+    {
+    case CameraManager::CAMERA_BEHAVIOR_CHARACTER:       return _LC("CameraBehavior", "Character");
+    case CameraManager::CAMERA_BEHAVIOR_STATIC:          return _LC("CameraBehavior", "Static");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE:         return _LC("CameraBehavior", "Vehicle");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_SPLINE:  return _LC("CameraBehavior", "Vehicle Spline");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM: return _LC("CameraBehavior", "Vehicle CineCam");
+    case CameraManager::CAMERA_BEHAVIOR_FREE:            return _LC("CameraBehavior", "Free");
+    case CameraManager::CAMERA_BEHAVIOR_FIXED:           return _LC("CameraBehavior", "Fixed");
+    case CameraManager::CAMERA_BEHAVIOR_ISOMETRIC:       return _LC("CameraBehavior", "Isometric");
+    case CameraManager::CAMERA_BEHAVIOR_INVALID:         return _LC("CameraBehavior", "Invalid");
+    default:                                             return "";
+    }
 }
