@@ -470,12 +470,6 @@ void TerrainEditorObjectRefreshActorVisual(TerrainEditorObjectPtr obj)
         req->amr_softrespawn_rotation = TObjParser::CalcRotation(obj->rotation, rot_yxz);
         App::GetGameContext()->PushMessage(Message(MSG_SIM_MODIFY_ACTOR_REQUESTED, (void*)req));
         req = nullptr;
-
-        ActorModifyRequest* fxreq = new ActorModifyRequest();
-        fxreq->amr_type = ActorModifyRequest::Type::REFRESH_VISUALS;
-        fxreq->amr_actor = actor->ar_instance_id;
-        App::GetGameContext()->PushMessage(Message(MSG_SIM_MODIFY_ACTOR_REQUESTED, (void*)fxreq));
-        fxreq = nullptr;
     }
 }
 

@@ -359,20 +359,21 @@ void GfxScene::UpdateScene(float dt)
     }
 
     // Actors - update misc visuals
+    for (GfxActor* gfx_actor: m_live_gfx_actors)
+    {
+        float dt_actor = (!gfx_actor->GetSimDataBuffer().simbuf_physics_paused) ? dt : 0.f;
+        gfx_actor->UpdateRods();
+        gfx_actor->UpdateCabMesh();
+        gfx_actor->UpdateWingMeshes();
+        gfx_actor->UpdateAirbrakes();
+        gfx_actor->UpdateCParticles();
+        gfx_actor->UpdateExhausts();
+        gfx_actor->UpdateAeroEngines();
+        gfx_actor->UpdatePropAnimations(dt_actor);
+    }
     for (GfxActor* gfx_actor: m_all_gfx_actors)
     {
         float dt_actor = (!gfx_actor->GetSimDataBuffer().simbuf_physics_paused) ? dt : 0.f;
-        if (gfx_actor->IsActorLive())
-        {
-            gfx_actor->UpdateRods();
-            gfx_actor->UpdateCabMesh();
-            gfx_actor->UpdateWingMeshes();
-            gfx_actor->UpdateAirbrakes();
-            gfx_actor->UpdateCParticles();
-            gfx_actor->UpdateExhausts();
-            gfx_actor->UpdateAeroEngines();
-            gfx_actor->UpdatePropAnimations(dt_actor);
-        }
         // Beacon flares must always be updated
         gfx_actor->UpdateProps(dt_actor, (gfx_actor == player_gfx_actor));
         // Blinkers (turn signals) must always be updated
@@ -451,11 +452,11 @@ void GfxScene::BufferSimulationData()
     m_live_gfx_actors.clear();
     for (GfxActor* a: m_all_gfx_actors)
     {
-        if (a->IsActorLive() || !a->IsActorInitialized())
+        if (a->IsActorLive() || a->GetActor()->ar_gfx_dirty)
         {
             a->UpdateSimDataBuffer();
             m_live_gfx_actors.push_back(a);
-            a->InitializeActor();
+            a->GetActor()->ar_gfx_dirty = false;
         }
     }
 
@@ -472,27 +473,6 @@ void GfxScene::RemoveGfxActor(RoR::GfxActor* remove_me)
     {
         m_all_gfx_actors.erase(itor, m_all_gfx_actors.end());
     }
-}
-
-void GfxScene::ForceUpdateSingleGfxActor(RoR::GfxActor* gfx_actor)
-{
-    // Do the work `UpdateScene()` would, but for a single actor.
-    // Needed for i.e. terrain editor mode.
-    // ------------------------------------------------------
-
-    // Start threaded stuff
-    gfx_actor->UpdateFlexbodies(); // Push flexbody tasks to threadpool
-    gfx_actor->UpdateWheelVisuals(); // Push flexwheel tasks to threadpool
-
-    // Do sync stuff
-    gfx_actor->UpdateRods();
-    gfx_actor->UpdateCabMesh();
-    gfx_actor->UpdateWingMeshes();
-    gfx_actor->UpdateAirbrakes();
-
-    // Finish threaded stuff
-    gfx_actor->FinishWheelUpdates();
-    gfx_actor->FinishFlexbodyTasks();
 }
 
 void GfxScene::RegisterGfxCharacter(RoR::GfxCharacter* gfx_character)
