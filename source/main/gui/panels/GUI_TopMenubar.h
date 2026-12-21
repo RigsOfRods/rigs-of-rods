@@ -55,6 +55,7 @@ public:
     const ImVec4  RED_TEXT              = ImVec4(1.00f, 0.00f, 0.00f, 1.f);
     const ImVec2  MENU_HOVERBOX_PADDING = ImVec2(1.5625f, 0.625f); //!< Relative to font size
     const int     TUNING_SUBJECTID_USE_NAME = -2;
+    const float   SETTINGS_ITEMWIDTH    = 7.8125f; //!< Relative to font size
 
     enum class TopMenu { TOPMENU_NONE, TOPMENU_SIM, TOPMENU_ACTORS, TOPMENU_SAVEGAMES, TOPMENU_SETTINGS, TOPMENU_TOOLS, TOPMENU_AI, TOPMENU_TUNING };
     enum class StateBox { STATEBOX_NONE, STATEBOX_REPLAY, STATEBOX_RACE, STATEBOX_LIVE_REPAIR, STATEBOX_QUICK_REPAIR, STATEBOX_IMPORT_TERRAIN, STATEBOX_OVERWRITE_TERRAIN };
@@ -128,7 +129,10 @@ private:
     void DrawActorListSinglePlayer();
     void DrawMpUserToActorList(RoRnet::UserInfo &user); // Multiplayer
     void DrawSpecialStateBox(float top_offset);
-    void DrawCameraControlsBox();
+
+    // Settings menu helpers
+    void DrawCameraBehaviorSelectionBox();
+    void DrawCameraContextSensitiveBox();
 
     // Tuning menu helpers
     void DrawTuningBoxedSubjectIdInline(int subject_id);

@@ -183,6 +183,30 @@ bool CameraManager::EvaluateSwitchBehavior()
     }
 }
 
+void CameraManager::SwitchDirectlyToBehavior(CameraBehaviors new_behavior, int index)
+{
+    // Not all behaviors are the same; some are 'toggled' and some 'cycled'.
+    // * Cycled (see `EV_COMMON_CAMERA_BEHAVIOR_CYCLE`): Character, Static, Vehicle, Vehicle Spline ~ can be changed freely via `switchBehavior()`
+    // * Toggled (see `EV_COMMON_CAMERA_BEHAVIOR_TOGGLE`): Free, Fixed ~ must be changed via `ToggleCameraBehavior()` to keep history for hotkeys.
+    // --------------------------------------------------------------------------------------------------
+
+    switch (new_behavior)
+    {
+    case CameraManager::CAMERA_BEHAVIOR_FREE:
+    case CameraManager::CAMERA_BEHAVIOR_FIXED:
+        this->ToggleCameraBehavior(new_behavior);
+        break;
+
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM:
+        this->switchBehavior(new_behavior);
+        break;
+
+    default:
+        this->switchBehavior(new_behavior);
+        break;
+    }
+}
+
 void CameraManager::UpdateCurrentBehavior()
 {
     switch(m_current_behavior)
@@ -1385,4 +1409,21 @@ void CameraManager::CameraBehaviorVehicleSplineUpdateSplineDisplay()
         m_splinecam_mo->position(position);
     }
     m_splinecam_mo->end();
+}
+
+std::string RoR::ToLocalizedString(CameraManager::CameraBehaviors behavior)
+{
+    switch (behavior)
+    {
+    case CameraManager::CAMERA_BEHAVIOR_CHARACTER:       return _LC("CameraBehavior", "Character");
+    case CameraManager::CAMERA_BEHAVIOR_STATIC:          return _LC("CameraBehavior", "Static");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE:         return _LC("CameraBehavior", "Vehicle");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_SPLINE:  return _LC("CameraBehavior", "Vehicle Spline");
+    case CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM: return _LC("CameraBehavior", "Vehicle CineCam");
+    case CameraManager::CAMERA_BEHAVIOR_FREE:            return _LC("CameraBehavior", "Free");
+    case CameraManager::CAMERA_BEHAVIOR_FIXED:           return _LC("CameraBehavior", "Fixed");
+    case CameraManager::CAMERA_BEHAVIOR_ISOMETRIC:       return _LC("CameraBehavior", "Isometric");
+    case CameraManager::CAMERA_BEHAVIOR_INVALID:         return _LC("CameraBehavior", "Invalid");
+    default:                                             return "";
+    }
 }

@@ -78,6 +78,7 @@ public:
 
     void switchToNextBehavior();
     bool EvaluateSwitchBehavior();
+    void SwitchDirectlyToBehavior(CameraBehaviors new_behavior, int index = -1);
 
 protected:
 
@@ -151,5 +152,7 @@ protected:
 
 /// @} // addtogroup Camera
 /// @} // addtogroup Gfx
+
+std::string ToLocalizedString(CameraManager::CameraBehaviors behavior);
 
 } // namespace RoR
