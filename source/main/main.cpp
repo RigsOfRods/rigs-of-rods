@@ -105,6 +105,7 @@ int main(int argc, char *argv[])
         App::sys_cache_dir     ->setStr(PathCombine(App::sys_user_dir->getStr(), "cache"));
         App::sys_thumbnails_dir->setStr(PathCombine(App::sys_user_dir->getStr(), "thumbnails"));
         App::sys_savegames_dir ->setStr(PathCombine(App::sys_user_dir->getStr(), "savegames"));
+        App::sys_persistence_dir->setStr(PathCombine(App::sys_user_dir->getStr(), "persistence"));
         App::sys_screenshot_dir->setStr(PathCombine(App::sys_user_dir->getStr(), "screenshots"));
         App::sys_scripts_dir   ->setStr(PathCombine(App::sys_user_dir->getStr(), "scripts"));
         App::sys_server_scripts_dir->setStr(PathCombine(App::sys_user_dir->getStr(), "server_scripts"));
@@ -188,6 +189,7 @@ int main(int argc, char *argv[])
 #endif // NOLANG
         App::GetConsole()->regBuiltinCommands(); // Call after localization had been set up
 
+        CreateFolder(App::sys_persistence_dir->getStr()); // Must exist before its resource group is set up
         App::GetContentManager()->InitContentManager();
 
         // Set up rendering

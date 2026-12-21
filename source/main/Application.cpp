@@ -176,6 +176,7 @@ CVar* sys_logs_dir;
 CVar* sys_resources_dir;
 CVar* sys_profiler_dir;
 CVar* sys_savegames_dir;
+CVar* sys_persistence_dir;
 CVar* sys_screenshot_dir;
 CVar* sys_scripts_dir;
 CVar* sys_server_scripts_dir;
