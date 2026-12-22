@@ -5867,6 +5867,10 @@ void ActorSpawner::CreateBeamVisuals(beam_t & beam, int beam_index, bool visible
     try
     {
         Ogre::MaterialPtr mat = this->FindOrCreateCustomizedMaterial(material_name, m_custom_resource_group);
+        if (!mat)
+        {
+            mat = Ogre::MaterialManager::getSingleton().getDefaultMaterial(); // Already reported
+        }
 
         // One batched mesh per material (see `GfxActor::UpdateRods()`)
         auto& batches = m_actor->m_gfx_actor->m_rod_batches;
