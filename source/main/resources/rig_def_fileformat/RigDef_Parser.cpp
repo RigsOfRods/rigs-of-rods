@@ -3256,7 +3256,8 @@ WingControlSurface Parser::GetArgWingSurface(int index)
             return WingControlSurface(c);
 
         default:
-            fmt::format("invalid WingControlSurface '{}', falling back to 'n' (none)", c);
+            this->LogMessage(Console::CONSOLE_SYSTEM_WARNING,
+                fmt::format("invalid WingControlSurface '{}', falling back to 'n' (none)", c));
             return WingControlSurface::n_NONE;
     }
 }
@@ -3534,7 +3535,8 @@ EngineType Parser::GetArgEngineType(int index)
             return EngineType(c);
 
         default:
-            fmt::format("invalid EngineType '{}', falling back to 't' (truck)", c);
+            this->LogMessage(Console::CONSOLE_SYSTEM_WARNING,
+                fmt::format("invalid EngineType '{}', falling back to 't' (truck)", c));
             return EngineType::t_TRUCK;
     }
 }
