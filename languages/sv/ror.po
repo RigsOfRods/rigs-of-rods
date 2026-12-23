@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Rigs of Rods\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 13:44+0200\n"
-"PO-Revision-Date: 2026-11-17 01:51+0000\n"
+"PO-Revision-Date: 2026-12-24 05:51+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/rigs-of-rods/"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: AppContext.cpp:258 AppContext.cpp:280 AppContext.cpp:499 AppContext.cpp:517
 #: AppContext.cpp:568 AppContext.cpp:582 AppContext.cpp:593
@@ -634,7 +634,7 @@ msgstr "Hämtar nodens position"
 #: gui/panels/GUI_AngelScriptExamples.cpp:65
 msgctxt "Console"
 msgid ""
-msgstr ""
+msgstr "Edgar"
 
 #: gui/panels/GUI_CollisionsDebug.cpp:49
 msgctxt "About"
@@ -3949,7 +3949,7 @@ msgstr "Total massa: "
 #: gui/panels/GUI_VehicleInfoTPanel.cpp:548
 msgctxt "SimActorStats"
 msgid ""
-msgstr ""
+msgstr "Translators: Edgar <Edgar@AnotherFoxGuy.com>, 2026."
 
 #: gui/panels/GUI_VehicleInfoTPanel.cpp:486
 msgctxt "SimActorStats"
