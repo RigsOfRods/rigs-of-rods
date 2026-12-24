@@ -25,6 +25,7 @@
 #include "GUIManager.h"
 #include "GUIUtils.h"
 #include "Language.h"
+#include "PlatformUtils.h"
 #include "SoundManager.h"
 
 #ifdef USE_OPENAL
@@ -167,6 +168,25 @@ void GameSettings::DrawRenderSystemSettings()
     if (ImGui::Combo(_LC ("GameSettings", "Render System"), &render_id, render_system_names.c_str()))
     {
         App::app_rendersys_override->setStr(render_systems[render_id]->getName());
+    }
+
+    // DirectX 9 has monitors under "Rendering Device"
+    static const std::vector<MonitorDesc> monitors = GetMonitors();
+    if (monitors.size() > 1 && rs->getName() != "Direct3D9 Rendering Subsystem")
+    {
+        std::string monitor_names = _LC("GameSettings", "Main monitor");
+        monitor_names += '\0';
+        for (size_t i = 0; i < monitors.size(); i++)
+        {
+            monitor_names += fmt::format("{}: {} x {}", i + 1, monitors[i].res_x, monitors[i].res_y) + '\0';
+        }
+        int monitor_id = App::app_monitor->getInt();
+        if (monitor_id < 0 || monitor_id > static_cast<int>(monitors.size()))
+            monitor_id = 0;
+        if (ImGui::Combo(_LC("GameSettings", "Monitor"), &monitor_id, monitor_names.c_str()))
+        {
+            App::app_monitor->setVal(monitor_id);
+        }
     }
 
     const auto config_options = ogre_root->getRenderSystem()->getConfigOptions();

@@ -87,6 +87,7 @@ CVar* app_async_physics;
 CVar* app_num_workers;
 CVar* app_screenshot_format;
 CVar* app_rendersys_override;
+CVar* app_monitor;
 CVar* app_extra_mod_path;
 CVar* app_force_cache_purge;
 CVar* app_force_cache_update;

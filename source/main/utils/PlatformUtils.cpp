@@ -160,6 +160,34 @@ void OpenUrlInDefaultBrowser(std::string const& url)
     ::ShellExecute(0, 0, url.c_str(), 0, 0 , SW_SHOW );
 }
 
+static BOOL CALLBACK MSW_MonitorEnumProc(HMONITOR monitor, HDC, LPRECT, LPARAM user_data)
+{
+    MONITORINFOEXA info = {};
+    info.cbSize = sizeof(info);
+    DEVMODEA mode = {};
+    mode.dmSize = sizeof(mode);
+    if (GetMonitorInfoA(monitor, &info) && EnumDisplaySettingsA(info.szDevice, ENUM_CURRENT_SETTINGS, &mode))
+    {
+        MonitorDesc desc;
+        desc.left    = info.rcWork.left;
+        desc.top     = info.rcWork.top;
+        desc.width   = info.rcWork.right - info.rcWork.left;
+        desc.height  = info.rcWork.bottom - info.rcWork.top;
+        desc.res_x   = static_cast<int>(mode.dmPelsWidth);
+        desc.res_y   = static_cast<int>(mode.dmPelsHeight);
+        desc.is_main = (info.dwFlags & MONITORINFOF_PRIMARY) != 0;
+        reinterpret_cast<std::vector<MonitorDesc>*>(user_data)->push_back(desc);
+    }
+    return TRUE; // Continue with the next monitor
+}
+
+std::vector<MonitorDesc> GetMonitors()
+{
+    std::vector<MonitorDesc> monitors;
+    EnumDisplayMonitors(nullptr, nullptr, MSW_MonitorEnumProc, reinterpret_cast<LPARAM>(&monitors));
+    return monitors;
+}
+
 #else
 
 // -------------------------- File/path utils for Linux/*nix --------------------------
@@ -226,6 +254,11 @@ void OpenUrlInDefaultBrowser(std::string const& url)
     std::string buf = "xdg-open " + url;
 #endif
     ::system(buf.c_str());
+}
+
+std::vector<MonitorDesc> GetMonitors()
+{
+    return {};
 }
 
 #endif // _MSC_VER

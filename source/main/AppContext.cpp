@@ -342,12 +342,26 @@ bool AppContext::SetUpRendering()
     miscParams["border"] = "fixed";
     }
 #if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
-    const auto rd = ropts["Rendering Device"];
-    const auto it = std::find(rd.possibleValues.begin(), rd.possibleValues.end(), rd.currentValue);
-    const int idx = std::distance(rd.possibleValues.begin(), it);
-    miscParams["monitorIndex"] = Ogre::StringConverter::toString(idx);
     miscParams["windowProc"] = Ogre::StringConverter::toString((size_t)OgreBites::WindowEventUtilities::_WndProc);
 #endif
+
+    // DirectX 9 picks the monitor with its "Rendering Device" option
+    std::vector<MonitorDesc> monitors;
+    if (render_sys->getName() != "Direct3D9 Rendering Subsystem")
+        monitors = GetMonitors();
+
+    // Find the monitor to use, 0 or an unplugged one means the main monitor
+    const MonitorDesc* monitor = nullptr;
+    for (size_t i = 0; i < monitors.size(); i++)
+    {
+        if (App::app_monitor->getInt() == static_cast<int>(i) + 1)
+        {
+            monitor = &monitors[i];
+            break;
+        }
+        if (monitors[i].is_main)
+            monitor = &monitors[i];
+    }
 
     // Validate rendering resolution
     Ogre::uint32 width, height;
@@ -369,6 +383,9 @@ bool AppContext::SetUpRendering()
             p_mode >> p_width;
             p_mode >> token; // 'x' as seperator between width and height
             p_mode >> p_height;
+            // The list may contain modes of other monitors
+            if (monitor && ((int)p_width > monitor->res_x || (int)p_height > monitor->res_y))
+                continue;
             if (p_width >= width && p_height >= height)
             {
                 width = p_width;
@@ -379,6 +396,13 @@ bool AppContext::SetUpRendering()
 
         LOG(fmt::format("[RoR|Startup|Rendering] WARNING - invalid 'ogre.cfg', auto-detected resolution {}x{}", width, height));
         m_ogre_root->saveConfig();
+    }
+
+    if (monitor)
+    {
+        // DirectX 11 ignores 'monitorIndex' and only goes by position
+        miscParams["left"] = Ogre::StringConverter::toString(monitor->left + std::max(0, monitor->width - (int)width) / 2);
+        miscParams["top"] = Ogre::StringConverter::toString(monitor->top + std::max(0, monitor->height - (int)height) / 2);
     }
 
     // Review render window settings
