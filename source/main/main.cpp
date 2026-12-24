@@ -175,9 +175,11 @@ int main(int argc, char *argv[])
         if (!App::diag_warning_texture->getBool())
         {
             // We overwrite the default warning texture (yellow stripes) with something unobtrusive
-            Ogre::uchar data[3] = {0};
-            Ogre::PixelBox pixels(1, 1, 1, Ogre::PF_BYTE_RGB, &data);
-            Ogre::TextureManager::getSingleton()._getWarningTexture()->getBuffer()->blitFromMemory(pixels);
+            // Must be the same size, D3D11 can't scale while copying
+            Ogre::HardwarePixelBufferSharedPtr buffer = Ogre::TextureManager::getSingleton()._getWarningTexture()->getBuffer();
+            Ogre::Image black(Ogre::PF_BYTE_RGB, buffer->getWidth(), buffer->getHeight());
+            black.setTo(Ogre::ColourValue::Black);
+            buffer->blitFromMemory(black.getPixelBox());
         }
 
         // Use 'General' group (aka RGN_DEFAULT)
