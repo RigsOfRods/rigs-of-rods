@@ -212,22 +212,25 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     auto psInTexcoord = psMain->resolveInputParameter(vsOutTexcoord);
 
     // Vertex color holds damage/wetness flags and is kept away from lighting, it's zero (undamaged, dry) without vertex colors
+    // D3D9 fits only 10 varyings, so with a reflection the flags travel in the unused W of its varyings
+    const bool pack_flags = m_is_flexbody && m_env_sampler >= 0;
     ParameterPtr psInVertexFlags, vsInVertexFlags, vsOutVertexFlags;
     if (m_is_flexbody)
-    {
         vsInVertexFlags = vsMain->resolveInputParameter(Parameter::SPC_COLOR_DIFFUSE, GCT_FLOAT4);
+    if (m_is_flexbody && !pack_flags)
+    {
         vsOutVertexFlags = vsMain->resolveOutputParameter(NICEMETAL_VERTEX_FLAGS, GCT_FLOAT4);
         psInVertexFlags = psMain->resolveInputParameter(vsOutVertexFlags);
     }
     else
     {
-        psInVertexFlags = psMain->resolveLocalParameter(GCT_FLOAT4, "nicemetalNoFlags");
+        psInVertexFlags = psMain->resolveLocalParameter(GCT_FLOAT4, "nicemetalFlags");
     }
 
     auto vstage = vsMain->getStage(FFP_VS_TEXTURING);
     if (vsInTexcoord)
         vstage.assign(vsInTexcoord, vsOutTexcoord);
-    if (m_is_flexbody)
+    if (vsOutVertexFlags)
         vstage.assign(vsInVertexFlags, vsOutVertexFlags);
 
     // World space normal and eye direction for the reflection
@@ -239,13 +242,18 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         auto worldMatrix = vsProgram->resolveParameter(GpuProgramParameters::ACT_WORLD_MATRIX);
         auto worldITMatrix = vsProgram->resolveParameter(GpuProgramParameters::ACT_INVERSE_TRANSPOSE_WORLD_MATRIX);
         auto camPosition = vsProgram->resolveParameter(GpuProgramParameters::ACT_CAMERA_POSITION);
-        auto vsOutWorldNormal = vsMain->resolveOutputParameter(NICEMETAL_WORLD_NORMAL, GCT_FLOAT3);
-        auto vsOutWorldEyeDir = vsMain->resolveOutputParameter(NICEMETAL_WORLD_EYE_DIR, GCT_FLOAT3);
+        auto vsOutWorldNormal = vsMain->resolveOutputParameter(NICEMETAL_WORLD_NORMAL, pack_flags ? GCT_FLOAT4 : GCT_FLOAT3);
+        auto vsOutWorldEyeDir = vsMain->resolveOutputParameter(NICEMETAL_WORLD_EYE_DIR, pack_flags ? GCT_FLOAT4 : GCT_FLOAT3);
 
         vsProgram->addDependency("SGXLib_NiceMetal");
         vstage.callFunction("SGX_NiceMetal_WorldSpace",
             {In(worldMatrix), In(worldITMatrix), In(camPosition).xyz(), In(vsInNormal), In(vsInPosition),
-             Out(vsOutWorldNormal), Out(vsOutWorldEyeDir)});
+             Out(vsOutWorldNormal).xyz(), Out(vsOutWorldEyeDir).xyz()});
+        if (pack_flags)
+        {
+            vstage.assign(In(vsInVertexFlags).w(), Out(vsOutWorldNormal).w()); // damaged
+            vstage.assign(In(vsInVertexFlags).z(), Out(vsOutWorldEyeDir).w()); // wet
+        }
 
         psInWorldNormal = psMain->resolveInputParameter(vsOutWorldNormal);
         psInWorldEyeDir = psMain->resolveInputParameter(vsOutWorldEyeDir);
@@ -261,8 +269,13 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     auto surface = psMain->resolveLocalParameter(GCT_FLOAT4, "nicemetalSurface");
 
     auto fstage = psMain->getStage(FFP_PS_TEXTURING + 10);
-    if (!m_is_flexbody)
+    if (!m_is_flexbody || pack_flags)
         fstage.assign(Vector4::ZERO, psInVertexFlags);
+    if (pack_flags)
+    {
+        fstage.assign(In(psInWorldNormal).w(), Out(psInVertexFlags).w());
+        fstage.assign(In(psInWorldEyeDir).w(), Out(psInVertexFlags).z());
+    }
 
     fstage.sampleTexture(diffuseSampler, psInTexcoord, diffuseSample);
     if (m_damage_sampler >= 0)
@@ -303,7 +316,7 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         else
             fstage.assign(mask, reflectMask);
 
-        fstage.callFunction("SGX_NiceMetal_Reflect", {In(psInWorldNormal), In(psInWorldEyeDir), Out(reflectDir)});
+        fstage.callFunction("SGX_NiceMetal_Reflect", {In(psInWorldNormal).xyz(), In(psInWorldEyeDir).xyz(), Out(reflectDir)});
         fstage.sampleTexture(envSampler, reflectDir, reflectionSample);
         fstage.callFunction("SGX_NiceMetal_Combine",
             {In(surface), In(mask), In(reflectMask), In(reflectionSample), InOut(outDiffuse), InOut(outSpecular)});
