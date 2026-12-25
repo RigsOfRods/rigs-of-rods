@@ -166,7 +166,11 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     auto camPos = vsMain->resolveLocalParameter(GCT_FLOAT3, "grassCamPosObj");
     auto origPosition = vsMain->resolveLocalParameter(GCT_FLOAT4, "grassOrigPosition");
     auto dist = vsMain->resolveLocalParameter(GCT_FLOAT1, "grassDist");
-    auto vsOutFade = vsMain->resolveOutputParameter(PAGED_GRASS_FADE, GCT_FLOAT1);
+    // Without fading the alpha stays 1, so it doesn't take a varying (D3D9 had none left with 4 shadow cascades and fog)
+    const bool fades = m_fade_alpha || m_blend;
+    ParameterPtr vsOutFade;
+    if (fades)
+        vsOutFade = vsMain->resolveOutputParameter(PAGED_GRASS_FADE, GCT_FLOAT1);
 
     // Before FFP_VS_TRANSFORM, so that everything else (transform, lighting, shadow receiving) uses the moved vertex
     auto stage = vsMain->getStage(FFP_VS_PRE_PROCESS + 10);
@@ -176,7 +180,7 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
 
     if (m_fade_alpha)
         stage.callFunction("SGX_Paged_GrassFadeAlpha", {In(dist), In(m_fade_range_param), Out(vsOutFade)});
-    else
+    else if (fades)
         stage.assign(1.0f, vsOutFade);
 
     if (m_sprite)
@@ -212,9 +216,12 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         stage.assign(Vector3::UNIT_Y, normal);
     }
 
-    auto psInFade = psMain->resolveInputParameter(vsOutFade);
-    auto outDiffuse = psMain->resolveOutputParameter(Parameter::SPC_COLOR_DIFFUSE);
-    psMain->getStage(FFP_PS_TEXTURING + 10).callFunction("SGX_Paged_ApplyFade", {In(psInFade), InOut(outDiffuse)});
+    if (fades)
+    {
+        auto psInFade = psMain->resolveInputParameter(vsOutFade);
+        auto outDiffuse = psMain->resolveOutputParameter(Parameter::SPC_COLOR_DIFFUSE);
+        psMain->getStage(FFP_PS_TEXTURING + 10).callFunction("SGX_Paged_ApplyFade", {In(psInFade), InOut(outDiffuse)});
+    }
 
     return true;
 }

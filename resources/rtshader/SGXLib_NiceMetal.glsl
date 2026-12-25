@@ -33,23 +33,14 @@ void SGX_NiceMetal_Mask(in vec4 specularSample,
 	     - vertexFlags.a * NICEMETAL_DAMAGE_DULL;
 }
 
-void SGX_NiceMetal_WorldSpace(in mat4 mWorld,
-                              in mat4 mWorldIT,
-                              in vec3 vCamPos,
-                              in vec3 vNormal,
-                              in vec4 vPos,
-                              out vec3 worldNormal,
-                              out vec3 worldEyeDir)
-{
-	worldNormal = mul(mWorldIT, vec4(vNormal, 0.0)).xyz;
-	worldEyeDir = mul(mWorld, vPos).xyz - vCamPos;
-}
-
-void SGX_NiceMetal_Reflect(in vec3 worldNormal,
-                           in vec3 worldEyeDir,
+// Reflected in view space and turned back to world space for the cube map, same result as doing it all in world space
+void SGX_NiceMetal_Reflect(in mat4 mInvView,
+                           in vec3 viewNormal,
+                           in vec3 viewPos,
                            out vec3 reflectDir)
 {
-	reflectDir = reflect(normalize(worldEyeDir), normalize(worldNormal));
+	vec3 viewReflect = reflect(normalize(viewPos), normalize(viewNormal));
+	reflectDir = mul(mInvView, vec4(viewReflect, 0.0)).xyz;
 	// Cube map handedness, like the original
 	reflectDir.z *= -1.0;
 }
