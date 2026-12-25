@@ -10,7 +10,7 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y libxrandr-dev libxt-dev libxaw7-dev libzzip-dev \
-            mesa-common-dev libgl1-mesa-dev libglu1-mesa-dev libfreetype6-dev nvidia-cg-dev \
+            mesa-common-dev libgl1-mesa-dev libglu1-mesa-dev libfreetype6-dev \
             libssl-dev libopenal-dev libois-dev libcurl4-openssl-dev rapidjson-dev gettext libfmt-dev
             
       - uses: actions/checkout@v7
@@ -28,12 +28,6 @@ jobs:
         run: |
           git clone --depth 1 --branch MyGUI3.4.0 https://github.com/MyGUI/mygui.git && cd mygui
           cmake -DCMAKE_BUILD_TYPE=Release -DMYGUI_BUILD_DEMOS=FALSE -DMYGUI_BUILD_TOOLS=FALSE .
-          sudo make -j 2 install 
-
-      - name: Build Caelum
-        run: |
-          git clone --depth 1 https://github.com/RigsOfRods/ogre-caelum.git && cd ogre-caelum
-          cmake -DCMAKE_BUILD_TYPE=Release -DCaelum_BUILD_SAMPLES=FALSE -DINSTALL_OGRE_PLUGIN=OFF .
           sudo make -j 2 install 
 
       - name: Build PagedGeometry

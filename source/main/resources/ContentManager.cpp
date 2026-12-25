@@ -24,16 +24,17 @@
 
 #include <Overlay/OgreOverlayManager.h>
 #include <Overlay/OgreOverlay.h>
-#include <Plugins/ParticleFX/OgreBoxEmitterFactory.h>
 
 
 #include "Application.h"
-#include "ColoredTextAreaOverlayElementFactory.h"
 #include "ErrorUtils.h"
 #include "SoundScriptManager.h"
+#include "OgreScriptCompat.h"
+#include "CgSamplerLayout.h"
 #include "SkinFileFormat.h"
 #include "Language.h"
 #include "PlatformUtils.h"
+#include "RTSSManager.h"
 
 #include "CacheSystem.h"
 
@@ -51,6 +52,7 @@
 
 #include "Utils.h"
 
+#include <OgreCodec.h>
 #include <OgreFileSystem.h>
 #include <regex>
 #include <rapidjson/stringbuffer.h>
@@ -61,87 +63,25 @@
 using namespace Ogre;
 using namespace RoR;
 
-// ================================================================================
-// Static variables
-// ================================================================================
-
-#define DECLARE_RESOURCE_PACK(_FIELD_, _NAME_, _RESOURCE_GROUP_) \
-    const ContentManager::ResourcePack ContentManager::ResourcePack::_FIELD_(_NAME_, _RESOURCE_GROUP_);
-
-DECLARE_RESOURCE_PACK( OGRE_CORE,             "OgreCore",             "OgreCoreRG");
-DECLARE_RESOURCE_PACK( WALLPAPERS,            "wallpapers",           "Wallpapers");
-DECLARE_RESOURCE_PACK( AIRFOILS,              "airfoils",             "AirfoilsRG");
-DECLARE_RESOURCE_PACK( CAELUM,                "caelum",               "CaelumRG");
-DECLARE_RESOURCE_PACK( CUBEMAPS,              "cubemaps",             "CubemapsRG");
-DECLARE_RESOURCE_PACK( DASHBOARDS,            "dashboards",           "DashboardsRG");
-DECLARE_RESOURCE_PACK( FAMICONS,              "famicons",             "FamiconsRG");
-DECLARE_RESOURCE_PACK( FLAGS,                 "flags",                "FlagsRG");
-DECLARE_RESOURCE_PACK( FONTS,                 "fonts",                "FontsRG");
-DECLARE_RESOURCE_PACK( HYDRAX,                "hydrax",               "HydraxRG");
-DECLARE_RESOURCE_PACK( ICONS,                 "icons",                "IconsRG");
-DECLARE_RESOURCE_PACK( MATERIALS,             "materials",            "MaterialsRG");
-DECLARE_RESOURCE_PACK( MESHES,                "meshes",               "MeshesRG");
-DECLARE_RESOURCE_PACK( MYGUI,                 "mygui",                "MyGuiRG");
-DECLARE_RESOURCE_PACK( OVERLAYS,              "overlays",             "OverlaysRG");
-DECLARE_RESOURCE_PACK( PAGED,                 "paged",                "PagedRG");
-DECLARE_RESOURCE_PACK( PARTICLES,             "particles",            "ParticlesRG");
-DECLARE_RESOURCE_PACK( PSSM,                  "pssm",                 "PssmRG");
-DECLARE_RESOURCE_PACK( RTSHADER,              "rtshader",             "RtShaderRG");
-DECLARE_RESOURCE_PACK( SCRIPTS,               "scripts",              "ScriptsRG");
-DECLARE_RESOURCE_PACK( SOUNDS,                "sounds",               "SoundsRG");
-DECLARE_RESOURCE_PACK( TEXTURES,              "textures",             "TexturesRG");
-DECLARE_RESOURCE_PACK( SKYX,                  "SkyX",                 "SkyXRG");
-
-// ================================================================================
-// Functions
-// ================================================================================
-
-void ContentManager::AddResourcePack(ResourcePack const& resource_pack, std::string const& override_rgn)
+void ContentManager::AddResourcePack(std::string const& resource_pack, std::string const& override_rgn)
 {
-    Ogre::ResourceGroupManager& rgm = Ogre::ResourceGroupManager::getSingleton();
+    Ogre::String rg_name = (override_rgn != "")
+        ? override_rgn
+        : Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME;
 
-    Ogre::String rg_name;
-    if (!override_rgn.empty()) // Custom RG defined?
-    {
-        rg_name = override_rgn;
-    }
-    else // Use default RG
-    {
-        if (rgm.resourceGroupExists(resource_pack.resource_group_name)) // Already loaded?
-        {
-            return; // Nothing to do, nothing to report
-        }
-        rg_name = resource_pack.resource_group_name;
-    }
-
-    std::stringstream log_msg;
-    log_msg << "[RoR|ContentManager] Loading resource pack \"" << resource_pack.name << "\" to group \"" << rg_name << "\"";
-    std::string dir_path = PathCombine(App::sys_resources_dir->getStr(), resource_pack.name);
-    std::string zip_path = dir_path + ".zip";
+    const std::string dir_path = PathCombine(App::sys_resources_dir->getStr(), resource_pack);
+    const std::string zip_path = dir_path + ".zip";
     if (FileExists(zip_path))
     {
-        log_msg << " (ZIP archive)";
-        LOG(log_msg.str());
-        rgm.addResourceLocation(zip_path, "Zip", rg_name);
+        Ogre::ResourceGroupManager::getSingleton().addResourceLocation(zip_path, "Zip", rg_name);
+    }
+    else if (FolderExists(dir_path))
+    {
+        Ogre::ResourceGroupManager::getSingleton().addResourceLocation(dir_path, "FileSystem", rg_name);
     }
     else
     {
-        if (FolderExists(dir_path))
-        {
-            log_msg << " (directory)";
-            LOG(log_msg.str());
-            rgm.addResourceLocation(dir_path, "FileSystem", rg_name);
-        }
-        else
-        {
-            log_msg << " failed, data not found.";
-            throw std::runtime_error(log_msg.str());
-        }
-    }
-
-    if (override_rgn.empty()) // Only init the default RG
-    {
-        rgm.initialiseResourceGroup(rg_name);
+        throw std::runtime_error(fmt::format("[RoR|ContentManager] Loading resource pack '{}' failed, data not found (neither ZIP nor directory).", resource_pack));
     }
 }
 
@@ -152,7 +92,8 @@ void ContentManager::InitContentManager()
     ResourceGroupManager::getSingleton().addResourceLocation(
         App::sys_savegames_dir->getStr(), "FileSystem", RGN_SAVEGAMES, /*recursive=*/false, /*readOnly=*/false);
     ResourceGroupManager::getSingleton().addResourceLocation(
-        App::sys_scripts_dir->getStr(), "FileSystem", RGN_SCRIPTS, /*recursive:*/false, /*readonly:*/false);
+        App::sys_scripts_dir->getStr(), "FileSystem", RGN_USER_SCRIPTS, /*recursive:*/false, /*readonly:*/false);
+    this->AddResourcePack("scripts", RGN_GAME_SCRIPTS);
     ResourceGroupManager::getSingleton().addResourceLocation(
         App::sys_logs_dir->getStr(), "FileSystem", RGN_LOGS, /*recursive:*/false, /*readonly:*/false);
 
@@ -173,12 +114,6 @@ void ContentManager::InitContentManager()
 
     Ogre::ScriptCompilerManager::getSingleton().setListener(this);
 
-    // Initialize "managed materials" first
-    //   These are base materials referenced by user content
-    //   They must be initialized before any content is loaded,
-    //   otherwise material links are unresolved and loading ends with an exception
-    this->InitManagedMaterials(RGN_MANAGED_MATS);
-
     // set listener if none has already been set
     if (!Ogre::ResourceGroupManager::getSingleton().getLoadingListener())
         Ogre::ResourceGroupManager::getSingleton().setLoadingListener(this);
@@ -187,8 +122,7 @@ void ContentManager::InitContentManager()
     Ogre::MovableObject::setDefaultVisibilityFlags(DEPTHMAP_ENABLED);
 
 
-    this->AddResourcePack(ResourcePack::MYGUI);
-    this->AddResourcePack(ResourcePack::DASHBOARDS);
+    this->AddResourcePack("mygui");
 
 
 #ifdef _WIN32
@@ -222,14 +156,10 @@ void ContentManager::InitContentManager()
     App::GetSoundScriptManager()->setLoadingBaseSounds(true);
 #endif // USE_OPENAL
 
-    AddResourcePack(ResourcePack::SOUNDS);
+    AddResourcePack("sounds");
 
     // streams path, to be processed later by the cache system
     LOG("RoR|ContentManager: Loading filesystems");
-
-    LOG("RoR|ContentManager: Registering colored text overlay factory");
-    ColoredTextAreaOverlayElementFactory* pCT = new ColoredTextAreaOverlayElementFactory();
-    OverlayManager::getSingleton().addOverlayElementFactory(pCT);
 
     // set default mipmap level (NB some APIs ignore this)
     if (TextureManager::getSingletonPtr())
@@ -346,6 +276,53 @@ Ogre::DataStreamPtr ContentManager::resourceLoading(const Ogre::String& name, co
 
 void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::String& group, Ogre::Resource* resource, Ogre::DataStreamPtr& dataStream)
 {
+
+    // DXT compressed DDS without mimaps (which old mods did... like Greece). AFG encountered this a long time ago.
+    // OGRE 14 only generates mipmaps for compressed textures where the render subsystem can (RSC_AUTOMIPMAP_COMPRESSED),
+    // otherwise the textures get none which results in full resolution at every distance, a grainy/shimmering mess.
+    // Older OGRE got away with it through D3DX. This costs a lot of memory btw. 
+    if (!dataStream || !Ogre::StringUtil::endsWith(name, ".dds"))
+        return;
+    Ogre::Codec* dds_codec = Ogre::Codec::getCodec("dds");
+    if (!dds_codec)
+        return;
+
+    // Only texture loads. PropertyMaps.cpp sets the flag itself for density maps and we can't reset it here.
+    if (!resource || resource->getCreator() != Ogre::TextureManager::getSingletonPtr())
+        return;
+
+    // Also DXT where the size isn't a multiple of 4. D3D11 refuses those, D3D9 was fine with them (Community Map's chainlink fence).
+    Ogre::RenderSystem* rs = Ogre::Root::getSingleton().getRenderSystem();
+    const bool check_mips = rs && !rs->getCapabilities()->hasCapability(Ogre::RSC_AUTOMIPMAP_COMPRESSED);
+    const bool check_size = rs && rs->getName() == "Direct3D11 Rendering Subsystem";
+
+    bool decode = false;
+    if (check_mips || check_size)
+    {
+        // DDS header offsets. 8 flags, 12 height, 16 width, 28 mip count, 80 pixel format flags, 84 FourCC
+        Ogre::uint8 header[88];
+        const size_t pos = dataStream->tell();
+        const size_t got = dataStream->read(header, sizeof(header));
+        dataStream->seek(pos);
+
+        auto u32 = [&header](size_t off) { Ogre::uint32 v; std::memcpy(&v, header + off, 4); return v; };
+        const Ogre::uint32 DDSD_MIPMAPCOUNT = 0x20000, DDPF_FOURCC = 0x4;
+        const bool is_dxt = got == sizeof(header) && std::memcmp(header, "DDS ", 4) == 0
+            && (u32(80) & DDPF_FOURCC) && std::memcmp(header + 84, "DXT", 3) == 0;
+        if (is_dxt && check_mips && (!(u32(8) & DDSD_MIPMAPCOUNT) || u32(28) <= 1))
+        {
+            decode = true;
+            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed without mipmaps,"
+                " decompressing it so it gets mipmaps (mod authors: save it with mipmaps)", name, group));
+        }
+        else if (is_dxt && check_size && (u32(16) % 4 != 0 || u32(12) % 4 != 0))
+        {
+            decode = true;
+            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed with a size of {}x{}, not a"
+                " multiple of 4 as D3D11 requires - decompressing it (mod authors: resize it)", name, group, u32(16), u32(12)));
+        }
+    }
+    dds_codec->setParameter("decode_enforce", decode ? "true" : "false");
 }
 
 bool ContentManager::resourceCollision(Ogre::Resource* resource, Ogre::ResourceManager* resourceManager)
@@ -360,9 +337,64 @@ bool ContentManager::resourceCollision(Ogre::Resource* resource, Ogre::ResourceM
     return false; // Instruct OGRE to drop the new resource and keep the original.
 }
 
+/// ET materials put their splat scale on Cg programs and OGRE drops those params, so grab them here for the ET rescue.
+/// Inheritance is already resolved here so derived materials (Gravel : ETTerrainMaterial) have the base passes.
+static void CollectETSplatScales(const AbstractNodeList& nodes, const std::string& material)
+{
+    for (const AbstractNodePtr& node : nodes)
+    {
+        if (node->type != ANT_OBJECT)
+            continue;
+        auto* obj = static_cast<ObjectAbstractNode*>(node.get());
+        const std::string mat = (obj->cls == "material") ? obj->name : material;
+
+        if (!mat.empty() && obj->cls == "fragment_program_ref" && obj->name.find("PSSplat") != std::string::npos)
+        {
+            Ogre::Vector2 scale(-1.f, -1.f);
+            for (const AbstractNodePtr& child : obj->children)
+            {
+                if (child->type != ANT_PROPERTY)
+                    continue;
+                auto* prop = static_cast<PropertyAbstractNode*>(child.get());
+                if (prop->name != "param_named" || prop->values.size() < 3)
+                    continue;
+                // param_named <name> <type> <value>
+                auto it = prop->values.begin();
+                const std::string name = (*it)->getValue();
+                const float value = StringConverter::parseReal((*std::next(it, 2))->getValue(), -1.f);
+                if (name == "splatScaleX") scale.x = value;
+                if (name == "splatScaleZ") scale.y = value;
+            }
+            if (scale.x > 0.f && scale.y > 0.f)
+                RTSSManager::SetETSplatScale(mat, scale);
+        }
+        CollectETSplatScales(obj->children, mat);
+    }
+}
+
+bool ContentManager::postConversion(ScriptCompiler *compiler, const AbstractNodeListPtr& nodes)
+{
+    if (nodes)
+    {
+        CollectETSplatScales(*nodes, "");
+        CgSamplerLayout::CollectPrograms(*nodes, compiler->getResourceGroup()); // OGRE drops their entry points
+    }
+
+    // old mods break with OGRE 14 reading them as the short form (see OgreScriptCompat.h)
+    std::vector<std::string> messages;
+    ApplyOgre111AnimTextureCompat(nodes, messages);
+    for (const std::string& msg : messages)
+        LOG(fmt::format("[RoR|ContentManager] Script fix (OGRE 1.11 compat): {}", msg));
+    return true; // false would skip translating the script
+}
+
 bool ContentManager::handleEvent(ScriptCompiler *compiler, ScriptCompilerEvent *evt, void *retval)
 {
-    if (evt->mType == CreateMaterialScriptCompilerEvent::eventType)
+    if (evt->mType == ProcessResourceNameScriptCompilerEvent::eventType)
+    {
+        RemoveFramePrefix(static_cast<ProcessResourceNameScriptCompilerEvent*>(evt)->mName); // See OgreScriptCompat.h
+    }
+    else if (evt->mType == CreateMaterialScriptCompilerEvent::eventType)
     {
         // Workaround for OGRE script compiler not properly checking that material name is not empty.
         // See https://github.com/RigsOfRods/rigs-of-rods/issues/2349
@@ -417,17 +449,18 @@ bool ContentManager::handleEvent(ScriptCompiler *compiler, ScriptCompilerEvent *
     return false; // Report "not handled"
 }
 
-void ContentManager::InitManagedMaterials(std::string const & rg_name)
+void ContentManager::InitBaseManagedMaterials(std::string const & rg_name)
 {
+    //   These are base materials referenced by user content
+    //   They must be initialized before any content is loaded,
+    //   otherwise material links are unresolved and loading ends with an exception
+    // ============================================================================
+
     Ogre::String managed_materials_dir = PathCombine(App::sys_resources_dir->getStr(), "managed_materials");
 
     //Dirty, needs to be improved
     if (App::gfx_shadow_type->getEnum<GfxShadowType>() == GfxShadowType::PSSM)
     {
-        if (rg_name == RGN_MANAGED_MATS) // Only load shared resources on startup
-        {
-            ResourceGroupManager::getSingleton().addResourceLocation(PathCombine(managed_materials_dir, "shadows/pssm/on/shared"), "FileSystem", rg_name);
-        }
         ResourceGroupManager::getSingleton().addResourceLocation(PathCombine(managed_materials_dir, "shadows/pssm/on"), "FileSystem", rg_name);
     }
     else
@@ -439,37 +472,17 @@ void ContentManager::InitManagedMaterials(std::string const & rg_name)
 
     // Last
     ResourceGroupManager::getSingleton().addResourceLocation(managed_materials_dir, "FileSystem", rg_name);
-
-    if (rg_name == RGN_MANAGED_MATS) // Only initialize the global resource group
-        ResourceGroupManager::getSingleton().initialiseResourceGroup(rg_name);
 }
 
-void ContentManager::LoadGameplayResources()
+void ContentManager::InitActorManagedMaterials(std::string const & rg_name)
 {
-    if (!m_base_resource_loaded)
-    {
-        this->AddResourcePack(ContentManager::ResourcePack::AIRFOILS);
-        this->AddResourcePack(ContentManager::ResourcePack::TEXTURES);
-        this->AddResourcePack(ContentManager::ResourcePack::FAMICONS);
-        this->AddResourcePack(ContentManager::ResourcePack::MATERIALS);
-        this->AddResourcePack(ContentManager::ResourcePack::MESHES);
-        this->AddResourcePack(ContentManager::ResourcePack::OVERLAYS);
-        this->AddResourcePack(ContentManager::ResourcePack::PARTICLES);
+    // Base materials for the 'managedmaterials' section of truck fileformat.
+    // Must be loaded before the actor is spawned.
+    // ======================================================================
 
-        m_base_resource_loaded = true;
-    }
+    Ogre::String managed_materials_dir = PathCombine(App::sys_resources_dir->getStr(), "managed_materials");
 
-    if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::HYDRAX)
-        this->AddResourcePack(ContentManager::ResourcePack::HYDRAX);
-
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::CAELUM)
-        this->AddResourcePack(ContentManager::ResourcePack::CAELUM);
-
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::SKYX)
-        this->AddResourcePack(ContentManager::ResourcePack::SKYX);
-
-    if (App::gfx_vegetation_mode->getEnum<GfxVegetation>() != RoR::GfxVegetation::NONE)
-        this->AddResourcePack(ContentManager::ResourcePack::PAGED);
+    ResourceGroupManager::getSingleton().addResourceLocation(PathCombine(managed_materials_dir, "vehicles"), "FileSystem", rg_name);
 }
 
 std::string ContentManager::ListAllUserContent()

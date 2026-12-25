@@ -37,6 +37,12 @@
     #include <unistd.h> // readlink()
 #endif
 
+#ifdef __APPLE__
+    #include <mach-o/dyld.h> // _NSGetExecutablePath()
+    #include <climits> // PATH_MAX
+    #include <cstdlib> // realpath()
+#endif
+
 #include <OgrePlatform.h>
 #include <OgreFileSystem.h>
 #include <string>
@@ -154,6 +160,34 @@ void OpenUrlInDefaultBrowser(std::string const& url)
     ::ShellExecute(0, 0, url.c_str(), 0, 0 , SW_SHOW );
 }
 
+static BOOL CALLBACK MSW_MonitorEnumProc(HMONITOR monitor, HDC, LPRECT, LPARAM user_data)
+{
+    MONITORINFOEXA info = {};
+    info.cbSize = sizeof(info);
+    DEVMODEA mode = {};
+    mode.dmSize = sizeof(mode);
+    if (GetMonitorInfoA(monitor, &info) && EnumDisplaySettingsA(info.szDevice, ENUM_CURRENT_SETTINGS, &mode))
+    {
+        MonitorDesc desc;
+        desc.left    = info.rcWork.left;
+        desc.top     = info.rcWork.top;
+        desc.width   = info.rcWork.right - info.rcWork.left;
+        desc.height  = info.rcWork.bottom - info.rcWork.top;
+        desc.res_x   = static_cast<int>(mode.dmPelsWidth);
+        desc.res_y   = static_cast<int>(mode.dmPelsHeight);
+        desc.is_main = (info.dwFlags & MONITORINFOF_PRIMARY) != 0;
+        reinterpret_cast<std::vector<MonitorDesc>*>(user_data)->push_back(desc);
+    }
+    return TRUE; // Continue with the next monitor
+}
+
+std::vector<MonitorDesc> GetMonitors()
+{
+    std::vector<MonitorDesc> monitors;
+    EnumDisplayMonitors(nullptr, nullptr, MSW_MonitorEnumProc, reinterpret_cast<LPARAM>(&monitors));
+    return monitors;
+}
+
 #else
 
 // -------------------------- File/path utils for Linux/*nix --------------------------
@@ -184,6 +218,21 @@ std::string GetUserHomeDirectory()
 
 std::string GetExecutablePath()
 {
+#ifdef __APPLE__
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string raw(size, 0);
+    if (_NSGetExecutablePath(&raw[0], &size) != 0)
+    {
+        return std::string();
+    }
+    char resolved[PATH_MAX];
+    if (realpath(raw.c_str(), resolved) == nullptr)
+    {
+        return std::string(raw.c_str());
+    }
+    return std::string(resolved);
+#else
     const int BUF_SIZE = 500;
     std::string buf_str(BUF_SIZE, 0);
     // Linux or POSIX assumed; http://stackoverflow.com/a/625523
@@ -194,12 +243,22 @@ std::string GetExecutablePath()
     }
 
     return std::move(buf_str);
+#endif // __APPLE__
 }
 
 void OpenUrlInDefaultBrowser(std::string const& url)
 {
+#ifdef __APPLE__
+    std::string buf = "open " + url;
+#else
     std::string buf = "xdg-open " + url;
+#endif
     ::system(buf.c_str());
+}
+
+std::vector<MonitorDesc> GetMonitors()
+{
+    return {};
 }
 
 #endif // _MSC_VER

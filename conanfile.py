@@ -19,16 +19,20 @@ class RoR(ConanFile):
         self.requires("discord-rpc/3.4.0@anotherfoxguy/stable")
         self.requires("libcurl/8.2.1")
         self.requires("fmt/12.2.0")
-        self.requires("mygui/3.4.0@anotherfoxguy/stable")
-        self.requires("ogre3d-caelum/0.6.3.1@anotherfoxguy/stable")
-        self.requires("ogre3d/1.11.6.1@anotherfoxguy/stable", force=True)
+        self.requires("mygui/3.4.3@anotherfoxguy/stable")
+        self.requires("ogre3d/14.6.3@anotherfoxguy/stable", force=True)
         self.requires("ois/1.4.1@rigsofrods/custom")
         self.requires("openal-soft/1.24.3")
         self.requires("openssl/3.6.3", force=True)
-        self.requires("rapidjson/cci.20211112", force=True)
+        self.requires("rapidjson/cci.20230929", force=True)
         self.requires("socketw/3.11.0@anotherfoxguy/stable")
 
-        self.requires("libalsa/1.2.13", override=True)
+        self.requires("jasper/4.2.4", override=True)
+        self.requires("libalsa/1.2.16.1", override=True) # Linux, openal-soft pins 1.2.10 and sdl wants the newest 1.2.x
+        self.requires("libpng/1.6.58", override=True)
+        self.requires("libwebp/1.6.0", override=True)
+        self.requires("zlib/1.3.2", override=True)
+        self.requires("zziplib/0.13.78@anotherfoxguy/stable", override=True)
 
     def generate(self):
         tc = CMakeToolchain(self)
@@ -49,3 +53,4 @@ class RoR(ConanFile):
         bindir = os.path.join(self.build_folder, "bin")
         copy(self, "*.dll", src, bindir, False)
         copy(self, "*.so*", src, bindir, False)
+        copy(self, "*.dylib", src, bindir, False)

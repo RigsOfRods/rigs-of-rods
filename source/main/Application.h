@@ -49,16 +49,19 @@
 #define RGN_CONFIG "Config"
 #define RGN_CONTENT "Content"
 #define RGN_SAVEGAMES "Savegames"
-#define RGN_MANAGED_MATS "ManagedMaterials"
 #define RGN_SCRIPTS "Scripts"
 #define RGN_SERVER_SCRIPTS "ServerScripts"
+#define RGN_GAME_SCRIPTS "Game Scripts" // For 'Script Editor' gadget to browse builtin scripts.
+#define RGN_USER_SCRIPTS "User Scripts" // For 'Script Editor' gadget to browse user-made scripts.
 #define RGN_LOGS "Logs"
+#define RGN_UI_ICONS "UI Icons"
+#define RGN_COUNTRIES "Countries"
+#define RGN_WALLPAPERS "Wallpapers"
 
 // Legacy macros
 #define TOSTRING(x)     Ogre::StringConverter::toString(x)
 #define PARSEINT(x)     Ogre::StringConverter::parseInt(x)
 #define PARSEREAL(x)    Ogre::StringConverter::parseReal(x)
-#define HydraxLOG(msg)  Ogre::LogManager::getSingleton().logMessage("[Hydrax] " + Ogre::String(msg));
 
 namespace RoR {
 
@@ -168,6 +171,7 @@ enum MsgType
     MSG_EDI_ADD_FREEBEAMGFX_REQUESTED,     //!< Payload = RoR::FreeBeamGfxRequest* (owner)
     MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED,  //!< Payload = RoR::FreeBeamGfxRequest* (owner)
     MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED,  //!< Payload = RoR::FreeBeamGfxID_t* (owner)
+    MSG_EDI_REINIT_SKY_REQUESTED,
 };
 
 const char* MsgTypeToString(MsgType type);
@@ -270,6 +274,7 @@ enum class Keyword
     SCRIPTS,
     SECTION,
     SECTIONCONFIG,
+    SET_ATTENUATION_DEFAULTS,
     SET_BEAM_DEFAULTS,
     SET_BEAM_DEFAULTS_SCALE,
     SET_COLLISION_RANGE,
@@ -410,15 +415,14 @@ enum class GfxWaterMode
     REFLECT,    //!< Reflection
     FULL_FAST,  //!< Reflection + refraction (speed optimized)
     FULL_HQ,    //!< Reflection + refraction (quality optimized)
-    HYDRAX,     //!< HydraX
 };
 std::string ToLocalizedString(GfxWaterMode e);
 
 enum class GfxSkyMode
 {
+    NONE,       //!< No sky (simple color)
     SANDSTORM,  //!< Sandstorm (fastest)
     CAELUM,     //!< Caelum (best looking, slower)
-    SKYX,       //!< SkyX (best looking, slower)
 };
 std::string ToLocalizedString(GfxSkyMode e);
 
@@ -462,6 +466,8 @@ enum VisibilityMasks
     DEPTHMAP_ENABLED  = BITMASK(1),
     DEPTHMAP_DISABLED = BITMASK(2),
     HIDE_MIRROR       = BITMASK(3),
+    NEAR_SHADOW_CASTER = BITMASK(4), //!< Use as the object's only flag: drawn in every view, but casts shadows only into the near cascades (grass) - see RTSSManager
+    MID_SHADOW_CASTER  = BITMASK(5), //!< Only flag: casts into the near and middle cascades (batched trees)
 };
 
 enum LoaderType //!< Search mode for `ModCache::Query()` & Operation mode for `GUI::MainSelector`
@@ -640,6 +646,7 @@ extern CVar* app_async_physics;
 extern CVar* app_num_workers;
 extern CVar* app_screenshot_format;
 extern CVar* app_rendersys_override;
+extern CVar* app_monitor;
 extern CVar* app_extra_mod_path;
 extern CVar* app_force_cache_purge;
 extern CVar* app_force_cache_update;
@@ -810,6 +817,8 @@ extern CVar* gfx_envmap_rate;
 extern CVar* gfx_shadow_quality;
 extern CVar* gfx_skidmarks_mode;
 extern CVar* gfx_sight_range;
+extern CVar* gfx_lod_range;
+extern CVar* gfx_static_batching;
 extern CVar* gfx_camera_height;
 extern CVar* gfx_fov_external;
 extern CVar* gfx_fov_external_default;
@@ -822,7 +831,6 @@ extern CVar* gfx_speedo_imperial;
 extern CVar* gfx_flexbody_cache;
 extern CVar* gfx_reduce_shadows;
 extern CVar* gfx_enable_rtshaders;
-extern CVar* gfx_alt_actor_materials;
 extern CVar* gfx_auto_lod;
 
 // Flexbodies

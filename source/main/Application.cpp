@@ -87,6 +87,7 @@ CVar* app_async_physics;
 CVar* app_num_workers;
 CVar* app_screenshot_format;
 CVar* app_rendersys_override;
+CVar* app_monitor;
 CVar* app_extra_mod_path;
 CVar* app_force_cache_purge;
 CVar* app_force_cache_update;
@@ -257,6 +258,8 @@ CVar* gfx_envmap_rate;
 CVar* gfx_shadow_quality;
 CVar* gfx_skidmarks_mode;
 CVar* gfx_sight_range;
+CVar* gfx_lod_range;
+CVar* gfx_static_batching;
 CVar* gfx_camera_height;
 CVar* gfx_fov_external;
 CVar* gfx_fov_external_default;
@@ -269,7 +272,6 @@ CVar* gfx_speedo_imperial;
 CVar* gfx_flexbody_cache;
 CVar* gfx_reduce_shadows;
 CVar* gfx_enable_rtshaders;
-CVar* gfx_alt_actor_materials;
 CVar* gfx_auto_lod;
 
 // Flexbodies
@@ -520,9 +522,9 @@ std::string ToLocalizedString(GfxSkyMode e)
 {
     switch (e)
     {
-    case GfxSkyMode::SANDSTORM: return _LC("GfxSkyMode", "Sandstorm (fastest)");
-    case GfxSkyMode::CAELUM:    return _LC("GfxSkyMode", "Caelum (best looking, slower)");
-    case GfxSkyMode::SKYX:      return _LC("GfxSkyMode", "SkyX (best looking, slower)");
+    case GfxSkyMode::NONE:      return _LC("GfxSkyMode", "None");
+    case GfxSkyMode::SANDSTORM: return _LC("GfxSkyMode", "Classic");
+    case GfxSkyMode::CAELUM:    return _LC("GfxSkyMode", "Caelum");
     default:                    return "";
     }
 }
@@ -560,7 +562,6 @@ std::string ToLocalizedString(GfxWaterMode e)
     case GfxWaterMode::REFLECT:   return _LC("GfxWaterMode", "Reflection");
     case GfxWaterMode::FULL_FAST: return _LC("GfxWaterMode", "Reflection + refraction (speed optimized)");
     case GfxWaterMode::FULL_HQ:   return _LC("GfxWaterMode", "Reflection + refraction (quality optimized)");
-    case GfxWaterMode::HYDRAX:    return _LC("GfxWaterMode", "HydraX");
     default:                      return "";
     }
 }
@@ -703,6 +704,7 @@ const char* MsgTypeToString(MsgType type)
     case MSG_EDI_ADD_FREEBEAMGFX_REQUESTED    : return "MSG_EDI_ADD_FREEBEAMGFX_REQUESTED";
     case MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED : return "MSG_EDI_MODIFY_FREEBEAMGFX_REQUESTED";
     case MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED : return "MSG_EDI_DELETE_FREEBEAMGFX_REQUESTED";
+    case MSG_EDI_REINIT_SKY_REQUESTED : return "MSG_EDI_REINIT_SKY_REQUESTED";
 
     default: return "";
     }
@@ -817,6 +819,7 @@ const char * KeywordToString(RigDef::Keyword keyword)
         case Keyword::SCREWPROPS:           return "screwprops";
         case Keyword::SECTION:              return "section";
         case Keyword::SECTIONCONFIG:        return "sectionconfig";
+        case Keyword::SET_ATTENUATION_DEFAULTS: return "set_attenuation_defaults";
         case Keyword::SET_BEAM_DEFAULTS:    return "set_beam_defaults";
         case Keyword::SET_BEAM_DEFAULTS_SCALE: return "set_beam_defaults_scale";
         case Keyword::SET_COLLISION_RANGE:  return "set_collision_range";

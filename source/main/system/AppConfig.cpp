@@ -73,10 +73,9 @@ const char* CONF_WATER_BASIC        = "Basic (fastest)";
 const char* CONF_WATER_REFLECT      = "Reflection";
 const char* CONF_WATER_FULL_FAST    = "Reflection + refraction (speed optimized)";
 const char* CONF_WATER_FULL_HQ      = "Reflection + refraction (quality optimized)";
-const char* CONF_WATER_HYDRAX       = "Hydrax";
 
+const char* CONF_SKY_NONE           = "None";
 const char* CONF_SKY_CAELUM         = "Caelum (best looking, slower)";
-const char* CONF_SKY_SKYX           = "SkyX (best looking, slower)";
 const char* CONF_SKY_SANDSTORM      = "Sandstorm (fastest)";
 
 const char* CONF_EFX_REVERB_ENGINE_EAXREVERB = "EAXREVERB (more realistic effects, slower)";
@@ -152,15 +151,14 @@ GfxWaterMode ParseGfxWaterMode(std::string const & s)
     if (s == CONF_WATER_REFLECT  )    { return GfxWaterMode::REFLECT   ; }
     if (s == CONF_WATER_FULL_FAST)    { return GfxWaterMode::FULL_FAST ; }
     if (s == CONF_WATER_FULL_HQ  )    { return GfxWaterMode::FULL_HQ   ; }
-    if (s == CONF_WATER_HYDRAX   )    { return GfxWaterMode::HYDRAX    ; }
     else                              { return GfxWaterMode::BASIC     ; }
 }
 
 GfxSkyMode ParseGfxSkyMode(std::string const & s)
 {
+    if (s == CONF_SKY_NONE     )      { return GfxSkyMode::NONE      ; }
     if (s == CONF_SKY_SANDSTORM)      { return GfxSkyMode::SANDSTORM ; }
     if (s == CONF_SKY_CAELUM   )      { return GfxSkyMode::CAELUM    ; }
-    if (s == CONF_SKY_SKYX     )      { return GfxSkyMode::SKYX      ; }
     else                              { return GfxSkyMode::SANDSTORM ; }
 }
 
@@ -263,7 +261,6 @@ const char* GfxWaterModeToStr(GfxWaterMode v)
     case GfxWaterMode::REFLECT  : return CONF_WATER_REFLECT;
     case GfxWaterMode::FULL_FAST: return CONF_WATER_FULL_FAST;
     case GfxWaterMode::FULL_HQ  : return CONF_WATER_FULL_HQ;
-    case GfxWaterMode::HYDRAX   : return CONF_WATER_HYDRAX;
     default                     : return "";
     }
 }
@@ -272,8 +269,8 @@ const char* GfxSkyModeToStr(GfxSkyMode v)
 {
     switch(v)
     {
+    case GfxSkyMode::NONE     : return CONF_SKY_NONE;
     case GfxSkyMode::CAELUM   : return CONF_SKY_CAELUM;
-    case GfxSkyMode::SKYX     : return CONF_SKY_SKYX;
     case GfxSkyMode::SANDSTORM: return CONF_SKY_SANDSTORM;
     default                   : return "";
     }

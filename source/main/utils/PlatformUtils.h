@@ -29,6 +29,7 @@
 
 #include <string>
 #include <ctime>
+#include <vector>
 
 namespace RoR {
 
@@ -54,6 +55,21 @@ std::string GetParentDirectory(const char* path); //!< Returns UTF-8 path withou
 std::time_t GetFileLastModifiedTime(std::string const & path);
 
 void OpenUrlInDefaultBrowser(std::string const& url);
+
+struct MonitorDesc
+{
+    int  left, top, width, height; //!< Usable area, without the taskbar
+    int  res_x, res_y;             //!< Current resolution
+    bool is_main;
+};
+
+std::vector<MonitorDesc> GetMonitors(); //!< Windows only, elsewhere returns empty list
+
+// TODO: AT SOME POINT... THIS WILL BE HANDLED BY OGRE (SDL), AND NOT US
+#ifdef __APPLE__
+void* MacOS_CreateWindow(int width_px, int height_px, const char* title); //!< Returns NSWindow*, to be passed to OGRE
+bool MacOS_PumpEvents(); //!< Dispatches pending Cocoa events
+#endif
 
 /// @} // addtogroup Application
 

@@ -35,6 +35,19 @@
 #include "ScriptEngine.h"
 #include "Terrain.h"
 
+#include <OgreDefaultHardwareBufferManager.h>
+#include <OgreMeshSerializer.h>
+
+/// Loads a mesh file through OGRE so the mesh counts as loaded and is freed on removal
+struct MeshFileLoader: public Ogre::ManualResourceLoader
+{
+    Ogre::String filename;
+    void loadResource(Ogre::Resource* res) override
+    {
+        Ogre::MeshSerializer().importMesh(Ogre::ResourceGroupManager::getSingleton().openResource(filename, res->getGroup()), static_cast<Ogre::Mesh*>(res));
+    }
+};
+
 using namespace RoR;
 
 // some gcc fixes
@@ -140,6 +153,7 @@ Collisions::Collisions(Ogre::Vector3 terrn_size):
 Collisions::~Collisions()
 {
     if (landuse) delete landuse;
+    this->freeMeshCopies();
 }
 
 int Collisions::loadDefaultModels()
@@ -1436,8 +1450,29 @@ void Collisions::createCollisionDebugVisualization(Ogre::SceneNode* root_node, O
 
 void Collisions::addCollisionMesh(Ogre::String const& srcname, Ogre::String const& meshname, Ogre::Vector3 const& pos, Ogre::Quaternion const& q, Ogre::Vector3 const& scale, ground_model_t *gm, std::vector<int> *collTris)
 {
-    Entity *ent = App::GetGfxScene()->GetSceneManager()->createEntity(meshname);
-    ent->setMaterialName("tracks/debug/collision/mesh");
+    // Temporary copy in system memory, reading GPU buffers back is very slow on legacy GL
+    static Ogre::DefaultHardwareBufferManagerBase cpu_buffers;
+    const Ogre::String group = Ogre::ResourceGroupManager::getSingleton().findGroupContainingResource(meshname);
+    Ogre::MeshPtr& mesh = m_mesh_copies[group + "/" + meshname];
+    if (!mesh)
+    {
+        MeshFileLoader loader;
+        loader.filename = meshname;
+        Ogre::MeshPtr copy = Ogre::MeshManager::getSingleton().createManual(meshname + "-collision", group, &loader);
+        copy->setHardwareBufferManager(&cpu_buffers);
+        try
+        {
+            copy->load();
+        }
+        catch (...)
+        {
+            // Remove the broken copy, or the next object using this mesh crashes
+            Ogre::MeshManager::getSingleton().remove(copy);
+            m_mesh_copies.erase(group + "/" + meshname);
+            throw;
+        }
+        mesh = copy;
+    }
 
     if (!gm)
     {
@@ -1449,7 +1484,7 @@ void Collisions::addCollisionMesh(Ogre::String const& srcname, Ogre::String cons
     Vector3* vertices;
     unsigned* indices;
 
-    getMeshInformation(ent->getMesh().get(),vertex_count,vertices,index_count,indices, pos, q, scale);
+    getMeshInformation(mesh.get(),vertex_count,vertices,index_count,indices, pos, q, scale);
 
     // Generate collision triangles
     int collision_tri_start = (int)m_collision_tris.size();
@@ -1472,13 +1507,21 @@ void Collisions::addCollisionMesh(Ogre::String const& srcname, Ogre::String cons
     rec.num_indices = index_count;
     rec.collision_tri_start = collision_tri_start;
     rec.collision_tri_count = (int)m_collision_tris.size() - collision_tri_start;
-    rec.bounding_box = ent->getMesh()->getBounds();
+    rec.bounding_box = mesh->getBounds();
     m_collision_meshes.push_back(rec);
 
     // Clean up
     delete[] vertices;
     delete[] indices;
-    App::GetGfxScene()->GetSceneManager()->destroyEntity(ent);
+}
+
+void Collisions::freeMeshCopies()
+{
+    for (auto& entry: m_mesh_copies)
+    {
+        Ogre::MeshManager::getSingleton().remove(entry.second);
+    }
+    m_mesh_copies.clear();
 }
 
 void Collisions::registerCollisionMesh(Ogre::String const& srcname, Ogre::String const& meshname, Ogre::Vector3 const& pos, AxisAlignedBox bounding_box, ground_model_t* gm, int ctri_start, int ctri_count)
@@ -1613,4 +1656,5 @@ void Collisions::getMeshInformation(Mesh* mesh,size_t &vertex_count,Ogre::Vector
 
 void Collisions::finishLoadingTerrain()
 {
+    this->freeMeshCopies();
 }

@@ -132,8 +132,9 @@ public:
     
     /**
     * Proxy to `Ogre::ResourceGroupManager::findResourceFileInfo()`, see https://ogrecave.github.io/ogre/api/1.11/class_ogre_1_1_resource_group_manager.html#a662f68163310401718d3c3981a7baec4
+    * @return Array of file info as dictionary { 'filename':string (relative path within the RG), 'basename':string (only filename and extension), 'compressedSize':uint (bytes), 'uncompressedSize':uint (bytes) }
     */
-    AngelScript::CScriptArray* findResourceFileInfo(const std::string& resource_group, const std::string& pattern, bool dirs = false);
+    array<dictionary> findResourceFileInfo(const std::string& resource_group, const std::string& pattern, bool dirs = false);
     
 
     /**
@@ -392,17 +393,34 @@ public:
 	 */
 	bool getCaelumAvailable();
     
-	/**
-	 * gets the time of the day in seconds
-	 * @return string with HH::MM::SS format
-	 */
-	string getCaelumTime();
-	
-	/**
-	 * sets the time of the day in seconds
-	 * @param value day time in seconds
-	 */
-	void setCaelumTime(float value);
+    /**
+     * gets Caelum's astronomical time in Julian days (since noon 45 B.C.)
+     */
+    double getCaelumTime();
+
+    /**
+     * sets Caelum's astronomical time in Julian days (since noon 45 B.C.)
+     */
+    void setCaelumTime(double value);
+
+    /**
+     * gets the time of the day in seconds
+     * @return string with HH::MM::SS format
+     */
+    Ogre::String getCaelumPrettyTime();
+    
+    /**
+    * Set a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    */
+    bool setCaelumParameter(const string &in section, const string &in name, 
+                                      float arg1 = 0.f, float arg2 = 0.f, float arg3 = 0.f, float arg4 = 0.f);
+
+    
+    /**
+    * Set a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    */
+    bool getCaelumParameter(const string &in section, const string &in name,
+                                      float &out arg1, float &out arg2, float &out arg3, float &out arg4);    
     
 	/**
 	 * returns the currently set upo gravity

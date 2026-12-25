@@ -30,12 +30,13 @@
 #include "GUI_LoadingWindow.h"
 #include "Terrain.h"
 #include "Terrn2FileFormat.h"
-#include "ShadowManager.h"
-#include "OgreTerrainPSSMMaterialGenerator.h"
+#include "RTSSManager.h"
 #include "OTCFileFormat.h"
 
 #include <OgreLight.h>
 #include <Terrain/OgreTerrainGroup.h>
+#include <Terrain/OgreTerrainMaterialGeneratorA.h>
+#include <OgreRTShaderSystem.h>
 
 using namespace Ogre;
 using namespace RoR;
@@ -50,8 +51,6 @@ public:
     Terrn2CustomMaterial(Ogre::String materialName, bool addNormalmap, bool cloneMaterial) 
       : m_material_name(materialName), m_add_normal_map(addNormalmap), m_clone_material(cloneMaterial)
     {
-        mProfiles.push_back(OGRE_NEW Profile(this, CUSTOM_MAT_PROFILE_NAME, "Renders RoR terrn2 with custom material"));
-        this->setActiveProfile(CUSTOM_MAT_PROFILE_NAME);
     }
 
     void setMaterialByName(const Ogre::String materialName)
@@ -60,34 +59,24 @@ public:
         this->_markChanged();
     };
 
-    class Profile : public Ogre::TerrainMaterialGenerator::Profile
+    bool               isVertexCompressionSupported () const { return false; }
+    void               setLightmapEnabled           (bool set) /*override*/ {} // OGRE 1.8 doesn't have this method
+    Ogre::MaterialPtr  generate                     (const Ogre::Terrain* terrain) override;
+    Ogre::uint8        getMaxLayers                 (const Ogre::Terrain* terrain) const override { return 0; };
+    void               updateParams                 (const Ogre::MaterialPtr& mat, const Ogre::Terrain* terrain) override {};
+    void               updateParamsForCompositeMap  (const Ogre::MaterialPtr& mat, const Ogre::Terrain* terrain) override {};
+
+    Ogre::MaterialPtr generateForCompositeMap(const Ogre::Terrain* terrain) override
     {
-    public:
-        Profile(Ogre::TerrainMaterialGenerator* parent, const Ogre::String& name, const Ogre::String& desc)
-        : Ogre::TerrainMaterialGenerator::Profile(parent, name, desc)
-        {
-        };
-        ~Profile() override {};
+        return terrain->_getCompositeMapMaterial();
+    };
 
-        bool               isVertexCompressionSupported () const { return false; }
-        void               setLightmapEnabled           (bool set) /*override*/ {} // OGRE 1.8 doesn't have this method
-        Ogre::MaterialPtr  generate                     (const Ogre::Terrain* terrain) override;
-        Ogre::uint8        getMaxLayers                 (const Ogre::Terrain* terrain) const override { return 0; };
-        void               updateParams                 (const Ogre::MaterialPtr& mat, const Ogre::Terrain* terrain) override {};
-        void               updateParamsForCompositeMap  (const Ogre::MaterialPtr& mat, const Ogre::Terrain* terrain) override {};
-
-        Ogre::MaterialPtr generateForCompositeMap(const Ogre::Terrain* terrain) override
-        {
-            return terrain->_getCompositeMapMaterial();
-        };
-
-        void requestOptions(Ogre::Terrain* terrain) override
-        {
-            terrain->_setMorphRequired(false);
-            terrain->_setNormalMapRequired(true); // enable global normal map
-            terrain->_setLightMapRequired(false);
-            terrain->_setCompositeMapRequired(false);
-        };
+    void requestOptions(Ogre::Terrain* terrain) override
+    {
+        terrain->_setMorphRequired(false);
+        terrain->_setNormalMapRequired(true); // enable global normal map
+        terrain->_setLightMapRequired(false);
+        terrain->_setCompositeMapRequired(false);
     };
 
 protected:
@@ -96,7 +85,7 @@ protected:
     bool m_add_normal_map;
 };
 
-Ogre::MaterialPtr Terrn2CustomMaterial::Profile::generate(const Ogre::Terrain* terrain)
+Ogre::MaterialPtr Terrn2CustomMaterial::generate(const Ogre::Terrain* terrain)
 {
     const Ogre::String& matName = terrain->getMaterialName();
 
@@ -104,20 +93,18 @@ Ogre::MaterialPtr Terrn2CustomMaterial::Profile::generate(const Ogre::Terrain* t
     if (mat) 
         Ogre::MaterialManager::getSingleton().remove(matName);
 
-    Terrn2CustomMaterial* parent = static_cast<Terrn2CustomMaterial*>(this->getParent());
-
     // Set Ogre material 
-    mat = Ogre::MaterialManager::getSingleton().getByName(parent->m_material_name);
+    mat = Ogre::MaterialManager::getSingleton().getByName(m_material_name);
 
     // Clone material
-    if(parent->m_clone_material)
+    if(m_clone_material)
     {
-        mat = mat->clone(matName);
-        parent->m_material_name = matName;
+        mat = RTSSManager::CloneMaterial(mat, matName);
+        m_material_name = matName;
     }
 
     // Add normalmap
-    if(parent->m_add_normal_map)
+    if(m_add_normal_map)
     {
         // Get default pass
         Ogre::Pass *p = mat->getTechnique(0)->getPass(0);
@@ -329,6 +316,23 @@ bool TerrainGeometryManager::InitTerrain(std::string otc_filename)
     App::GetGuiManager()->LoadingWindow.SetProgress(44, _L("Loading terrain pages ..."));
     m_ogre_terrain_group->loadAllTerrains(true);
 
+    // Big terrain chunks get the lights nearest the camera, like huge terrain objects (see CameraLightsListener)
+    TerrainGroup::TerrainIterator chunk_it = m_ogre_terrain_group->getTerrainIterator();
+    while (chunk_it.hasMoreElements())
+    {
+        Ogre::Terrain* page = chunk_it.getNext()->instance;
+        if (!page)
+            continue;
+        for (Ogre::Node* node : page->_getRootSceneNode()->getChildren())
+        {
+            for (Ogre::MovableObject* chunk : static_cast<Ogre::SceneNode*>(node)->getAttachedObjects())
+            {
+                if (chunk->getBoundingRadius() > GfxScene::HUGE_OBJECT_RADIUS)
+                    chunk->setListener(App::GetGfxScene()->GetCameraLightsListener());
+            }
+        }
+    }
+
     Ogre::Terrain* terrain = m_ogre_terrain_group->getTerrain(0, 0);
 
     if (terrain == nullptr)
@@ -435,10 +439,13 @@ void TerrainGeometryManager::configureTerrainDefaults()
     else
     {
         terrainOptions->setDefaultMaterialGenerator(
-            Ogre::TerrainMaterialGeneratorPtr(new Ogre::TerrainPSSMMaterialGenerator()));
+            Ogre::TerrainMaterialGeneratorPtr(new Ogre::TerrainMaterialGeneratorA()));
     }
+
     // Configure global
-    terrainOptions->setMaxPixelError(m_spec->max_pixel_error);
+    // lower pixel error = full terrain detail reaches farther
+    const float lod_range = Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f);
+    terrainOptions->setMaxPixelError(std::max(1.f, m_spec->max_pixel_error / lod_range));
 
     // Important to set these so that the terrain knows what to use for derived (non-realtime) data
     Light* light = terrainManager->getMainLight();
@@ -461,10 +468,9 @@ void TerrainGeometryManager::configureTerrainDefaults()
     defaultimp.maxBatchSize = m_spec->batch_size_max;
 
     // optimizations
-    TerrainPSSMMaterialGenerator::SM2Profile* matProfile = nullptr;
     if (custom_mat.empty())
     {
-        matProfile = static_cast<TerrainPSSMMaterialGenerator::SM2Profile*>(terrainOptions->getDefaultMaterialGenerator()->getActiveProfile());
+        TerrainMaterialGeneratorA::SM2Profile* matProfile = static_cast<TerrainMaterialGeneratorA::SM2Profile*>(terrainOptions->getDefaultMaterialGenerator()->getActiveProfile());
         if (matProfile)
         {
             matProfile->setLightmapEnabled(m_spec->lightmap_enabled);
@@ -479,31 +485,28 @@ void TerrainGeometryManager::configureTerrainDefaults()
                 matProfile->setLayerNormalMappingEnabled(m_spec->norm_map_enabled);
                 matProfile->setLayerSpecularMappingEnabled(m_spec->spec_map_enabled);
             }
-            matProfile->setLayerParallaxMappingEnabled(m_spec->parallax_enabled);
-            matProfile->setGlobalColourMapEnabled(m_spec->global_colormap_enabled);
-            matProfile->setReceiveDynamicShadowsDepth(m_spec->recv_dyn_shadows_depth);
 
-            terrainManager->getShadowManager()->updateTerrainMaterial(matProfile);
+            // OGRE turns parallax on by default and reads height from the normal map alpha, most maps have none and the texture slid around
+            matProfile->setLayerParallaxMappingEnabled(m_spec->parallax_enabled);
+
+            terrainManager->getRTSSManager()->applyToTerrain(matProfile);
         }
     }
 
+    // Enable multiple lights in RTSS Terrain.
+    // See https://ogrecave.github.io/ogre/api/13/class_ogre_1_1_r_t_shader_1_1_render_state.html#acb10ca9d88182aa3051086c5acee656f for light types 
+    if (auto* generator = dynamic_cast<TerrainMaterialGeneratorA*>(terrainOptions->getDefaultMaterialGenerator().get()))
+        generator->getMainRenderState()->setLightCount(16);
     terrainOptions->setLayerBlendMapSize   (m_spec->layer_blendmap_size);
     terrainOptions->setCompositeMapSize    (m_spec->composite_map_size);
-    terrainOptions->setCompositeMapDistance(m_spec->composite_map_distance);
+    terrainOptions->setCompositeMapDistance(m_spec->composite_map_distance * lod_range); // gfx_lod_range
     terrainOptions->setSkirtSize           (m_spec->skirt_size);
     terrainOptions->setLightMapSize        (m_spec->lightmap_size);
-
-    if (custom_mat.empty())
-    {
-        if (matProfile->getReceiveDynamicShadowsPSSM())
-        {
-            terrainOptions->setCastsDynamicShadows(true);
-        }
-    }
-
     terrainOptions->setUseRayBoxDistanceCalculation(false);
+    terrainOptions->setCastsDynamicShadows(true); // Hills shade valleys, off by default in OGRE
 
-    //TODO: Make this only when hydrax is enabled.
+    // TODO: Hydrax needed vertex compression off. Hydrax was removed - try turning it back on
+    //       (check the RTSS terrain shaders, shadows and normals still look right).
     terrainOptions->setUseVertexCompressionWhenAvailable(false);
 
     // HACK: Load the single page config now
@@ -512,6 +515,26 @@ void TerrainGeometryManager::configureTerrainDefaults()
     {
         this->SetupLayers(*m_spec->pages.begin(), nullptr);
     }
+}
+
+/// Flat normal map for terrain layers that don't have a usable one
+static const std::string& GetFlatNormalHeightTexture()
+{
+    static const std::string name = "RoR/TerrainFlatNormalHeight";
+    if (!Ogre::TextureManager::getSingleton().resourceExists(name, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME))
+    {
+        const Ogre::uint32 size = 4;
+        Ogre::TexturePtr tex = Ogre::TextureManager::getSingleton().createManual(name,
+            ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_2D, size, size, 0, Ogre::PF_BYTE_RGBA);
+        Ogre::uint8 data[size * size * 4];
+        for (Ogre::uint32 i = 0; i < size * size; i++)
+        {
+            data[i * 4 + 0] = 128; data[i * 4 + 1] = 128; data[i * 4 + 2] = 255; // straight up
+            data[i * 4 + 3] = 0;                                                  // height
+        }
+        tex->getBuffer()->blitFromMemory(Ogre::PixelBox(size, size, 1, Ogre::PF_BYTE_RGBA, data));
+    }
+    return name;
 }
 
 // if terrain is set, we operate on the already loaded terrain
@@ -529,6 +552,16 @@ void TerrainGeometryManager::SetupLayers(RoR::OTCPage& page, Ogre::Terrain *terr
 
     for (OTCLayer& layer : page.layers)
     {
+        // Some terrains use the colour texture as the normal map too (BadlandsRally). That makes the ground face away
+        // from the sun so it only gets ambient. OGRE 1.11 got away with it, use a flat normal map instead.
+        if (!layer.normalheight_filename.empty()
+            && Ogre::StringUtil::match(layer.normalheight_filename, layer.diffusespecular_filename, /*caseSensitive=*/false))
+        {
+            LOG(fmt::format("[RoR|Terrain] Layer {} uses its colour texture '{}' as normal map too, using a flat normal map instead",
+                layer_idx, layer.diffusespecular_filename));
+            layer.normalheight_filename = GetFlatNormalHeightTexture();
+        }
+
         if (!terrain)
         {
             defaultimp.layerList[layer_idx].worldSize = layer.world_size;

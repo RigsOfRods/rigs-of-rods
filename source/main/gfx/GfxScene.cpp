@@ -27,14 +27,13 @@
 #include "ApproxMath.h"
 #include "Console.h"
 #include "DustPool.h"
-#include "HydraxWater.h"
 #include "GameContext.h"
+#include "IGfxWater.h"
 #include "GUIManager.h"
 #include "GUIUtils.h"
 #include "GUI_DirectionArrow.h"
 #include "OverlayWrapper.h"
 #include "SkyManager.h"
-#include "SkyXManager.h"
 #include "TerrainGeometryManager.h"
 #include "Terrain.h"
 #include "TerrainObjectManager.h"
@@ -219,13 +218,38 @@ void GfxScene::ClearScene()
     // Recover from the wipe
     App::GetCameraManager()->ReCreateCameraNode();
     App::GetGuiManager()->DirectionArrow.CreateArrow();
+    App::GetGfxScene()->GetEnvMap().CreateSceneNodes();
     m_gfx_freebeams_grouping_node = m_scene_manager->getRootSceneNode()->createChildSceneNode("FreeBeam Visuals");
+}
+
+const Ogre::LightList* CameraLightsListener::objectQueryLights(const Ogre::MovableObject* obj)
+{
+    // TODO: This feels like more of a hack than a proper solution, but it works for now. I think.
+    // Rebuilt once per frame with shadow casters (the sun) first, then nearest to the camera
+    const unsigned long frame = Ogre::Root::getSingleton().getNextFrameNumber();
+    if (frame != m_frame)
+    {
+        m_frame = frame;
+        m_lights = App::GetGfxScene()->GetSceneManager()->_getLightsAffectingFrustum(); // terrain chunks have no manager
+        const Ogre::Vector3 cam_pos = App::GetCameraManager()->GetCameraNode()->_getDerivedPosition();
+        std::stable_sort(m_lights.begin(), m_lights.end(), [&](const Ogre::Light* a, const Ogre::Light* b)
+        {
+            if (a->getCastShadows() != b->getCastShadows())
+                return a->getCastShadows();
+            const bool a_dir = a->getType() == Ogre::Light::LT_DIRECTIONAL, b_dir = b->getType() == Ogre::Light::LT_DIRECTIONAL;
+            if (a_dir != b_dir)
+                return a_dir;
+            return a->getDerivedPosition().squaredDistance(cam_pos) < b->getDerivedPosition().squaredDistance(cam_pos);
+        });
+    }
+    return &m_lights;
 }
 
 void GfxScene::Init()
 {
     ROR_ASSERT(!m_scene_manager);
     m_scene_manager = App::GetAppContext()->GetOgreRoot()->createSceneManager();
+    Ogre::SceneManager::usePerRenderableLights(true); // Each object gets its nearest lights, not the camera's
     m_gfx_freebeams_grouping_node = m_scene_manager->getRootSceneNode()->createChildSceneNode("FreeBeam Visuals");
 
     m_skidmark_conf.LoadDefaultSkidmarkDefs();
@@ -237,6 +261,9 @@ void GfxScene::UpdateScene(float dt)
     // ================================================================================
 
     this->UpdateHeatHaze();
+
+    // LOD range factor: mesh and material LOD distances (gfx_lod_range)
+    App::GetCameraManager()->GetCamera()->setLodBias(Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f));
 
     // Actors - start threaded tasks
     for (GfxActor* gfx_actor: m_live_gfx_actors)
@@ -292,35 +319,11 @@ void GfxScene::UpdateScene(float dt)
     // Terrain - lightmap; TODO: ported as-is from Terrain::update(), is it needed? ~ only_a_ptr, 05/2018
     App::GetGameContext()->GetTerrain()->getGeometryManager()->UpdateMainLightPosition(); // TODO: Is this necessary? I'm leaving it here just in case ~ only_a_ptr, 04/2017
 
-    // Terrain - water
-    auto water = App::GetGameContext()->GetTerrain()->getWater();
-    auto gfx_water = App::GetGameContext()->GetTerrain()->getGfxWater();
-    if (water)
-    {
-        if (player_gfx_actor != nullptr)
-        {
-            gfx_water->SetReflectionPlaneHeight(water->CalcWavesHeight(player_gfx_actor->GetSimDataBuffer().simbuf_pos));
-        }
-        else
-        {
-            gfx_water->SetReflectionPlaneHeight(water->GetStaticWaterHeight());
-        }
-        gfx_water->FrameStepWater(dt);
-    }
-
     // Terrain - sky
-#ifdef USE_CAELUM
     SkyManager* sky = App::GetGameContext()->GetTerrain()->getSkyManager();
     if (sky != nullptr)
     {
-        sky->DetectSkyUpdate();
-    }
-#endif
-
-    SkyXManager* skyx_man = App::GetGameContext()->GetTerrain()->getSkyXManager();
-    if (skyx_man != nullptr)
-    {
-       skyx_man->update(dt); // Light update
+        sky->UpdateSky(dt);
     }
 
     // GUI - race
@@ -401,6 +404,22 @@ void GfxScene::UpdateScene(float dt)
     {
         gfx_actor->FinishWheelUpdates();
         gfx_actor->FinishFlexbodyTasks();
+    }
+
+    // Terrain - water; last, so the reflections see this frame's characters and actors
+    auto water = App::GetGameContext()->GetTerrain()->getWater();
+    auto gfx_water = App::GetGameContext()->GetTerrain()->getGfxWater();
+    if (water)
+    {
+        if (player_gfx_actor != nullptr)
+        {
+            gfx_water->SetReflectionPlaneHeight(water->CalcWavesHeight(player_gfx_actor->GetSimDataBuffer().simbuf_pos));
+        }
+        else
+        {
+            gfx_water->SetReflectionPlaneHeight(water->GetStaticWaterHeight());
+        }
+        gfx_water->FrameStepWater(dt);
     }
 }
 

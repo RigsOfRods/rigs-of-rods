@@ -31,6 +31,7 @@
 #include "FlexMeshWheel.h"
 #include "GfxScene.h"
 #include "PlatformUtils.h"
+#include "RTSSNiceMetal.h"
 #include "RigDef_File.h"
 #include "ActorSpawner.h"
 
@@ -72,7 +73,9 @@ FlexBody* FlexFactory::CreateFlexBody(
     const std::string& mesh_name,
     const std::string& resource_group_name)
 {
-    Ogre::MeshPtr common_mesh = Ogre::MeshManager::getSingleton().load(mesh_name, resource_group_name);
+    // Keep a CPU copy like OGRE 1.x did. FlexBody reads the buffers back at spawn and D3D9 can't do that with GPU only buffers.
+    Ogre::MeshPtr common_mesh = Ogre::MeshManager::getSingleton().load(mesh_name, resource_group_name,
+        Ogre::HBU_GPU_ONLY, Ogre::HBU_GPU_ONLY, /*vertexBufferShadowed=*/true, /*indexBufferShadowed=*/true);
     const std::string mesh_unique_name = m_rig_spawner->ComposeName(fmt::format("{}_FlexBody", mesh_name).c_str(), flexbody_id);
     Ogre::MeshPtr mesh = common_mesh->clone(mesh_unique_name);
     const std::string flexbody_name = m_rig_spawner->ComposeName("Flexbody", flexbody_id);
@@ -110,6 +113,13 @@ FlexBody* FlexFactory::CreateFlexBody(
     }
     new_flexbody->m_id = flexbody_id;
     new_flexbody->m_orig_mesh_name = common_mesh->getName();
+
+    // Rescued NiceMetal materials show damage and wetness only here, flexbodies carry the flags in the vertex color
+    if (new_flexbody->hasVertexFlags())
+    {
+        for (unsigned int i = 0; i < entity->getNumSubEntities(); ++i)
+            entity->getSubEntity(i)->setMaterial(NiceMetal::GetFlexbodyVariant(entity->getSubEntity(i)->getMaterial()));
+    }
     return new_flexbody;
 }
 

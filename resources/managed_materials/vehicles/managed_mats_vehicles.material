@@ -1,0 +1,51 @@
+import * from "shadows.material"
+
+
+material managed/mesh_standard/simple
+{
+	technique BaseTechnique
+	{
+		pass BaseRender
+		{
+			texture_unit Diffuse_Map
+			{
+				texture FilledAtSpawn
+			}
+		}
+	}
+}
+
+
+material managed/flexmesh_standard/simple
+{
+	technique BaseTechnique
+	{
+		pass BaseRender
+		{
+			texture_unit Diffuse_Map
+			{
+				texture FilledAtSpawn
+			}
+		}
+	}
+}
+
+
+material managed/flexmesh_standard/damageonly
+{
+	technique BaseTechnique
+	{
+		pass BaseRender
+		{
+			texture_unit Diffuse_Map
+			{
+				texture FilledAtSpawn
+			}
+			texture_unit Dmg_Diffuse_Map
+			{
+				texture FilledAtSpawn
+			}
+		}
+	}
+}
+

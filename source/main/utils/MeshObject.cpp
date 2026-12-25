@@ -35,6 +35,18 @@
 using namespace Ogre;
 using namespace RoR;
 
+static bool HasOnlySmallIndexBuffers(const Ogre::MeshPtr& mesh)
+{
+    for (Ogre::SubMesh* submesh : mesh->getSubMeshes())
+    {
+        if (submesh->indexData->indexBuffer && submesh->indexData->indexBuffer->getType() == Ogre::HardwareIndexBuffer::IT_32BIT)
+            return false;
+        if (submesh->indexData->indexCount > 0x10000)
+            return false;
+    }
+    return true;
+}
+
 MeshObject::MeshObject(Ogre::String meshName, Ogre::String entityRG, Ogre::String entityName, Ogre::SceneNode *m_scene_node)
     : m_scene_node(m_scene_node), m_entity(nullptr), m_cast_shadows(true)
 {
@@ -149,8 +161,14 @@ void MeshObject::createEntity(Ogre::String meshName, Ogre::String entityRG, Ogre
 
             if (lod_available)
                 Ogre::MeshLodGenerator::getSingleton().generateLodLevels(config);
-            else if (App::gfx_auto_lod->getBool())
-                Ogre::MeshLodGenerator::getSingleton().generateAutoconfiguredLodLevels(m_mesh);
+            // OGRE's LOD generator corrupts 32-bit or >64k-index meshes
+            else if (App::gfx_auto_lod->getBool() && HasOnlySmallIndexBuffers(m_mesh))
+            {
+                Ogre::LodConfig autoconfig;
+                Ogre::MeshLodGenerator::getSingleton().getAutoconfig(m_mesh, autoconfig);
+                autoconfig.advanced.useCompression = false; // A buffer shared by two LODs can outgrow 16-bit
+                Ogre::MeshLodGenerator::getSingleton().generateLodLevels(autoconfig);
+            }
         }
 
         // now create an entity around the mesh and attach it to the scene graph

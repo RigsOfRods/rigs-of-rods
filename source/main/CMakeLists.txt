@@ -28,74 +28,56 @@ set(SOURCE_FILES
         gameplay/TyrePressure.{h,cpp}
         gameplay/VehicleAI.{h,cpp}
         gfx/AdvancedScreen.h
-        gfx/ColoredTextAreaOverlayElement.{h,cpp}
-        gfx/ColoredTextAreaOverlayElementFactory.h
+        gfx/CgSamplerLayout.{h,cpp}
         gfx/DustPool.{h,cpp}
         gfx/EnvironmentMap.{h,cpp}
         gfx/GfxActor.{h,cpp}
         gfx/GfxData.{h,cpp}
         gfx/GfxScene.{h,cpp}
-        gfx/HydraxWater.{h,cpp}
         gfx/IGfxWater.h
         gfx/MovableText.{h,cpp}
-        gfx/ShadowManager.{h,cpp}
+        gfx/RTSSAurigaPaint.{h,cpp}
+        gfx/RTSSETSplat.{h,cpp}
+        gfx/RTSSManager.{h,cpp}
+        gfx/RTSSNiceMetal.{h,cpp}
+        gfx/RTSSPaged.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}
         gfx/SkyManager.{h,cpp}
-        gfx/SkyXManager.{h,cpp}
         gfx/SurveyMapTextureCreator.{h,cpp}
         gfx/GfxWater.{h,cpp}
         gfx/camera/CameraManager.{h,cpp}
         gfx/camera/PerVehicleCameraContext.h
-        gfx/hydrax/CfgFileManager.{h,cpp}
-        gfx/hydrax/DecalsManager.{h,cpp}
-        gfx/hydrax/Enums.{h,cpp}
-        gfx/hydrax/FFT.{h,cpp}
-        gfx/hydrax/GodRaysManager.{h,cpp}
-        gfx/hydrax/GPUNormalMapManager.{h,cpp}
-        gfx/hydrax/Help.{h,cpp}
-        gfx/hydrax/Hydrax.{h,cpp}
-        gfx/hydrax/Image.{h,cpp}
-        gfx/hydrax/MaterialManager.{h,cpp}
-        gfx/hydrax/Mesh.{h,cpp}
-        gfx/hydrax/Module.{h,cpp}
-        gfx/hydrax/Noise.{h,cpp}
-        gfx/hydrax/Perlin.{h,cpp}
-        gfx/hydrax/Prerequisites.{h,cpp}
-        gfx/hydrax/PressurePoint.{h,cpp}
-        gfx/hydrax/ProjectedGrid.{h,cpp}
-        gfx/hydrax/RadialGrid.{h,cpp}
-        gfx/hydrax/Real.{h,cpp}
-        gfx/hydrax/RttManager.{h,cpp}
-        gfx/hydrax/SimpleGrid.{h,cpp}
-        gfx/hydrax/TextureManager.{h,cpp}
-        gfx/hydrax/Wave.{h,cpp}
         gfx/particle/ExtinguishableFireAffector.{h,cpp}
         gfx/particle/ExtinguishableFireAffectorFactory.h
         gfx/particle/FireExtinguisherAffector.{h,cpp}
         gfx/particle/FireExtinguisherAffectorFactory.h
-        gfx/particle/OgreParticleCustomParam.h
         gfx/particle/OgreShaderParticleRenderer.{h,cpp}
-        gfx/skyx/AtmosphereManager.{h,cpp}
-        gfx/skyx/BasicController.{h,cpp}
-        gfx/skyx/CloudsManager.{h,cpp}
-        gfx/skyx/ColorGradient.{h,cpp}
-        gfx/skyx/Controller.h
-        gfx/skyx/GPUManager.{h,cpp}
-        gfx/skyx/MeshManager.{h,cpp}
-        gfx/skyx/MoonManager.{h,cpp}
-        gfx/skyx/Prerequisites.{h,cpp}
-        gfx/skyx/SCfgFileManager.{h,cpp}
-        gfx/skyx/SkyX.{h,cpp}
-        gfx/skyx/VCloudsManager.{h,cpp}
-        gfx/skyx/VClouds/DataManager.{h,cpp}
-        gfx/skyx/VClouds/Ellipsoid.{h,cpp}
-        gfx/skyx/VClouds/FastFakeRandom.{h,cpp}
-        gfx/skyx/VClouds/GeometryBlock.{h,cpp}
-        gfx/skyx/VClouds/GeometryManager.{h,cpp}
-        gfx/skyx/VClouds/Lightning.{h,cpp}
-        gfx/skyx/VClouds/LightningManager.{h,cpp}
-        gfx/skyx/VClouds/VClouds.{h,cpp}
+        gfx/caelum_sky/Astronomy.{h,cpp}
+        gfx/caelum_sky/BrightStarCatalogue.cpp
+        gfx/caelum_sky/Caelum.h
+        gfx/caelum_sky/CaelumDefaultTypeDescriptorData.cpp
+        gfx/caelum_sky/CaelumExceptions.h
+        gfx/caelum_sky/CaelumPlugin.{h,cpp}
+        gfx/caelum_sky/CaelumPrerequisites.h
+        gfx/caelum_sky/CaelumScriptTranslator.{h,cpp}
+        gfx/caelum_sky/CaelumSystem.{h,cpp}
+        gfx/caelum_sky/CameraBoundElement.{h,cpp}
+        gfx/caelum_sky/CloudSystem.{h,cpp}
+        gfx/caelum_sky/DepthComposer.{h,cpp}
+        gfx/caelum_sky/FastGpuParamRef.{h,cpp}
+        gfx/caelum_sky/FlatCloudLayer.{h,cpp}
+        gfx/caelum_sky/GroundFog.{h,cpp}
+        gfx/caelum_sky/InternalUtilities.{h,cpp}
+        gfx/caelum_sky/Moon.{h,cpp}
+        gfx/caelum_sky/PointStarfield.{h,cpp}
+        gfx/caelum_sky/PrecipitationController.{h,cpp}
+        gfx/caelum_sky/PrivatePtr.h
+        gfx/caelum_sky/SkyDome.{h,cpp}
+        gfx/caelum_sky/SkyLight.{h,cpp}
+        gfx/caelum_sky/Sun.{h,cpp}
+        gfx/caelum_sky/TypeDescriptor.{h,cpp}
+        gfx/caelum_sky/UniversalClock.{h,cpp}
         gui/DashBoardManager.{h,cpp}
         gui/GUIManager.{h,cpp}
         gui/GUIUtils.{h,cpp}
@@ -179,6 +161,7 @@ set(SOURCE_FILES
         physics/water/Wavefield.{h,cpp}
         resources/CacheSystem.{h,cpp}
         resources/ContentManager.{h,cpp}
+        resources/OgreScriptCompat.{h,cpp}
         resources/addonpart_fileformat/AddonPartFileFormat.{h,cpp}
         resources/otc_fileformat/OTCFileFormat.{h,cpp}
         resources/odef_fileformat/ODefFileFormat.{h,cpp}
@@ -199,7 +182,6 @@ set(SOURCE_FILES
         system/Console.{h,cpp}
         system/ConsoleCmd.{h,cpp}
         system/CVar.{h,cpp}
-        terrain/OgreTerrainPSSMMaterialGenerator.{h,cpp}
         terrain/ProceduralManager.{h,cpp}
         terrain/ProceduralRoad.{h,cpp}
         terrain/SurveyMapEntity.h
@@ -331,6 +313,12 @@ include(SourceFileUtils)
 # Expand file extensions (i.e. path/to/file.{h,cpp} becomes path/to/file.h;path/to/file.cpp)
 expand_file_extensions(SOURCE_FILES ${SOURCE_FILES})
 
+if (APPLE)
+    enable_language(OBJCXX)
+    list(APPEND SOURCE_FILES utils/MacOSWindow.mm)
+    set_source_files_properties(utils/MacOSWindow.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+endif ()
+
 # Generate source groups for use in IDEs
 source_group(TREE ${CMAKE_CURRENT_LIST_DIR} FILES ${SOURCE_FILES})
 
@@ -406,9 +394,8 @@ target_include_directories(${BINNAME} PRIVATE
         gameplay
         gfx
         gfx/camera
-        gfx/hydrax
         gfx/particle
-        gfx/skyx
+        gfx/caelum_sky
         gui
         gui/imgui
         gui/mygui
@@ -468,6 +455,8 @@ target_include_directories(${BINNAME} PRIVATE
 
 if (WIN32)
     set(OS_LIBS "Ws2_32")
+elseif (APPLE)
+    set(OS_LIBS "-framework Cocoa" "-framework IOKit" "-framework Carbon")
 else ()
     #  include_directories(${GTK_INCLUDE_DIRS})
     set(OS_LIBS "X11 -l${CMAKE_DL_LIBS} -lrt")
@@ -522,11 +511,6 @@ if (ROR_USE_CURL)
     endif ()
 endif ()
 
-if (ROR_USE_CAELUM)
-    target_link_libraries(${BINNAME} PRIVATE Caelum::Caelum)
-    target_compile_definitions(${BINNAME} PRIVATE USE_CAELUM)
-endif ()
-
 ####################################################################################################
 #  POST-BUILD STEPS
 ####################################################################################################
@@ -541,14 +525,12 @@ extract_pot("${SOURCE_FILES}")
 # -----------------------
 if (NOT WIN32)
     set(CFG_COMMENT_RENDERSYSTEM_D3D9 "# ")
+    set(CFG_COMMENT_RENDERSYSTEM_D3D11 "# ")
 endif ()
-
-if (WIN32)
+if (APPLE)
+    # macOS caps legacy OpenGL at 2.1; only GL3+ (4.1 core) is usable.
     set(CFG_COMMENT_RENDERSYSTEM_GL "# ")
 endif ()
-
-set(CFG_COMMENT_RENDERSYSTEM_D3D11 "# ")
-set(CFG_COMMENT_RENDERSYSTEM_GL3PLUS "# ")
 
 if (DEFINED OGRE_PLUGIN_DIR AND NOT WIN32)
     set(PLUGINS_FOLDER "${OGRE_PLUGIN_DIR}")
@@ -556,21 +538,15 @@ else ()
     set(PLUGINS_FOLDER ".")
 endif ()
 
-if (WIN32)
-    set(CFG_OGRE_PLUGIN_CAELUM "Plugin=Caelum")
-    set(CFG_OGRE_PLUGIN_CAELUM_D "Plugin=Caelum_d")
-else ()
-    if (ROR_USE_CAELUM STREQUAL "SYSTEM")
-        set(CFG_OGRE_PLUGIN_CAELUM "Plugin=../libCaelum.so")
-        set(CFG_OGRE_PLUGIN_CAELUM_D "Plugin=../libCaelum_d.so")
-    else ()
-        set(CFG_OGRE_PLUGIN_CAELUM "Plugin=libCaelum.so")
-        set(CFG_OGRE_PLUGIN_CAELUM_D "Plugin=libCaelum_d.so")
-    endif ()
+# Image codec: FreeImage if this OGRE build has it (AFG's Conan package), otherwise STBI
+set(CFG_COMMENT_CODEC_FREEIMAGE "")
+set(CFG_COMMENT_CODEC_STBI "# ")
+if (NOT WIN32 AND DEFINED OGRE_PLUGIN_DIR AND NOT EXISTS "${OGRE_PLUGIN_DIR}/Codec_FreeImage.so" AND EXISTS "${OGRE_PLUGIN_DIR}/Codec_STBI.so")
+    set(CFG_COMMENT_CODEC_FREEIMAGE "# ")
+    set(CFG_COMMENT_CODEC_STBI "")
 endif ()
 
 configure_file(plugins.cfg.in ${RUNTIME_OUTPUT_DIRECTORY}/plugins.cfg)
-configure_file(plugins_d.cfg.in ${RUNTIME_OUTPUT_DIRECTORY}/plugins_d.cfg)
 
 # Copy resources to bin directory
 # -----------------------

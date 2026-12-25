@@ -40,7 +40,6 @@
 #include "ScrewProp.h"
 #include "ScriptEngine.h"
 #include "SkyManager.h"
-#include "SkyXManager.h"
 #include "SoundScriptManager.h"
 #include "Terrain.h"
 #include "Terrn2FileFormat.h"
@@ -318,7 +317,7 @@ ActorPtr GameContext::SpawnActor(ActorSpawnRequest& rq)
     {
         if (fresh_actor->ar_driveable != NOT_DRIVEABLE &&
             fresh_actor->ar_num_nodes > 0 &&
-            App::diag_preset_veh_enter->getBool())
+            (App::diag_preset_veh_enter->getBool() || App::cli_preset_veh_enter->getBool())) // RoR.cfg or -enter
         {
             fresh_actor_seat_player = true;
         }
@@ -1288,8 +1287,7 @@ void GameContext::UpdateSimInputEvents(float dt)
 
 void GameContext::UpdateSkyInputEvents(float dt)
 {
-#ifdef USE_CAELUM
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::CAELUM &&
+    if (App::GetGameContext()->GetTerrain()->GetActiveSkyMode() == GfxSkyMode::CAELUM &&
         m_terrain->getSkyManager())
     {
         float time_factor = 1.0f;
@@ -1315,37 +1313,11 @@ void GameContext::UpdateSkyInputEvents(float dt)
             time_factor = App::gfx_sky_time_speed->getInt();
         }
 
-        if (m_terrain->getSkyManager()->GetSkyTimeFactor() != time_factor)
+        if (time_factor != 1.f)
         {
-            m_terrain->getSkyManager()->SetSkyTimeFactor(time_factor);
+            m_terrain->getSkyManager()->SetTime(m_terrain->getSkyManager()->GetTime() + (time_factor * dt));
             Str<200> msg; msg << _L("Time set to ") << m_terrain->getSkyManager()->GetPrettyTime();
             RoR::App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, msg.ToCStr());
-        }
-    }
-
-#endif // USE_CAELUM
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::SKYX &&
-        m_terrain->getSkyXManager())
-    {
-        if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_INCREASE_TIME))
-        {
-            m_terrain->getSkyXManager()->GetSkyX()->setTimeMultiplier(1.0f);
-        }
-        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_INCREASE_TIME_FAST))
-        {
-            m_terrain->getSkyXManager()->GetSkyX()->setTimeMultiplier(2.0f);
-        }
-        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_DECREASE_TIME))
-        {
-            m_terrain->getSkyXManager()->GetSkyX()->setTimeMultiplier(-1.0f);
-        }
-        else if (RoR::App::GetInputEngine()->getEventBoolValue(EV_SKY_DECREASE_TIME_FAST))
-        {
-            m_terrain->getSkyXManager()->GetSkyX()->setTimeMultiplier(-2.0f);
-        }
-        else
-        {
-            m_terrain->getSkyXManager()->GetSkyX()->setTimeMultiplier(0.01f);
         }
     }
 }

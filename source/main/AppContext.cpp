@@ -23,6 +23,7 @@
 
 #include "AdvancedScreen.h"
 #include "Actor.h"
+#include "CaelumPlugin.h"
 #include "CameraManager.h"
 #include "ChatSystem.h"
 #include "Console.h"
@@ -230,12 +231,15 @@ bool AppContext::SetUpRendering()
     LOG(fmt::format("[RoR|Startup|Rendering] Creating OGRE renderer Root object, config='{}'", cfg_filepath));
     m_ogre_root = new Ogre::Root("", cfg_filepath, log_filepath);
 
-    // load OGRE plugins manually
-#ifdef _DEBUG
-    std::string plugins_path = PathCombine(RoR::App::sys_process_dir->getStr(), "plugins_d.cfg");
-#else
-	std::string plugins_path = PathCombine(RoR::App::sys_process_dir->getStr(), "plugins.cfg");
+#if OGRE_VERSION >= ((14 << 16) | (6 << 8) | 0)
+    // OGRE 14.6 only loads mesh format 1.8+ by default; many mods still ship older meshes
+    // (e.g. "[MeshSerializer_v1.30]") which earlier versions accepted. (From Speciesx/rigs-of-rods@38485bdbb)
+    Ogre::MeshSerializer::enablePre1_8Formats(true);
 #endif
+
+    // load OGRE plugins manually
+    std::string plugins_path = PathCombine(RoR::App::sys_process_dir->getStr(), "plugins.cfg");
+
     LOG(fmt::format("[RoR|Startup|Rendering] Loading OGRE renderer plugins config '{}'.", plugins_path));
     try
     {
@@ -259,6 +263,11 @@ bool AppContext::SetUpRendering()
             fmt::format(_L("Could not load file '{}' - make sure the game is installed correctly.\n\nDetailed info: {}"), plugins_path, e.getDescription()));
         return false;
     }
+
+    // Register Caelum plugin since it's built-in now.
+    LOG(fmt::format("[RoR|Startup|Rendering] Initializing built-in Caelum plugin"));
+    new Caelum::CaelumPlugin(); // create singleton
+    Caelum::CaelumPlugin::getSingleton().install();
 
     // Load renderer configuration
     bool autodetect_resolution = false;
@@ -298,6 +307,13 @@ bool AppContext::SetUpRendering()
     }
     App::app_rendersys_override->setStr("");
 
+    // GL3+, DrectX11 and Vulkan offer it; GL3+ turns it off again without GL 4.5/ARB_clip_control.
+    // Should not be a user choice (hidden in the settings): it has no downside.
+    // See CameraManager.cpp, but fixes z-fighting on terrains.
+    Ogre::RenderSystem* render_sys = m_ogre_root->getRenderSystem();
+    if (render_sys->getConfigOptions().count("Reversed Z-Buffer"))
+        render_sys->setConfigOption("Reversed Z-Buffer", "Yes");
+
     // Start the renderer
     LOG(fmt::format("[RoR|Startup|Rendering] Starting renderer '{}' (without auto-creating render window)", m_ogre_root->getRenderSystem()->getName()));
     m_ogre_root->initialise(/*createWindow=*/false);
@@ -326,12 +342,26 @@ bool AppContext::SetUpRendering()
     miscParams["border"] = "fixed";
     }
 #if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
-    const auto rd = ropts["Rendering Device"];
-    const auto it = std::find(rd.possibleValues.begin(), rd.possibleValues.end(), rd.currentValue);
-    const int idx = std::distance(rd.possibleValues.begin(), it);
-    miscParams["monitorIndex"] = Ogre::StringConverter::toString(idx);
     miscParams["windowProc"] = Ogre::StringConverter::toString((size_t)OgreBites::WindowEventUtilities::_WndProc);
 #endif
+
+    // DirectX 9 picks the monitor with its "Rendering Device" option
+    std::vector<MonitorDesc> monitors;
+    if (render_sys->getName() != "Direct3D9 Rendering Subsystem")
+        monitors = GetMonitors();
+
+    // Find the monitor to use, 0 or an unplugged one means the main monitor
+    const MonitorDesc* monitor = nullptr;
+    for (size_t i = 0; i < monitors.size(); i++)
+    {
+        if (App::app_monitor->getInt() == static_cast<int>(i) + 1)
+        {
+            monitor = &monitors[i];
+            break;
+        }
+        if (monitors[i].is_main)
+            monitor = &monitors[i];
+    }
 
     // Validate rendering resolution
     Ogre::uint32 width, height;
@@ -353,6 +383,9 @@ bool AppContext::SetUpRendering()
             p_mode >> p_width;
             p_mode >> token; // 'x' as seperator between width and height
             p_mode >> p_height;
+            // The list may contain modes of other monitors
+            if (monitor && ((int)p_width > monitor->res_x || (int)p_height > monitor->res_y))
+                continue;
             if (p_width >= width && p_height >= height)
             {
                 width = p_width;
@@ -365,6 +398,13 @@ bool AppContext::SetUpRendering()
         m_ogre_root->saveConfig();
     }
 
+    if (monitor)
+    {
+        // DirectX 11 ignores 'monitorIndex' and only goes by position
+        miscParams["left"] = Ogre::StringConverter::toString(monitor->left + std::max(0, monitor->width - (int)width) / 2);
+        miscParams["top"] = Ogre::StringConverter::toString(monitor->top + std::max(0, monitor->height - (int)height) / 2);
+    }
+
     // Review render window settings
     std::stringstream miscParams_log;
     for (auto& pair: miscParams)
@@ -374,9 +414,13 @@ bool AppContext::SetUpRendering()
     LOG(fmt::format("[RoR|Startup|Rendering] Creating render window with settings:\n{}", miscParams_log.str()));
 
     // Create render window
+    const Ogre::String window_title = "Rigs of Rods version " + Ogre::String (ROR_VERSION_STRING);
+#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
+    // TODO:  WILL GO AWAY WITH SDL
+    miscParams["externalWindowHandle"] = std::to_string((size_t)MacOS_CreateWindow(width, height, window_title.c_str()));
+#endif
     m_render_window = Ogre::Root::getSingleton().createRenderWindow (
-        "Rigs of Rods version " + Ogre::String (ROR_VERSION_STRING),
-        width, height, ropts["Full Screen"].currentValue == "Yes", &miscParams);
+        window_title, width, height, ropts["Full Screen"].currentValue == "Yes", &miscParams);
     OgreBites::WindowEventUtilities::_addRenderWindow(m_render_window);
     OgreBites::WindowEventUtilities::addWindowEventListener(m_render_window, this);
 
@@ -394,7 +438,7 @@ Ogre::RenderWindow* AppContext::CreateCustomRenderWindow(std::string const& wind
 {
     Ogre::NameValuePairList misc;
     Ogre::ConfigOptionMap ropts = m_ogre_root->getRenderSystem()->getConfigOptions();
-    misc["FSAA"] = Ogre::StringConverter::parseInt(ropts["FSAA"].currentValue, 0);
+    misc["FSAA"] = ropts["FSAA"].currentValue;
 
     Ogre::RenderWindow* rw = Ogre::Root::getSingleton().createRenderWindow(window_name, width, height, false, &misc);
     return rw;

@@ -27,6 +27,11 @@ Permission is granted to anyone to use this software for any purpose, including 
 #include "BatchPage.h"
 #include "BatchedGeometry.h"
 
+// RoR: RTSS shading for tree batches
+#include "RTSSManager.h"
+#include "RTSSPaged.h"
+#include <OgreShaderGenerator.h>
+
 
 using namespace Ogre;
 using namespace Forests;
@@ -68,6 +73,8 @@ void BatchPage::init(PagedGeometry *geom_, const Any &data)
    m_pPagedGeom   = geom_;
 	m_pSceneMgr    = m_pPagedGeom->getSceneManager();
    m_pBatchGeom   = new BatchedGeometry(m_pSceneMgr, m_pPagedGeom->getSceneNode());
+   m_pBatchGeom->setVisibilityFlags(RoR::MID_SHADOW_CASTER); // RoR: no tree shadows in the far cascade
+   m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1); // RoR: see setFade()
    m_nLODLevel    = datacast;
 	m_bFadeEnabled = false;
 
@@ -189,8 +196,9 @@ void BatchPage::setFade(bool enabled, Real visibleDist, Real invisibleDist)
 			//Transparent batches should render after impostors
          m_pBatchGeom->setRenderQueueGroup(m_pPagedGeom ? m_pPagedGeom->getRenderQueue() : RENDER_QUEUE_6);
       else
-         //Opaque batches should render in the normal render queue
-         m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN);
+         //RoR: after the terrain. Leaves are blended but write depth so OGRE treats them as solid and they could
+         //draw before the terrain, then their edges blend with the sky and look blue
+         m_pBatchGeom->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1);
 
 		m_fVisibleDist    = visibleDist;
 		m_fInvisibleDist  = invisibleDist;
@@ -212,6 +220,60 @@ void BatchPage::_updateShaders()
    {
 		BatchedGeometry::SubBatch *subBatch = it.getNext();
 		const MaterialPtr &ptrMat = m_vecUnfadedMaterials[i++];
+
+		// RoR: with RTSS, the distance fade is an RTSS sub render states and RTSS generates the
+		// rest of the shader like for any other material with per-pixel lighting, shadows, fog. Materials with their
+		// own vertex program (like mods) keep the code below.
+		bool ownVertexProgram = false;
+		for (Technique* tech : ptrMat->getTechniques())
+			for (Pass* pass : tech->getPasses())
+				ownVertexProgram = ownVertexProgram || pass->hasVertexProgram();
+
+		if (RTShader::ShaderGenerator::getSingletonPtr() && !ownVertexProgram)
+		{
+			const bool hasColours = subBatch->m_pVertexData->vertexDeclaration->findElementBySemantic(VES_DIFFUSE) != NULL;
+
+			Ogre::StringStream signature;
+			signature << "BatchMat|RTSS|" << ptrMat->getName() << "|";
+			if (hasColours)
+				signature << "clr|";
+			if (m_bFadeEnabled)
+				signature << m_fVisibleDist << "|" << m_fInvisibleDist << "|";
+
+			MaterialPtr rtssMaterial = MaterialManager::getSingleton().getByName(signature.str());
+			if (!rtssMaterial)
+			{
+				rtssMaterial = RoR::RTSSManager::CloneMaterial(ptrMat, signature.str());
+				rtssMaterial->setReceiveShadows(true);
+				for (Technique* tech : rtssMaterial->getTechniques())
+				{
+					for (Pass* pass : tech->getPasses())
+					{
+						// Tree colour (colour map), as the old shader multiplied it into the lit colour
+						if (hasColours)
+							pass->setVertexColourTracking(TVC_AMBIENT | TVC_DIFFUSE);
+						// The old shader ignored emissive - some content sets it anyway (e.g. LJGreece: full green)
+						pass->setSelfIllumination(ColourValue::Black);
+						if (m_bFadeEnabled && pass->getAlphaRejectFunction() == CMPF_ALWAYS_PASS)
+							pass->setSceneBlending(SBT_TRANSPARENT_ALPHA);
+					}
+				}
+
+				if (m_bFadeEnabled)
+				{
+					for (unsigned short p = 0; p < rtssMaterial->getTechnique(0)->getNumPasses(); ++p)
+					{
+						RTShader::SubRenderState* fade = RTShader::ShaderGenerator::getSingleton().createSubRenderState(RoR::PagedFadeSubRenderState::Type);
+						fade->setParameter("invisible_dist", StringConverter::toString(m_fInvisibleDist));
+						fade->setParameter("fade_gap", StringConverter::toString(m_fInvisibleDist - m_fVisibleDist));
+						RoR::RTSSManager::AddSubRenderState(rtssMaterial, p, fade);
+					}
+				}
+			}
+
+			subBatch->setMaterial(rtssMaterial);
+			continue;
+		}
 
 		//Check if lighting should be enabled
 		bool lightingEnabled = false;
@@ -495,6 +557,15 @@ void BatchPage::_updateShaders()
 					//	pass->setVertexProgram(vertexProgName);
                if (!pass->hasVertexProgram())
                   pass->setVertexProgram(vertexProgName);
+               else if (pass->getVertexProgramName() != vertexProgName)
+               {
+                  // The material brings its own vertex program (mods: tree/rock shaders...). It does not know the
+                  // BatchPage parameters (worldViewProj, camPos, fade ranges) so leave it untouched instead of failing
+                  // the whole terrain (the exception below). The objects are then drawn without distance fading.
+                  LogManager::getSingleton().logMessage("[PagedGeometry] BatchPage: material '" + ptrMat->getName() +
+                     "' has its own vertex program '" + pass->getVertexProgramName() + "' - fade transitions disabled for it");
+                  continue;
+               }
 
 					try
                {

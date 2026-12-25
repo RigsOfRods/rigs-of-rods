@@ -43,6 +43,16 @@ class HeatHazeListener;
 /// @addtogroup Gfx
 /// @{
 
+/// Gives huge objects (city-wide road meshes) the lights nearest the camera, not the ones nearest their center
+class CameraLightsListener: public Ogre::MovableObject::Listener
+{
+public:
+    const Ogre::LightList* objectQueryLights(const Ogre::MovableObject* obj) override;
+private:
+    Ogre::LightList m_lights;
+    unsigned long   m_frame = ~0ul;
+};
+
 /// Provides a 3D graphical representation of the simulation
 /// Idea: simulation runs at it's own constant rate, scene updates and rendering run asynchronously.
 class GfxScene
@@ -85,6 +95,8 @@ public:
     GfxEnvmap&     GetEnvMap() { return m_envmap; }
     RoR::SkidmarkConfig* GetSkidmarkConf () { return &m_skidmark_conf; }
     Ogre::SceneManager* GetSceneManager() { return m_scene_manager; }
+    CameraLightsListener* GetCameraLightsListener() { return &m_camera_lights_listener; }
+    static constexpr float HUGE_OBJECT_RADIUS = 250.f; //!< Objects above this get CameraLightsListener
     std::vector<GfxActor*>& GetGfxActors() { return m_all_gfx_actors; }
     std::vector<GfxCharacter*>& GetGfxCharacters() { return m_all_gfx_characters; }
 
@@ -94,6 +106,7 @@ private:
 
     std::map<std::string, DustPool *> m_dustpools;
     Ogre::SceneManager*               m_scene_manager = nullptr;
+    CameraLightsListener              m_camera_lights_listener;
     std::vector<GfxActor*>            m_all_gfx_actors;
     std::vector<GfxActor*>            m_live_gfx_actors;
     std::vector<GfxCharacter*>        m_all_gfx_characters;

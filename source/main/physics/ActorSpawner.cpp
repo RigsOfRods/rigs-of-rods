@@ -27,6 +27,7 @@
 
 
 #include "ActorSpawner.h"
+#include "RTSSNiceMetal.h"
 
 #include "AddonPartFileFormat.h"
 #include "AppContext.h"
@@ -60,6 +61,7 @@
 #include "Language.h"
 #include "MeshObject.h"
 #include "PointColDetector.h"
+#include "RTSSManager.h"
 #include "ScrewProp.h"
 #include "ScriptEngine.h"
 #include "Skidmark.h"
@@ -78,11 +80,21 @@
 #include <OgreSceneManager.h>
 #include <OgreMovableObject.h>
 #include <OgreParticleSystem.h>
+#include <OgreParticleSystemRenderer.h>
 #include <OgreEntity.h>
 #include <climits>
 #include <fmt/format.h>
 
 using namespace RoR;
+
+/// Beacon lights are moved through their scene node, so each one needs its own
+static Ogre::Light* CreateBeaconLight(const std::string& name = "")
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    Ogre::Light* light = name.empty() ? sm->createLight() : sm->createLight(name);
+    sm->getRootSceneNode()->createChildSceneNode()->attachObject(light);
+    return light;
+}
 
 /* -------------------------------------------------------------------------- */
 // Prepare for loading
@@ -1075,7 +1087,7 @@ void ActorSpawner::ProcessWing(RigDef::Wing & def)
                 left_flash_prop.pp_beacon_rot_rate[0]=1.0;
                 left_flash_prop.pp_beacon_type='w';
                 //light
-                left_flash_prop.pp_beacon_light[0]=App::GetGfxScene()->GetSceneManager()->createLight(this->ComposeName("left flash light @ wing", m_actor->ar_num_wings));
+                left_flash_prop.pp_beacon_light[0]=CreateBeaconLight(this->ComposeName("left flash light @ wing", m_actor->ar_num_wings));
                 left_flash_prop.pp_beacon_light[0]->setType(Ogre::Light::LT_POINT);
                 left_flash_prop.pp_beacon_light[0]->setDiffuseColour( Ogre::ColourValue(1.0, 1.0, 1.0));
                 left_flash_prop.pp_beacon_light[0]->setSpecularColour( Ogre::ColourValue(1.0, 1.0, 1.0));
@@ -1138,7 +1150,7 @@ void ActorSpawner::ProcessWing(RigDef::Wing & def)
                 right_flash_prop.pp_beacon_rot_rate[0]=1.0;
                 right_flash_prop.pp_beacon_type='w';
                 //light
-                right_flash_prop.pp_beacon_light[0]=App::GetGfxScene()->GetSceneManager()->createLight(this->ComposeName("right flash flare light @ wing", m_actor->ar_num_wings));
+                right_flash_prop.pp_beacon_light[0]=CreateBeaconLight(this->ComposeName("right flash flare light @ wing", m_actor->ar_num_wings));
                 right_flash_prop.pp_beacon_light[0]->setType(Ogre::Light::LT_POINT);
                 right_flash_prop.pp_beacon_light[0]->setDiffuseColour( Ogre::ColourValue(1.0, 1.0, 1.0));
                 right_flash_prop.pp_beacon_light[0]->setSpecularColour( Ogre::ColourValue(1.0, 1.0, 1.0));
@@ -1785,7 +1797,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
             prop.pp_beacon_rot_angle[0] = 2.0 * 3.14 * frand();
             prop.pp_beacon_rot_rate[0] = 4.0 * 3.14 + frand() - 0.5;
             /* the light */
-            auto pp_beacon_light = App::GetGfxScene()->GetSceneManager()->createLight();
+            auto pp_beacon_light = CreateBeaconLight();
             pp_beacon_light->setType(Ogre::Light::LT_SPOTLIGHT);
             pp_beacon_light->setDiffuseColour(def.special_prop_beacon.color);
             pp_beacon_light->setSpecularColour(def.special_prop_beacon.color);
@@ -1817,7 +1829,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
             prop.pp_beacon_rot_rate[0] = 1.0;
             prop.pp_beacon_type = 'r';
             //the light
-            auto pp_beacon_light=App::GetGfxScene()->GetSceneManager()->createLight();//propname);
+            auto pp_beacon_light=CreateBeaconLight();//propname);
             pp_beacon_light->setType(Ogre::Light::LT_POINT);
             pp_beacon_light->setDiffuseColour( Ogre::ColourValue(1.0, 0.0, 0.0));
             pp_beacon_light->setSpecularColour( Ogre::ColourValue(1.0, 0.0, 0.0));
@@ -1853,7 +1865,7 @@ void ActorSpawner::ProcessProp(RigDef::Prop & def)
                 prop.pp_beacon_rot_rate[k] = 4.0 * 3.14 + frand() - 0.5;
                 prop.pp_beacon_bbs[k] = nullptr;
                 //the light
-                prop.pp_beacon_light[k]=App::GetGfxScene()->GetSceneManager()->createLight();
+                prop.pp_beacon_light[k]=CreateBeaconLight();
                 prop.pp_beacon_light[k]->setType(Ogre::Light::LT_SPOTLIGHT);
                 if (k>1)
                 {
@@ -2216,7 +2228,18 @@ void ActorSpawner::ProcessFlare3(RigDef::Flare3 & def)
     if (f.bbs != nullptr)
     {
         ROR_ASSERT(f.bbs->getMaterial());
-        f.bbs->setMaterial(f.bbs->getMaterial()->clone(f.snode->getName() + "_mat"));
+        f.bbs->setMaterial(RTSSManager::CloneMaterial(f.bbs->getMaterial(), f.snode->getName() + "_mat"));
+    }
+
+    // Also apply attenuation settings, when the light is made (see CreateFlareLight())
+    if (def.attenuation_defaults)
+    {
+        f.has_custom_attenuation = true;
+        f.custom_attenuation = Ogre::Vector4(
+            def.attenuation_defaults->range,
+            def.attenuation_defaults->constant,
+            def.attenuation_defaults->linear,
+            def.attenuation_defaults->quadratic);
     }
 }
 
@@ -2318,6 +2341,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
     if (flare.fl_type == FlareType::HEADLIGHT && !using_default_material)
     {
         flare.fl_type = FlareType::TAIL_LIGHT;
+        m_legacy_tail_lights.push_back(flare_id); // Could still be a headlight with its own texture
     }
 
     if (flare.bbs != nullptr)
@@ -2357,95 +2381,132 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
         }
     }
     flare.intensity = 1.f;
-    flare.light = nullptr;
+    flare.light = nullptr; // See CreateFlareLights()
+    m_actor->ar_flares.push_back(flare);
+}
 
-    if ((App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::CURR_VEHICLE_HEAD_ONLY) && size > 0.001 && !is_placeholder)
+void ActorSpawner::CreateFlareLight(flare_t& flare, const std::string& name)
+{
+    // Cones are inner/outer full angles. Head, high beam and fog lights reach the road at a grazing angle
+    // (1 m up, 10 m ahead gets a tenth of the light), so they need power above 1 to light it like a street light does.
+    auto create_light = [&](Ogre::ColourValue color, float power, float range, Ogre::Vector3 falloff, float inner_deg, float outer_deg)
+    {
+        flare.light = App::GetGfxScene()->GetSceneManager()->createLight(name);
+        flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
+        flare.light->setDiffuseColour(color);
+        flare.light->setSpecularColour(color);
+        flare.light->setPowerScale(power);
+        flare.light->setAttenuation(range, falloff.x, falloff.y, falloff.z);
+        if (flare.has_custom_attenuation)
+        {
+            const Ogre::Vector4& a = flare.custom_attenuation;
+            flare.light->setAttenuation(a.x, a.y, a.z, a.w);
+        }
+        flare.light->setSpotlightRange(Ogre::Degree(inner_deg), Ogre::Degree(outer_deg));
+        flare.light->setCastShadows(false);
+        App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode()->attachObject(flare.light);
+    };
+
+    if (App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::CURR_VEHICLE_HEAD_ONLY)
     {
         if (flare.fl_type == FlareType::HEADLIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(200, 0.9, 0, 0);
-            flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 2.5f, 100.f, Ogre::Vector3(1.f, 0.f, 0.0004f), 30.f, 60.f);
         else if (flare.fl_type == FlareType::HIGH_BEAM)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
-            flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 4.f, 200.f, Ogre::Vector3(1.f, 0.f, 0.0001f), 15.f, 35.f);
         else if (flare.fl_type == FlareType::FOG_LIGHT)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
-            flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
-            flare.light->setCastShadows(false);
-        }
+            create_light(Ogre::ColourValue::White, 1.5f, 40.f, Ogre::Vector3(1.f, 0.f, 0.003f), 50.f, 80.f);
     }
-    if ((App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::ALL_VEHICLES_ALL_LIGHTS) && size > 0.001 && !is_placeholder)
+    // Tail lights, blinkers, side lights and user flares are billboards only and lights are capped per object
+    if (App::gfx_flares_mode->getEnum<GfxFlaresMode>() >= GfxFlaresMode::ALL_VEHICLES_ALL_LIGHTS)
     {
-        if (flare.fl_type == FlareType::TAIL_LIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
-        }
-        else if (flare.fl_type == FlareType::REVERSE_LIGHT)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(20.0, 1, 0, 0);
-        }
+        if (flare.fl_type == FlareType::REVERSE_LIGHT)
+            create_light(Ogre::ColourValue::White, 1.5f, 20.f, Ogre::Vector3(1.f, 0.f, 0.01f), 60.f, 110.f);
         else if (flare.fl_type == FlareType::BRAKE_LIGHT)
+            create_light(Ogre::ColourValue::Red, 0.4f, 4.f, Ogre::Vector3(1.f, 0.5f, 0.5f), 60.f, 100.f);
+    }
+}
+
+void ActorSpawner::CreateFlareLights()
+{
+    // Flares of one type, facing the same way and chained closer than this make one lamp with one light.
+    // Some cars split a brake light into 8 flares and the shader only has 8 light slots per object.
+    const float LAMP_GAP = 0.6f;
+
+    const FlareID_t num_flares = static_cast<FlareID_t>(m_actor->ar_flares.size());
+    std::vector<Ogre::Vector3> pos(num_flares), normal(num_flares);
+    std::vector<bool> is_lit(num_flares, false);
+    for (FlareID_t i = 0; i < num_flares; ++i)
+    {
+        const flare_t& f = m_actor->ar_flares[i];
+        const FlareType t = f.fl_type;
+        is_lit[i] = f.bbs != nullptr && f.size > 0.001f && (t == FlareType::HEADLIGHT || t == FlareType::HIGH_BEAM
+            || t == FlareType::FOG_LIGHT || t == FlareType::REVERSE_LIGHT || t == FlareType::BRAKE_LIGHT);
+        if (!is_lit[i])
         {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
+            continue;
         }
-        else if (flare.fl_type == FlareType::BLINKER_LEFT || (flare.fl_type == FlareType::BLINKER_RIGHT))
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 0));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 0));
-            flare.light->setAttenuation(10.0, 1, 1, 0);
-        }
-        else if (flare.fl_type == FlareType::USER)
-        {
-            flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(1.0, 1.0, 1, 0.2);
-        }
-        else if (flare.fl_type == FlareType::SIDELIGHT)
-        {
-            flare.light = App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
-            flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(5.0, 1.0, 1, 0.2);
-        }
+        const Ogre::Vector3 ref = m_actor->ar_nodes[f.noderef].AbsPosition;
+        const Ogre::Vector3 x = m_actor->ar_nodes[f.nodex].AbsPosition - ref;
+        const Ogre::Vector3 y = m_actor->ar_nodes[f.nodey].AbsPosition - ref;
+        pos[i] = ref + f.offsetx * x + f.offsety * y;
+        normal[i] = y.crossProduct(x).normalisedCopy(); // Same as GfxActor::UpdateFlares()
     }
 
-    /* Finalize light */
-    if (flare.light != nullptr)
+    std::vector<bool> is_grouped(num_flares, false);
+    for (FlareID_t first = 0; first < num_flares; ++first)
     {
-        flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
-        flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
-        flare.light->setCastShadows(false);
+        if (!is_lit[first] || is_grouped[first])
+        {
+            continue;
+        }
+
+        // Gather the lamp
+        std::vector<FlareID_t> lamp = { first };
+        is_grouped[first] = true;
+        for (size_t n = 0; n < lamp.size(); ++n)
+        {
+            for (FlareID_t k = 0; k < num_flares; ++k)
+            {
+                if (is_lit[k] && !is_grouped[k]
+                    && m_actor->ar_flares[k].fl_type == m_actor->ar_flares[first].fl_type
+                    && pos[k].squaredDistance(pos[lamp[n]]) < LAMP_GAP * LAMP_GAP
+                    && normal[k].dotProduct(normal[lamp[n]]) > 0.7f)
+                {
+                    is_grouped[k] = true;
+                    lamp.push_back(k);
+                }
+            }
+        }
+
+        Ogre::Vector3 center = Ogre::Vector3::ZERO;
+        for (FlareID_t i : lamp)
+        {
+            center += pos[i];
+        }
+        center /= static_cast<float>(lamp.size());
+
+        // The flare nearest the middle carries the light, so it moves with that part of the body
+        FlareID_t owner = first;
+        for (FlareID_t i : lamp)
+        {
+            if (pos[i].squaredDistance(center) < pos[owner].squaredDistance(center))
+            {
+                owner = i;
+            }
+        }
+
+        flare_t& flare = m_actor->ar_flares[owner];
+        flare.light_offset = Ogre::Vector3(flare.offsetx, flare.offsety, 0.f);
+        const Ogre::Vector3 ref = m_actor->ar_nodes[flare.noderef].AbsPosition;
+        Ogre::Matrix3 axes, inverse;
+        axes.FromAxes(m_actor->ar_nodes[flare.nodex].AbsPosition - ref, m_actor->ar_nodes[flare.nodey].AbsPosition - ref, normal[owner]);
+        if (axes.Inverse(inverse))
+        {
+            flare.light_offset = inverse * (center - ref);
+        }
+
+        this->CreateFlareLight(flare, this->ComposeName("Flare", owner));
     }
-    m_actor->ar_flares.push_back(flare);
 }
 
 void ActorSpawner::ProcessFlaregroupNoImport(RigDef::FlaregroupNoImport& def)
@@ -2494,7 +2555,7 @@ Ogre::MaterialPtr ActorSpawner::InstantiateManagedMaterial(const Ogre::String& r
         return Ogre::MaterialPtr();
     }
 
-    return src_mat->clone(clone_name);
+    return RTSSManager::CloneMaterial(src_mat, clone_name);
 }
 
 void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
@@ -2543,7 +2604,7 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
         if (!Ogre::MaterialManager::getSingleton().getByName(def.name, module_rg))
         {
             LOG(fmt::format("[RoR] DBG ActorSpawner::ProcessManagedMaterial(): Creating placeholder for material '{}' in group '{}'", def.name, module_rg));
-            m_managedmat_placeholder_template->clone(def.name, /*changeGroup=*/true, module_rg);
+            RTSSManager::CloneMaterial(m_managedmat_placeholder_template, def.name, module_rg);
         }
         else
         {
@@ -2556,7 +2617,7 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
     if (TuneupUtil::isManagedMatAnyhowRemoved(m_actor->getWorkingTuneupDef(), def.name))
     {
         // Create a placeholder material
-        material = Ogre::MaterialManager::getSingleton().getByName("tracks/transred")->clone(custom_name, /*changeGroup:*/true, resource_group);
+        material = RTSSManager::CloneMaterial(Ogre::MaterialManager::getSingleton().getByName("tracks/transred"), custom_name, resource_group);
     }
     else if (def.type == RigDef::ManagedMaterialType::FLEXMESH_STANDARD || def.type == RigDef::ManagedMaterialType::FLEXMESH_TRANSPARENT)
     {
@@ -2570,33 +2631,16 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
             if (def.specular_map != "")
             {
                 /* FLEXMESH, damage, specular */
-                if (App::gfx_alt_actor_materials->getBool())
-                {
-                    material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/speculardamage", custom_name);
-                }
-                else
-                {
-                    material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/speculardamage_nicemetal", custom_name);
-                }
+                material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/speculardamage", custom_name);
 
                 if (!material)
                 {
                     return;
                 }
 
-                if (App::gfx_alt_actor_materials->getBool())
-                {
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Dmg_Diffuse_Map"), def.name, 2, def.damaged_diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
-                }
-                else
-                {
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Dmg_Diffuse_Map"), def.name, 2, def.damaged_diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("Specular")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
-                }
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Dmg_Diffuse_Map"), def.name, 2, def.damaged_diffuse_map);
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
             }
             else
             {
@@ -2615,31 +2659,15 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
             if (def.specular_map != "")
             {
                 /* FLEXMESH, no_damage, specular */
-                if (App::gfx_alt_actor_materials->getBool())
-                {
-                    material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specularonly", custom_name);
-                }
-                else
-                {
-                    material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specularonly_nicemetal", custom_name);
-                }
+                material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specularonly", custom_name);
 
                 if (!material)
                 {
                     return;
                 }
 
-                if (App::gfx_alt_actor_materials->getBool())
-                {
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
-                }
-                else
-                {
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map") , def.name, 0, def.diffuse_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
-                    this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("Specular")->getTextureUnitState("Specular_Map")  , def.name, 1, def.specular_map);
-                }
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
+                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
             }
             else
             {
@@ -2663,31 +2691,15 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
         if (def.specular_map != "")
         {
             /* MESH, specular */
-            if (App::gfx_alt_actor_materials->getBool())
-            {
-                material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specular", custom_name);
-            }
-            else
-            {
-                material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specular_nicemetal", custom_name);
-            }
+            material = this->InstantiateManagedMaterial(resource_group, mat_name_base + "/specular", custom_name);
 
             if (!material)
             {
                 return;
             }
 
-            if (App::gfx_alt_actor_materials->getBool())
-            {
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->getTextureUnitState("SpecularMapping1_Tex"), def.name, 1, def.specular_map);
-            }
-            else
-            {
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map") ,def.name, 0, def.diffuse_map);
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"),def.name, 1, def.specular_map);
-                this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("Specular")->getTextureUnitState("Specular_Map")  ,def.name, 1, def.specular_map);
-            }
+            this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Diffuse_Map"), def.name, 0, def.diffuse_map);
+            this->AssignManagedMaterialTexture(material->getTechnique("BaseTechnique")->getPass("BaseRender")->getTextureUnitState("Specular_Map"), def.name, 1, def.specular_map);
         }
         else
         {
@@ -2708,21 +2720,19 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
         if (def.options.double_sided)
         {
             material->getTechnique("BaseTechnique")->getPass("BaseRender")->setCullingMode(Ogre::CULL_NONE);
-            if (def.specular_map != "")
-            {
-                if (App::gfx_alt_actor_materials->getBool())
-                {
-                    material->getTechnique("BaseTechnique")->getPass("SpecularMapping1")->setCullingMode(Ogre::CULL_NONE);
-                }
-                else
-                {
-                    material->getTechnique("BaseTechnique")->getPass("Specular")->setCullingMode(Ogre::CULL_NONE);
-                }
-            }
         }
     }
 
     material->compile();
+    if (!TuneupUtil::isManagedMatAnyhowRemoved(m_actor->getWorkingTuneupDef(), def.name)
+        && def.type != RigDef::ManagedMaterialType::INVALID)
+    {
+        const bool transparent = def.type == RigDef::ManagedMaterialType::FLEXMESH_TRANSPARENT
+            || def.type == RigDef::ManagedMaterialType::MESH_TRANSPARENT;
+        const bool is_flexbody = def.type == RigDef::ManagedMaterialType::FLEXMESH_STANDARD
+            || def.type == RigDef::ManagedMaterialType::FLEXMESH_TRANSPARENT; // Only flexbodies carry the damage/wetness vertex colors
+        NiceMetal::ApplyToManagedMaterial(material, transparent, is_flexbody);
+    }
     m_managed_materials.insert(std::make_pair(def.name, material));
 }
 
@@ -6687,7 +6697,7 @@ Ogre::MaterialPtr ActorSpawner::FindOrCreateCustomizedMaterial(const std::string
             static int mirror_counter = 0;
             const std::string new_mat_name = this->ComposeName("RenderMaterial", mirror_counter);
             ++mirror_counter;
-            lookup_entry.material = Ogre::MaterialManager::getSingleton().getByName("mirror")->clone(new_mat_name, true, mat_lookup_rg);
+            lookup_entry.material = RTSSManager::CloneMaterial(Ogre::MaterialManager::getSingleton().getByName("mirror"), new_mat_name, mat_lookup_rg);
             // Special case - register under generated name. This is because all mirrors use the same material 'mirror'
             m_material_substitutions.insert(std::make_pair(new_mat_name, lookup_entry));
             return lookup_entry.material; // Done!
@@ -6712,7 +6722,7 @@ Ogre::MaterialPtr ActorSpawner::FindOrCreateCustomizedMaterial(const std::string
             {
                 lookup_entry.video_camera_def = videocam_def;
                 const std::string video_mat_name = this->ComposeName(videocam_def->material_name);
-                lookup_entry.material = video_mat_shared->clone(video_mat_name, true, mat_lookup_rg);
+                lookup_entry.material = RTSSManager::CloneMaterial(video_mat_shared, video_mat_name, mat_lookup_rg);
                 m_material_substitutions.insert(std::make_pair(mat_lookup_name, lookup_entry));
                 return lookup_entry.material; // Done!
             }
@@ -6743,7 +6753,7 @@ Ogre::MaterialPtr ActorSpawner::FindOrCreateCustomizedMaterial(const std::string
                     skin_res->second, m_actor->m_used_skin_entry->resource_group);
                 if (skin_mat)
                 {
-                    lookup_entry.material = skin_mat->clone(this->ComposeName(skin_mat->getName()), /*changeGroup=*/true, mat_lookup_rg);
+                    lookup_entry.material = RTSSManager::CloneMaterial(skin_mat, this->ComposeName(skin_mat->getName()), mat_lookup_rg);
                     m_material_substitutions.insert(std::make_pair(mat_lookup_name, lookup_entry));
                     return lookup_entry.material;
                 }
@@ -6778,7 +6788,7 @@ Ogre::MaterialPtr ActorSpawner::FindOrCreateCustomizedMaterial(const std::string
                 return Ogre::MaterialPtr(); // NULL
             }
 
-            lookup_entry.material = orig_mat->clone(this->ComposeName(orig_mat->getName()), true, mat_lookup_rg);
+            lookup_entry.material = RTSSManager::CloneMaterial(orig_mat, this->ComposeName(orig_mat->getName()), mat_lookup_rg);
             /*
             02:53:47: [RoR|Actor|Error] (Keyword: managedmaterials) Ogre::ItemIdentityException::ItemIdentityException: Texture Pointer is empty. in TextureUnitState::setTexture at C:\Users\Petr\.conan2\p\b\ogre3ff3740bbb9785\b\OgreMain\src\OgreTextureUnitState.cpp (line 271)
             02:55:17: [RoR|ContentManager] Skipping resource with duplicate name: 'pushbar1 (gavrilmv4.truck [Instance ID 1])' (origin: '')
@@ -6876,7 +6886,7 @@ Ogre::MaterialPtr ActorSpawner::CreateSimpleMaterial(Ogre::ColourValue color)
     ROR_ASSERT(m_simple_material_base);
 
     static unsigned int simple_mat_counter = 0;
-    Ogre::MaterialPtr newmat = m_simple_material_base->clone(this->ComposeName("simple material", simple_mat_counter++));
+    Ogre::MaterialPtr newmat = RTSSManager::CloneMaterial(m_simple_material_base, this->ComposeName("simple material", simple_mat_counter++));
     newmat->getTechnique(0)->getPass(0)->setAmbient(color);
 
     return newmat;
@@ -7055,6 +7065,24 @@ void ActorSpawner::FinalizeGfxSetup()
     }
 
     m_actor->ar_managed_materials = m_managed_materials;
+
+    // Headlights with their own texture fell under the tail light rule above; the ones facing forward are headlights after all
+    if (m_actor->ar_main_camera_node_pos != m_actor->ar_main_camera_node_dir)
+    {
+        const Ogre::Vector3 forward = m_actor->getDirection();
+        for (FlareID_t flare_id : m_legacy_tail_lights)
+        {
+            flare_t& flare = m_actor->ar_flares[flare_id];
+            const Ogre::Vector3 ref = m_actor->ar_nodes[flare.noderef].AbsPosition;
+            const Ogre::Vector3 normal = (m_actor->ar_nodes[flare.nodey].AbsPosition - ref).crossProduct(m_actor->ar_nodes[flare.nodex].AbsPosition - ref).normalisedCopy();
+            if ((-normal).dotProduct(forward) > 0.5f) // The light shines along -normal, see GfxActor::UpdateFlares()
+            {
+                flare.fl_type = FlareType::HEADLIGHT;
+            }
+        }
+    }
+
+    this->CreateFlareLights();
 }
 
 void ActorSpawner::ValidateRotator(int id, int axis1, int axis2, NodeNum_t *nodes1, NodeNum_t *nodes2)
@@ -7217,6 +7245,9 @@ void ActorSpawner::CreateVideoCamera(RigDef::VideoCamera* def)
 
         vcam.vcam_ogre_camera = App::GetGfxScene()->GetSceneManager()->createCamera(vcam.vcam_material->getName() + "_camera");
 
+        Ogre::SceneNode* vcam_snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
+        vcam_snode->attachObject(vcam.vcam_ogre_camera);
+
         if (!App::gfx_window_videocams->getBool())
         {
             vcam.vcam_render_tex = Ogre::TextureManager::getSingleton().createManual(
@@ -7252,6 +7283,7 @@ void ActorSpawner::CreateVideoCamera(RigDef::VideoCamera* def)
         if (vcam.vcam_render_target)
         {
             Ogre::Viewport* vp = vcam.vcam_render_target->addViewport(vcam.vcam_ogre_camera);
+            vp->setMaterialScheme(Ogre::MSN_SHADERGEN);
             vp->setClearEveryFrame(true);
             vp->setBackgroundColour(App::GetCameraManager()->GetCamera()->getViewport()->getBackgroundColour());
             vp->setVisibilityMask(~HIDE_MIRROR);
@@ -7268,6 +7300,7 @@ void ActorSpawner::CreateVideoCamera(RigDef::VideoCamera* def)
         if (vcam.vcam_render_window)
         {
             Ogre::Viewport* vp = vcam.vcam_render_window->addViewport(vcam.vcam_ogre_camera);
+            vp->setMaterialScheme(Ogre::MSN_SHADERGEN);
             vp->setClearEveryFrame(true);
             vp->setBackgroundColour(App::GetCameraManager()->GetCamera()->getViewport()->getBackgroundColour());
             vp->setVisibilityMask(~HIDE_MIRROR);
@@ -7340,10 +7373,14 @@ void ActorSpawner::CreateMirrorPropVideoCam(
         vcam.vcam_ogre_camera->setAspectRatio(
             (App::GetCameraManager()->GetCamera()->getViewport()->getActualWidth() / App::GetCameraManager()->GetCamera()->getViewport()->getActualHeight()) / 2.0f);
 
+        Ogre::SceneNode* snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
+        snode->attachObject(vcam.vcam_ogre_camera);
+
         // Setup rendering
         vcam.vcam_render_target = vcam.vcam_render_tex->getBuffer()->getRenderTarget();
         vcam.vcam_render_target->setActive(true);
         Ogre::Viewport* v = vcam.vcam_render_target->addViewport(vcam.vcam_ogre_camera);
+        v->setMaterialScheme(Ogre::MSN_SHADERGEN);
         v->setClearEveryFrame(true);
         v->setBackgroundColour(App::GetCameraManager()->GetCamera()->getViewport()->getBackgroundColour());
         v->setOverlaysEnabled(false);
@@ -7400,7 +7437,7 @@ Ogre::ParticleSystem* ActorSpawner::CreateParticleSystem(std::string const & nam
     params["templateName"] = template_name;
 
     Ogre::MovableObject* obj = App::GetGfxScene()->GetSceneManager()->createMovableObject(
-       name, Ogre::ParticleSystemFactory::FACTORY_TYPE_NAME, &params);
+       name, Ogre::MOT_PARTICLE_SYSTEM, &params);
     Ogre::ParticleSystem* psys = static_cast<Ogre::ParticleSystem*>(obj);
     psys->setVisibilityFlags(DEPTHMAP_DISABLED); // disable particles in depthmap
 
@@ -7441,7 +7478,7 @@ void ActorSpawner::CreateCabVisual()
     char transmatname[256];
     static int trans_counter = 0;
     sprintf(transmatname, "%s-trans-%d", m_cab_material_name.c_str(), trans_counter++);
-    Ogre::MaterialPtr transmat=mat->clone(transmatname);
+    Ogre::MaterialPtr transmat = RTSSManager::CloneMaterial(mat, transmatname);
     if (mat->getTechnique(0)->getNumPasses()>1) // If there's the "emissive pass", remove it from the 'transmat'
     {
         transmat->getTechnique(0)->removePass(1);
@@ -7459,7 +7496,7 @@ void ActorSpawner::CreateCabVisual()
     char backmatname[256];
     static int back_counter = 0;
     sprintf(backmatname, "%s-back-%d", m_cab_material_name.c_str(), back_counter++);
-    Ogre::MaterialPtr backmat=mat->clone(backmatname);
+    Ogre::MaterialPtr backmat = RTSSManager::CloneMaterial(mat, backmatname);
     if (mat->getTechnique(0)->getNumPasses()>1)// If there's the "emissive pass", remove it from the 'transmat'
     {
         backmat->getTechnique(0)->removePass(1);

@@ -213,7 +213,11 @@ CacheEntryPtr CacheSystem::FindEntryByFilename(LoaderType type, bool partial, co
         StringUtil::toLowerCase(fname);
         StringUtil::toLowerCase(fname_without_uid);
         StringUtil::toLowerCase(bname);
-        if (fname == filename || fname_without_uid == filename)
+        // OGRE 14 includes the zip subfolder in the name (sr-checkpoint-v1/sr-checkpoint-v1.assetpack) but mods use
+        // the plain name, so match without the folder too.
+        auto strip_dir = [](const String& s) { const size_t slash = s.find_last_of("/\\"); return (slash == String::npos) ? s : s.substr(slash + 1); };
+        if (fname == filename || fname_without_uid == filename
+            || strip_dir(fname) == filename || strip_dir(fname_without_uid) == filename)
         {
             if (bundlename == "" || bname == bundlename)
             {
@@ -1172,6 +1176,7 @@ void CacheSystem::ParseSingleZip(String path)
             LOG("Error while opening archive: '" + path + "': " + e.getFullDescription());
         }
         ResourceGroupManager::getSingleton().destroyResourceGroup(RGN_TEMP);
+        ArchiveManager::getSingleton().unload(path);
         m_resource_paths.insert(path);
     }
 }
@@ -1573,7 +1578,7 @@ void CacheSystem::LoadResource(CacheEntryPtr& entry)
     if (!entry)
         return;
 
-    // Check if already loaded for this entry->
+    // Check if already loaded for this entry
     if (entry->resource_group != "")
     {
         this->LoadSupplementaryDocuments(entry);
@@ -1582,67 +1587,102 @@ void CacheSystem::LoadResource(CacheEntryPtr& entry)
 
     Ogre::String group = CacheSystem::ComposeResourceGroupName(entry);
 
+    // Prevent resource name conflicts with other mods; race bundles are the exception, the terrain script (race handler) must reach them.
+    const bool inGlobalPool = (entry->fext == "race");
+    ResourceGroupManager::getSingleton().createResourceGroup(group, inGlobalPool);
+
+    // Initialize "managed materials" first
+    //   These are base materials referenced by user content
+    //   They must be initialized before any content is loaded,
+    //   otherwise material links are unresolved and loading ends with an exception
+    if (!inGlobalPool) // Managed materials in the global pool would clash between bundles
+        App::GetContentManager()->InitBaseManagedMaterials(group);
+
+    // Shader include files (OgreUnifiedShader.h...) - bundle groups aren't in the global pool,
+    // so programs defined inside a bundle (or in game files loaded into it) can't see them otherwise.
+    App::GetContentManager()->AddResourcePack("shaderinc", group);
+
     // Make "FileSystem" (directory) bundles writable (Default is read-only), except if it's a root directory.
     // See explanation of `readOnly` OGRE flag in `ContentManager::InitModCache()`.
-    bool readonly = entry->resource_bundle_type == "Zip" || this->IsPathContentDirRoot(entry->resource_bundle_path);
-    bool recursive = false;
+    const bool readonly = entry->resource_bundle_type == "Zip" || this->IsPathContentDirRoot(entry->resource_bundle_path);
+    const bool recursive = false;
 
     // Load now.
     try
     {
         if (entry->fext == "terrn2")
         {
-            // PagedGeometry is hardcoded to use `Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME`
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/true);
+            // NOTE: PagedGeometry is hardcoded to use `Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME`, which uses 'inGlobalPool=true', so it can access resources from any group.
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
+
+            // Add game files which may be referenced by the terrain
+            App::GetContentManager()->AddResourcePack("textures", group);
+            App::GetContentManager()->AddResourcePack("materials", group);
+            App::GetContentManager()->AddResourcePack("meshes", group);
+            App::GetContentManager()->AddResourcePack("particles", group);
+            App::GetContentManager()->AddResourcePack("scripts", group);
+
+            // Terrain bundles often contain actors (loads/fixes/machines etc...), so include actor gamefiles, too.
+            App::GetContentManager()->InitActorManagedMaterials(group);
+            App::GetContentManager()->AddResourcePack("actor_textures", group);
+            App::GetContentManager()->AddResourcePack("actor_materials", group);
+            App::GetContentManager()->AddResourcePack("actor_meshes", group);
         }
         else if (entry->fext == "race")
         {
-            // This is a race bundle - use `inGlobalPool=true` to allow terrain script (race handler) to access it.
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/true);
+            // This is a race bundle - in the global pool so the terrain script (race handler) can access it.
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
         }
         else if (entry->fext == "skin")
         {
-            // This is a SkinZip bundle - use `inGlobalPool=false` to prevent resource name conflicts.
+            // This is a SkinZip bundle
             // Note: this code won't execute for .skin files in vehicle-bundles because in such case the bundle is already loaded by the vehicle's Cacheentry->
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/false);
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
-            App::GetContentManager()->InitManagedMaterials(group);
         }
         else if (entry->fext == "tuneup")
         {
-            // This is a .tuneup bundle - use `inGlobalPool=false` to prevent resource name conflicts.
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/false);
+            // This is a .tuneup bundle
+            //  - most certainly a directory under USER/projects/ created by the Tuning menu.
+            //  - however, sharing tuneups between users is entirely legit.
+            // Only the .tuneup file will be loaded from this bundle (other data are in base actor or addonparts/assetpacks).
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
-            App::GetContentManager()->InitManagedMaterials(group);
         }
         else if (entry->fext == "gadget")
         {
-            // This is a .gadget bundle - use `inGlobalPool=false` to prevent resource name conflicts.
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/false);
+            // This is a .gadget bundle
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
-            App::GetContentManager()->InitManagedMaterials(group);
-            // Allow using builtin include scripts
-            App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::SCRIPTS, group);
+            // Add game files which may be referenced by the actor
+            App::GetContentManager()->AddResourcePack("scripts", group);
+        }
+        else if (entry->fext == "dashboard")
+        {
+            // This is a .dashboard bundle
+            ResourceGroupManager::getSingleton().addResourceLocation(
+                entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
+            // Add game files which may be referenced by the actor
+            App::GetContentManager()->AddResourcePack("scripts", group);
+            App::GetContentManager()->AddResourcePack("dashboards", group);
         }
         else
         {
-            // A vehicle bundle - use `inGlobalPool=false` to prevent resource name conflicts.
-            // See bottom 'note' at https://ogrecave.github.io/ogre/api/latest/_resource-_management.html#Resource-Groups
-            ResourceGroupManager::getSingleton().createResourceGroup(group, /*inGlobalPool=*/false);
+            // This is an actor bundle (.truck, .load etc..)
+            App::GetContentManager()->InitActorManagedMaterials(group);
             ResourceGroupManager::getSingleton().addResourceLocation(
                 entry->resource_bundle_path, entry->resource_bundle_type, group, recursive, readonly);
 
-            App::GetContentManager()->InitManagedMaterials(group);
-            App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::TEXTURES, group);
-            App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::MATERIALS, group);
-            App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::MESHES, group);
+            // Add game files which may be referenced by the actor
+            App::GetContentManager()->AddResourcePack("actor_textures", group);
+            App::GetContentManager()->AddResourcePack("actor_materials", group);
+            App::GetContentManager()->AddResourcePack("actor_meshes", group);
+            App::GetContentManager()->AddResourcePack("airfoils", group);
+            App::GetContentManager()->AddResourcePack("particles", group);
+            App::GetContentManager()->AddResourcePack("scripts", group);
+            App::GetContentManager()->AddResourcePack("dashboards", group);
         }
 
         // Initialize resource group

@@ -23,6 +23,7 @@
 #include "Application.h"
 #include "AppContext.h"
 #include "CacheSystem.h"
+#include "Caelum.h"
 #include "CameraManager.h"
 #include "ChatSystem.h"
 #include "Collisions.h"
@@ -52,13 +53,16 @@
 #include "OverlayWrapper.h"
 #include "PlatformUtils.h"
 #include "RoRVersion.h"
+#include "RTSSManager.h"
 #include "ScriptEngine.h"
 #include "ServerScriptEngine.h"
 #include "Skidmark.h"
 #include "SoundScriptManager.h"
 #include "Terrain.h"
 #include "Utils.h"
+#include <Ogre.h>
 #include <Overlay/OgreOverlaySystem.h>
+#include <RTShaderSystem/OgreRTShaderSystem.h>
 #include <ctime>
 #include <iomanip>
 #include <string>
@@ -160,7 +164,7 @@ int main(int argc, char *argv[])
 
         Ogre::TextureManager::getSingleton().createManual ("EnvironmentTexture",
             Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_CUBE_MAP, res / 4, res / 4, 0,
-            Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);
+            Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, /*fsaa=*/0); // D3D11 can't multisample cube maps (E_INVALIDARG)
         Ogre::TextureManager::getSingleton ().createManual ("Refraction",
             Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, Ogre::TEX_TYPE_2D, res / 2, res / 2, 0,
             Ogre::PF_R8G8B8, Ogre::TU_RENDERTARGET, 0, false, fsaa);
@@ -171,18 +175,32 @@ int main(int argc, char *argv[])
         if (!App::diag_warning_texture->getBool())
         {
             // We overwrite the default warning texture (yellow stripes) with something unobtrusive
-            Ogre::uchar data[3] = {0};
-            Ogre::PixelBox pixels(1, 1, 1, Ogre::PF_BYTE_RGB, &data);
-            Ogre::TextureManager::getSingleton()._getWarningTexture()->getBuffer()->blitFromMemory(pixels);
+            // Must be the same size, D3D11 can't scale while copying
+            Ogre::HardwarePixelBufferSharedPtr buffer = Ogre::TextureManager::getSingleton()._getWarningTexture()->getBuffer();
+            Ogre::Image black(Ogre::PF_BYTE_RGB, buffer->getWidth(), buffer->getHeight());
+            black.setTo(Ogre::ColourValue::Black);
+            buffer->blitFromMemory(black.getPixelBox());
         }
 
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::FLAGS);
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::FONTS);
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::ICONS);
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::OGRE_CORE);
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::WALLPAPERS);
-        App::GetContentManager()->AddResourcePack(ContentManager::ResourcePack::SCRIPTS);
-
+        // Use 'General' group (aka RGN_DEFAULT)
+        App::GetContentManager()->AddResourcePack("fonts");
+        App::GetContentManager()->AddResourcePack("OgreCore");
+        App::GetContentManager()->AddResourcePack("shaderinc"); // OgreUnifiedShader.h & co, see CacheSystem::LoadResource()
+        App::GetContentManager()->AddResourcePack("caelum");
+        App::GetContentManager()->AddResourcePack("paged");
+        App::GetContentManager()->AddResourcePack("overlays");
+        App::GetContentManager()->AddResourcePack("rtshader");
+        App::GetContentManager()->AddResourcePack("character");
+        
+        Ogre::ResourceGroupManager::getSingleton().createResourceGroup(RGN_UI_ICONS, /*inGlobalPool:*/ false); // 'inGlobalPool=false' is default for OGRE_RESOURCEMANAGER_STRICT>0
+        App::GetContentManager()->AddResourcePack("icons", RGN_UI_ICONS);
+        App::GetContentManager()->AddResourcePack("famicons", RGN_UI_ICONS);
+        App::GetContentManager()->AddResourcePack("flags", RGN_UI_ICONS);
+        Ogre::ResourceGroupManager::getSingleton().createResourceGroup(RGN_COUNTRIES, /*inGlobalPool:*/ false); // 'inGlobalPool=false' is default for OGRE_RESOURCEMANAGER_STRICT>0
+        App::GetContentManager()->AddResourcePack("flags", RGN_COUNTRIES); // Only for MP country selector to list countries from, files are always loaded from RGN_UI_ICONS defined below.
+        Ogre::ResourceGroupManager::getSingleton().createResourceGroup(RGN_WALLPAPERS, /*inGlobalPool:*/ false); // 'inGlobalPool=false' is default for OGRE_RESOURCEMANAGER_STRICT>0
+        App::GetContentManager()->AddResourcePack("wallpapers", RGN_WALLPAPERS); // For random menu wallpaper selection.
+        
 #ifndef NOLANG
         App::GetLanguageEngine()->setup();
 #endif // NOLANG
@@ -195,6 +213,23 @@ int main(int argc, char *argv[])
         App::GetGfxScene()->GetSceneManager()->addRenderQueueListener(overlay_system);
         App::CreateCameraManager(); // Creates OGRE Camera
         App::GetGfxScene()->GetEnvMap().SetupEnvMap(); // Needs camera
+
+        //Note: for DirectX this needs to happen early
+        if (!Ogre::RTShader::ShaderGenerator::initialize())
+        {
+            ErrorUtils::ShowError(_L("Startup error"), _L("Failed to setup RTShader system"));
+            return -1;
+        }
+
+        auto mShaderGenerator = Ogre::RTShader::ShaderGenerator::getSingletonPtr();
+        mShaderGenerator->setShaderCachePath(App::sys_cache_dir->getStr());
+        mShaderGenerator->addSceneManager(App::GetGfxScene()->GetSceneManager());
+
+        App::GetAppContext()->GetViewport()->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+        RTSSManager::InstallTechniqueResolver();
+        RTSSManager::LimitLightCount(); // Shaders handle at most OGRE_MAX_SIMULTANEOUS_LIGHTS
+        RTSSManager::InstallMaterialRules(); // Cg rescue
+        RTSSManager::InstallSubRenderStates(); // RTSS subrender states
 
         App::CreateGuiManager(); // Needs scene manager
 
@@ -334,6 +369,13 @@ int main(int argc, char *argv[])
         {
             App::GetAppContext()->PrepareProfiler();
             OgreBites::WindowEventUtilities::messagePump();
+            // TODO: WILL GO AWAY WITH SDL
+#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
+            if (MacOS_PumpEvents())
+            {
+                App::GetGameContext()->PushMessage(Message(MSG_APP_SHUTDOWN_REQUESTED));
+            }
+#endif
 
             // Halt physics (wait for async tasks to finish)
             if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
@@ -1050,7 +1092,6 @@ int main(int argc, char *argv[])
                     {
                         App::GetGuiManager()->SetMouseCursorVisibility(GUIManager::MouseCursorVisibility::HIDDEN);
                         App::GetGuiManager()->LoadingWindow.SetProgress(5, _L("Loading resources"));
-                        App::GetContentManager()->LoadGameplayResources();
 
                         if (App::GetGameContext()->LoadTerrain(m.description))
                         {
@@ -1066,14 +1107,6 @@ int main(int argc, char *argv[])
                             if (App::audio_menu_music->getBool())
                             {
                                 SOUND_KILL(-1, SS_TRIG_MAIN_MENU);
-                            }
-                            if (App::gfx_sky_mode->getEnum<GfxSkyMode>() == GfxSkyMode::SANDSTORM)
-                            {
-                                App::GetGfxScene()->GetSceneManager()->setAmbientLight(Ogre::ColourValue(0.7f, 0.7f, 0.7f));
-                            }
-                            else
-                            {
-                                App::GetGfxScene()->GetSceneManager()->setAmbientLight(Ogre::ColourValue(0.3f, 0.3f, 0.3f));
                             }
                             App::GetDiscordRpc()->UpdatePresence();
                             App::sim_state->setVal((int)SimState::RUNNING);
@@ -2043,6 +2076,20 @@ int main(int argc, char *argv[])
                     break;
                 }
 
+                case MSG_EDI_REINIT_SKY_REQUESTED:
+                {
+                    try
+                    {
+                        App::GetGameContext()->GetTerrain()->DestroySky();
+                        App::GetGameContext()->GetTerrain()->CreateSky();
+                    }
+                    catch (...)
+                    {
+                        HandleMsgQueueException(m.type);
+                    }
+                    break;
+                }
+                
                 default:;
                 }
 
@@ -2294,10 +2341,20 @@ int main(int argc, char *argv[])
             }
             else
             {
-                App::GetAppContext()->GetOgreRoot()->renderOneFrame();
-                if (!render_window->isActive() && render_window->isVisible())
+                try
                 {
-                    render_window->update(); // update even when in background !
+                    App::GetAppContext()->GetOgreRoot()->renderOneFrame();
+                    if (!render_window->isActive() && render_window->isVisible())
+                    {
+                        render_window->update(); // update even when in background !
+                    }
+                }
+                catch (...)
+                {
+                    // e.g. a shader that fails to compile on this GPU
+                    // instead of just crashing, we log it so we get something useful
+                    HandleGenericException("Main: rendering a frame");
+                    App::GetGameContext()->PushMessage(Message(MSG_APP_SHUTDOWN_REQUESTED));
                 }
             } // Render block
 

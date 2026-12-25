@@ -121,6 +121,9 @@ protected:
     void           UpdateAnimatedObjects(float dt);
     void           UpdateParticleEffectObjects();
 
+    /// Merges the plain static objects of one .tobj into StaticGeometry, see cvar 'gfx_static_batching'
+    void           BatchStaticObjects(size_t first_object, const std::string& tobj_name);
+
     // Helpers
 
     TerrainEditorObjectID_t FindEditorObjectByInstanceName(std::string const& instance_name); //!< Returns offset to `m_editor_objects` or -1 if not found.
@@ -136,6 +139,7 @@ protected:
     std::vector<AnimatedObject>           m_animated_objects;
     std::vector<ParticleEffectObject>     m_particle_effect_objects;
     std::vector<MeshObject*>              m_mesh_objects;
+    std::vector<Ogre::StaticGeometry*>    m_static_geometry;
     SurveyMapEntityVec                    m_map_entities;
     Terrain*                  terrainManager = nullptr;
     ProceduralManagerPtr      m_procedural_manager;

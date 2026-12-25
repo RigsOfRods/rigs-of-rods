@@ -109,8 +109,11 @@ void RoR::RegisterGameScriptGeneric(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "void loadTerrain(const string &in)", WRAP_MFN(GameScript, loadTerrain), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int getLoadedTerrain(string &out)", WRAP_MFN(GameScript, getLoadedTerrain), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool getCaelumAvailable()", WRAP_MFN(GameScript, getCaelumAvailable), asCALL_GENERIC); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("GameScriptClass", "string getCaelumTime()", WRAP_MFN(GameScript, getCaelumTime), asCALL_GENERIC); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("GameScriptClass", "void setCaelumTime(float)", WRAP_MFN(GameScript, setCaelumTime), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "double getCaelumTime()", WRAP_MFN(GameScript, getCaelumTime), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void setCaelumTime(double)", WRAP_MFN(GameScript, setCaelumTime), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "string getCaelumPrettyTime()", WRAP_MFN(GameScript, getCaelumPrettyTime), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool setCaelumParameter(const string &in, const string &in, float, float, float, float)", WRAP_MFN(GameScript, setCaelumParameter), asCALL_GENERIC); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool getCaelumParameter(const string &in, const string &in, float &out, float &out, float &out, float &out)", WRAP_MFN(GameScript, getCaelumParameter), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float getGravity()", WRAP_MFN(GameScript, getGravity), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setGravity(float)", WRAP_MFN(GameScript, setGravity), asCALL_GENERIC); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float getGroundHeight(vector3 &in)", WRAP_MFN(GameScript, getGroundHeight), asCALL_GENERIC); ROR_ASSERT(result >= 0);

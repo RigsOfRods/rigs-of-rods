@@ -25,6 +25,7 @@
 #include "GUIManager.h"
 #include "GUIUtils.h"
 #include "Language.h"
+#include "PlatformUtils.h"
 #include "SoundManager.h"
 
 #ifdef USE_OPENAL
@@ -169,9 +170,28 @@ void GameSettings::DrawRenderSystemSettings()
         App::app_rendersys_override->setStr(render_systems[render_id]->getName());
     }
 
+    // DirectX 9 has monitors under "Rendering Device"
+    static const std::vector<MonitorDesc> monitors = GetMonitors();
+    if (monitors.size() > 1 && rs->getName() != "Direct3D9 Rendering Subsystem")
+    {
+        std::string monitor_names = _LC("GameSettings", "Main monitor");
+        monitor_names += '\0';
+        for (size_t i = 0; i < monitors.size(); i++)
+        {
+            monitor_names += fmt::format("{}: {} x {}", i + 1, monitors[i].res_x, monitors[i].res_y) + '\0';
+        }
+        int monitor_id = App::app_monitor->getInt();
+        if (monitor_id < 0 || monitor_id > static_cast<int>(monitors.size()))
+            monitor_id = 0;
+        if (ImGui::Combo(_LC("GameSettings", "Monitor"), &monitor_id, monitor_names.c_str()))
+        {
+            App::app_monitor->setVal(monitor_id);
+        }
+    }
+
     const auto config_options = ogre_root->getRenderSystem()->getConfigOptions();
     std::set<std::string> filter = {"Allow NVPerfHUD", "Colour Depth", "Fixed Pipeline Enabled",
-        "Floating-point mode", "Resource Creation Policy", "VSync Interval", "sRGB Gamma Conversion"};
+        "Floating-point mode", "Resource Creation Policy", "VSync Interval", "sRGB Gamma Conversion", "Reversed Z-Buffer"};
     for (auto opt : config_options)
     {
         auto co = opt.second;
@@ -234,7 +254,7 @@ void GameSettings::DrawGeneralSettings()
 #endif
 
     // Country selection
-    static Ogre::FileInfoListPtr fl = Ogre::ResourceGroupManager::getSingleton().findResourceFileInfo("FlagsRG", "*");
+    static Ogre::FileInfoListPtr fl = Ogre::ResourceGroupManager::getSingleton().findResourceFileInfo(RGN_COUNTRIES, "*");
     if (!fl->empty())
     {
         static std::vector<std::string> countries;
@@ -413,25 +433,23 @@ void GameSettings::DrawGraphicsSettings()
     DrawGCombo(App::gfx_flares_mode, _LC("GameSettings", "Light sources"),
         m_combo_items_light_sources.c_str());
 
-    DrawGCombo(App::gfx_shadow_type, _LC("GameSettings", "Shadow type (requires restart)"),
-        m_combo_items_shadow_type.c_str());
+    bool shadows = App::gfx_shadow_type->getEnum<GfxShadowType>() != GfxShadowType::NONE;
+    if (ImGui::Checkbox(_LC("GameSettings", "Shadows (requires restart)"), &shadows))
+    {
+        App::gfx_shadow_type->setVal((int)(shadows ? GfxShadowType::PSSM : GfxShadowType::NONE));
+    }
 
-    if (App::gfx_shadow_type->getEnum<GfxShadowType>() != GfxShadowType::NONE)
+    if (shadows)
     {
         DrawGCheckbox(App::gfx_reduce_shadows, _LC("GameSettings", "Shadow optimizations"));
-        if (App::gfx_shadow_type->getEnum<GfxShadowType>() == GfxShadowType::PSSM)
-        {
-            DrawGIntSlider(App::gfx_shadow_quality, _LC("GameSettings", "Shadow quality"), 0, 3);
-        }
+        DrawGCombo(App::gfx_shadow_quality, _LC("GameSettings", "Shadow quality (next terrain load)"),
+            m_combo_items_shadow_quality.c_str());
     }
 
-    DrawGCombo(App::gfx_sky_mode, _LC("GameSettings", "Sky gfx"),
+    DrawGCombo(App::gfx_sky_mode, _LC("GameSettings", "Sky (next terrain load)"),
         m_combo_items_sky_mode.c_str());
 
-    if (App::gfx_sky_mode->getEnum<GfxSkyMode>() != GfxSkyMode::SKYX)
-    {
-        DrawGIntSlider(App::gfx_sight_range, _LC("GameSettings", "Sight range (meters)"), 100, 5000);
-    }
+    DrawGIntSlider(App::gfx_sight_range, _LC("GameSettings", "Sight range (meters)"), 100, 5000);
 
     DrawGCombo(App::gfx_texture_filter , _LC("GameSettings", "Texture filtering"),
         m_combo_items_tex_filter.c_str());
@@ -449,6 +467,14 @@ void GameSettings::DrawGraphicsSettings()
     DrawGCombo(App::gfx_vegetation_mode, _LC("GameSettings", "Vegetation density"),
         m_combo_items_vegetation.c_str());
 
+    DrawGFloatSlider(App::gfx_lod_range, _LC("GameSettings", "LOD range factor"), 0.5f, 5.f);
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("%s", _LC("GameSettings", "Multiplies the distances at which detail is reduced or hidden:\n"
+            "mesh LOD (immediately), terrain objects, trees, grass and terrain detail (on next terrain load).\n"
+            "Values above 1 show more detail farther away and cost performance."));
+    }
+
     DrawGCombo(App::gfx_water_mode, _LC("GameSettings", "Water gfx"),
         m_combo_items_water_mode.c_str());
 
@@ -464,6 +490,14 @@ void GameSettings::DrawGraphicsSettings()
 
     DrawGCheckbox(App::gfx_auto_lod,      _LC("GameSettings", "Enable automatic mesh LOD generator (Increases loading times)"));
 
+    DrawGCheckbox(App::gfx_static_batching, _LC("GameSettings", "Static object batching (next terrain load)"));
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("%s", _LC("GameSettings", "Merges static terrain objects into fewer draw calls.\n"
+            "Faster on maps with many small objects, but uses more memory.\n"
+            "Batched objects can't be moved in the terrain editor."));
+    }
+
     DrawGCheckbox(App::gfx_envmap_enabled,   _LC("GameSettings", "Realtime reflections"));
     if (App::gfx_envmap_enabled->getBool())
     {
@@ -474,7 +508,6 @@ void GameSettings::DrawGraphicsSettings()
 
     DrawGCheckbox(App::gfx_enable_videocams, _LC("GameSettings", "Render video cameras"));
     DrawGCheckbox(App::gfx_water_waves,      _LC("GameSettings", "Waves on water"));
-    DrawGCheckbox(App::gfx_alt_actor_materials,      _LC("GameSettings", "Use alternate vehicle materials"));
 
     DrawGCombo(App::gfx_extcam_mode, "Exterior camera mode",
         m_combo_items_extcam_mode.c_str());
@@ -596,18 +629,20 @@ void GameSettings::SetVisible(bool v)
         ImTerminateComboboxString(m_combo_items_light_sources);
     }
 
-    if (m_combo_items_shadow_type == "")
+    if (m_combo_items_shadow_quality == "")
     {
-        ImAddItemToComboboxString(m_combo_items_shadow_type, ToLocalizedString(GfxShadowType::NONE));
-        ImAddItemToComboboxString(m_combo_items_shadow_type, ToLocalizedString(GfxShadowType::PSSM));
-        ImTerminateComboboxString(m_combo_items_shadow_type);
+        ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "Low"));
+        ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "Medium"));
+        ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "High"));
+        ImAddItemToComboboxString(m_combo_items_shadow_quality, _LC("GameSettings", "Ultra"));
+        ImTerminateComboboxString(m_combo_items_shadow_quality);
     }
 
     if (m_combo_items_sky_mode == "")
     {
+        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::NONE));
         ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::SANDSTORM));
         ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::CAELUM));
-        ImAddItemToComboboxString(m_combo_items_sky_mode, ToLocalizedString(GfxSkyMode::SKYX));
         ImTerminateComboboxString(m_combo_items_sky_mode);
     }
 
@@ -636,7 +671,6 @@ void GameSettings::SetVisible(bool v)
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::REFLECT));
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::FULL_FAST));
         ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::FULL_HQ));
-        ImAddItemToComboboxString(m_combo_items_water_mode, ToLocalizedString(GfxWaterMode::HYDRAX));
         ImTerminateComboboxString(m_combo_items_water_mode);
     }
 
