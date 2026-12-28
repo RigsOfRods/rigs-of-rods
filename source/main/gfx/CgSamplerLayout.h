@@ -66,7 +66,7 @@ struct ProgramInfo
     std::string source;              //!< Cg file
     std::string entry;               //!< Entry function
     std::vector<Sampler> samplers;
-    bool reads_vertex_color = false; //!< The entry function takes a COLOR input, the damage/wetness flags of flexbodies
+    bool reads_vertex_color = false; //!< The entry function uses a COLOR input, the damage/wetness flags of flexbodies
     std::string layout_from;         //!< Where the layout comes from (for the log), empty if unknown
     bool parsed = false;             //!< The source was read, done on first use
 };

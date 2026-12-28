@@ -24,6 +24,7 @@
 #include <OgreResourceGroupManager.h>
 #include <OgreStringConverter.h>
 
+#include <algorithm>
 #include <cctype>
 #include <map>
 #include <set>
@@ -120,15 +121,15 @@ std::string StripComments(const std::string& src)
     return out;
 }
 
-// Index of the ')' matching the '(' at `open`, npos if none
-size_t MatchParen(const std::string& s, size_t open)
+// Index of the bracket closing the one at `open`, npos if none
+size_t MatchBracket(const std::string& s, size_t open, char opening, char closing)
 {
     int depth = 0;
     for (size_t i = open; i < s.size(); ++i)
     {
-        if (s[i] == '(')
+        if (s[i] == opening)
             depth++;
-        else if (s[i] == ')' && --depth == 0)
+        else if (s[i] == closing && --depth == 0)
             return i;
     }
     return std::string::npos;
@@ -186,23 +187,24 @@ bool ParseSamplerParam(const std::string& param, Sampler& sampler)
     return false;
 }
 
-// An input parameter with the COLOR or COLOR0 semantic, like 'float4 incol : COLOR'
-bool ReadsVertexColor(const std::string& param)
+// Name of an input parameter with the COLOR or COLOR0 semantic, like 'float4 incol : COLOR', empty if it's another one
+std::string VertexColorParam(const std::string& param)
 {
     const size_t colon = param.find(':');
     if (colon == std::string::npos)
-        return false;
-    for (const std::string& word : Words(param.substr(0, colon)))
+        return "";
+    const std::vector<std::string> decl = Words(param.substr(0, colon));
+    for (const std::string& word : decl)
     {
         if (word == "out" || word == "uniform")
-            return false;
+            return "";
     }
     const std::vector<std::string> semantic = Words(param.substr(colon + 1));
-    if (semantic.empty())
-        return false;
+    if (semantic.empty() || decl.empty())
+        return "";
     std::string sem = semantic.front();
     Ogre::StringUtil::toUpperCase(sem);
-    return sem == "COLOR" || sem == "COLOR0";
+    return (sem == "COLOR" || sem == "COLOR0") ? decl.back() : "";
 }
 
 std::string LowerCase(std::string s)
@@ -261,7 +263,7 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
     const std::string src = StripComments(cg_source);
 
     // Find the definition, `entry (...)` then maybe `: SEMANTIC` and a `{`. Calls and prototypes have no body
-    size_t params_begin = std::string::npos, params_end = std::string::npos;
+    size_t params_begin = std::string::npos, params_end = std::string::npos, body_begin = std::string::npos;
     for (size_t pos = src.find(entry); pos != std::string::npos; pos = src.find(entry, pos + 1))
     {
         if ((pos > 0 && IsIdChar(src[pos - 1])) || (pos + entry.size() < src.size() && IsIdChar(src[pos + entry.size()])))
@@ -269,7 +271,7 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
         size_t open = src.find_first_not_of(" \t\r\n", pos + entry.size());
         if (open == std::string::npos || src[open] != '(')
             continue;
-        size_t close = MatchParen(src, open);
+        size_t close = MatchBracket(src, open, '(', ')');
         if (close == std::string::npos)
             break;
         size_t after = src.find_first_not_of(" \t\r\n", close + 1);
@@ -279,6 +281,7 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
         {
             params_begin = open + 1;
             params_end = close;
+            body_begin = after;
             break;
         }
     }
@@ -287,6 +290,9 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
         error = "entry function '" + entry + "' not found";
         return false;
     }
+
+    // SpecmapShader.cg takes the color but the lines using it are commented out, so check the body too
+    const std::vector<std::string> body = Words(src.substr(body_begin, MatchBracket(src, body_begin, '{', '}') - body_begin));
 
     // Top level commas split the parameters
     int depth = 0;
@@ -303,7 +309,7 @@ bool CgSamplerLayout::ParseEntrySamplers(const std::string& cg_source, const std
             Sampler s;
             if (ParseSamplerParam(param, s))
                 samplers.push_back(s);
-            else if (ReadsVertexColor(param))
+            else if (std::find(body.begin(), body.end(), VertexColorParam(param)) != body.end())
                 reads_vertex_color = true;
             start = i + 1;
         }
