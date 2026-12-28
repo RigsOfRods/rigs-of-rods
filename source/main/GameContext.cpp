@@ -1315,7 +1315,13 @@ void GameContext::UpdateSkyInputEvents(float dt)
 
         if (time_factor != 1.f)
         {
-            m_terrain->getSkyManager()->SetTime(m_terrain->getSkyManager()->GetTime() + (time_factor * dt));
+            // Julian day counts days, not seconds
+            m_terrain->getSkyManager()->SetTime(m_terrain->getSkyManager()->GetTime() + (time_factor * dt) / 86400.0);
+        }
+
+        if (time_factor != m_sky_time_factor)
+        {
+            m_sky_time_factor = time_factor;
             Str<200> msg; msg << _L("Time set to ") << m_terrain->getSkyManager()->GetPrettyTime();
             RoR::App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, msg.ToCStr());
         }

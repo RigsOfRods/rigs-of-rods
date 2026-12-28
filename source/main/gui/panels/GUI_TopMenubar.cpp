@@ -644,10 +644,11 @@ void TopMenubar::Draw(float dt)
             {
                 ImGui::Separator();
                 ImGui::TextColored(GRAY_HINT_TEXT, "%s", _LC("TopMenubar", "Time of day:"));
-                float time = App::GetGameContext()->GetTerrain()->getSkyManager()->GetTime();
-                if (ImGui::SliderFloat("", &time, m_daytime - 0.5f, m_daytime + 0.5f, ""))
+                // Only the offset is a float, a full julian day would move in 6 hour steps
+                float offset = static_cast<float>(App::GetGameContext()->GetTerrain()->getSkyManager()->GetTime() - m_daytime);
+                if (ImGui::SliderFloat("", &offset, -0.5f, 0.5f, ""))
                 {
-                    App::GetGameContext()->GetTerrain()->getSkyManager()->SetTime(time);
+                    App::GetGameContext()->GetTerrain()->getSkyManager()->SetTime(m_daytime + offset);
                 }
                 ImGui::SameLine();
                 DrawGCheckbox(App::gfx_sky_time_cycle, _LC("TopMenubar", "Cycle"));
