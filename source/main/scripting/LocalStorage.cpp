@@ -206,14 +206,14 @@ void LocalStorage::saveDict()
 
     try
     {
-        this->saveImprovedCfg(m_filename, RGN_CACHE);
+        this->saveImprovedCfg(m_filename, m_resource_group);
         this->saved = true;
     }
     catch (std::exception& e)
     {
         RoR::LogFormat("[RoR|Scripting|LocalStorage]"
                        "Error saving file '%s' (resource group '%s'), message: '%s'",
-                        m_filename.c_str(), RGN_CACHE, e.what());
+                        m_filename.c_str(), m_resource_group.c_str(), e.what());
     }
 }
 
@@ -221,13 +221,13 @@ bool LocalStorage::loadDict()
 {
     try
     {
-        this->loadImprovedCfg(m_filename, RGN_CACHE);
+        this->loadImprovedCfg(m_filename, m_resource_group);
     }
     catch (std::exception& e)
     {
         RoR::LogFormat("[RoR|Scripting|LocalStorage]"
                        "Error reading file '%s' (resource group '%s'), message: '%s'",
-                        m_filename.c_str(), RGN_CACHE, e.what());
+                        m_filename.c_str(), m_resource_group.c_str(), e.what());
         return false;
     }
     saved = true;

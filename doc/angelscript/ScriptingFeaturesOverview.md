@@ -144,7 +144,7 @@ It's counterpart to create/overwrite the file is [`game.createTextResourceFromSt
 
 This is a simple 'Name=Value' pair file, optionally divided to sections. To load it, create an Game2Script::LocalStorageClass object using it's constructor and specifying the file name.
 Then use functions `get***()` and `set***()` as needed and finally save using `save()`, or discard changes using `reload()`.
-The file will be saved in the 'Rigs of Rods/cache' directory in your user profile.
+By default the file is saved in the 'Rigs of Rods/cache' directory in your user profile. For data that must survive (race records, settings), pass `"Persistence"` as the third constructor parameter: the file then goes to the 'Rigs of Rods/persistence' directory, which is not meant to be cleared.
 
 ### Parsing game file formats
 
