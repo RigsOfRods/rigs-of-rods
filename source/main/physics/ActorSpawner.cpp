@@ -6722,7 +6722,10 @@ Ogre::MaterialPtr ActorSpawner::FindOrCreateCustomizedMaterial(const std::string
             {
                 lookup_entry.video_camera_def = videocam_def;
                 const std::string video_mat_name = this->ComposeName(videocam_def->material_name);
-                lookup_entry.material = RTSSManager::CloneMaterial(video_mat_shared, video_mat_name, mat_lookup_rg);
+                // Managed materials already are copies made for this actor
+                lookup_entry.material = (found_managedmat != m_managed_materials.end())
+                    ? video_mat_shared
+                    : RTSSManager::CloneMaterial(video_mat_shared, video_mat_name, mat_lookup_rg);
                 m_material_substitutions.insert(std::make_pair(mat_lookup_name, lookup_entry));
                 return lookup_entry.material; // Done!
             }
