@@ -379,6 +379,7 @@ public:
     bool                 ar_minimass_skip_loaded_nodes = false;
     int                  ar_nodes_name_top_length = 0; //!< For nicely formatted diagnostic output
     int                  ar_num_nodes = 0;
+    bool                 ar_gfx_dirty = true;          //!< Nodes moved since the last visual update; set by `UpdateBoundingBoxes()`, cleared by `GfxScene::BufferSimulationData()`.
 
     // Beam data (split to layers)
     beam_t*              ar_beams = nullptr;

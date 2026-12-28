@@ -465,11 +465,6 @@ void GameContext::ModifyActor(ActorModifyRequest& rq)
     {
         actor->softRespawn(rq.amr_softrespawn_position, rq.amr_softrespawn_rotation);
     }
-    else if (rq.amr_type == ActorModifyRequest::Type::REFRESH_VISUALS)
-    {
-        actor->GetGfxActor()->UpdateSimDataBuffer();
-        App::GetGfxScene()->ForceUpdateSingleGfxActor(actor->GetGfxActor());
-    }
 }
 
 void GameContext::DeleteActor(ActorPtr actor)
