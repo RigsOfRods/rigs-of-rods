@@ -989,10 +989,10 @@ void RTSSManager::processPSSM()
         sm->setShadowTextureConfig(i, preset.sizes[i], preset.sizes[i], PF_DEPTH16);
     }
 
-    // Split distances: mostly logarithmic (lambda 0.9 = more resolution near the camera). Starts at 1 m rather than
+    // Split distances: mostly logarithmic (lambda 0.95 = more resolution near the camera). Starts at 1 m rather than
     // the camera's near clip (0.01 m), which would make the first cascade uselessly small.
     pssmSetup = new StableCSMShadowCameraSetup(); // our own PSSM with stable cascades, see RTSSManager.h
-    pssmSetup->calculateSplitPoints(NUM_CASCADES, /*nearDist=*/1.0f, shadow_distance, /*lambda=*/0.9f);
+    pssmSetup->calculateSplitPoints(NUM_CASCADES, /*nearDist=*/1.0f, shadow_distance, /*lambda=*/0.95f);
     pssmSetup->setSplitPadding(1.0f);
     sm->setShadowCameraSetup(Ogre::ShadowCameraSetupPtr(pssmSetup));
 
