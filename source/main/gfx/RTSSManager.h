@@ -92,6 +92,9 @@ public:
     /// @return False if RTSS can't shade the material and "srs" is destroyed then
     static bool AddSubRenderState(const Ogre::MaterialPtr& mat, unsigned short pass_index, Ogre::RTShader::SubRenderState* srs);
 
+    /// Lets a custom terrain material (terrn2 `CustomMaterial`) receive sunlight and shadows, see RTSSTerrainNormal.h
+    static void AddTerrainNormals(const Ogre::MaterialPtr& mat, const Ogre::TexturePtr& normal_map);
+
     static const int NUM_CASCADES = 4; //!< Sun shadow cascades (RTSS supports up to 4)
 
     /// Depth bias of the shadow casters (constant, slope scaled). Without it, 16-bit shadow depth (PF_DEPTH16) on large

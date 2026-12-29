@@ -23,6 +23,7 @@
 #include "RTSSAurigaPaint.h"
 #include "RTSSNiceMetal.h"
 #include "RTSSETSplat.h"
+#include "RTSSTerrainNormal.h"
 #include "RTSSPaged.h"
 
 #include "Actor.h"
@@ -513,15 +514,13 @@ bool RescueETSplat(Ogre::Material& mat)
     const int num_coverage = (int)num_units / 4;
     if (num_units % 4 != 0 || num_coverage < 1 || num_coverage > ETSplatSubRenderState::MAX_COVERAGE_MAPS)
         return false;
-    // Coverage maps are required, splat textures can be missing (HillwayRoad_2_ground has no BMap3_DIF)
+    // Textures can be missing (HillwayRoad_2_ground has no BMap3_DIF, LJGreeceBump has no RGBMap3)
+    auto has_texture = [splat](size_t unit) { return !splat->getTextureUnitState(unit)->getTextureName().empty(); };
     Ogre::uint32 splat_mask = 0;
-    for (size_t i = 0; i < num_units; i++)
+    for (int i = 0; i < 3 * num_coverage; i++)
     {
-        const bool present = !splat->getTextureUnitState(i)->getTextureName().empty();
-        if (i < (size_t)num_coverage && !present)
-            return false;
-        if (i >= (size_t)num_coverage && present)
-            splat_mask |= 1u << (i - num_coverage);
+        if (has_texture(num_coverage + i) && has_texture(i / 3))
+            splat_mask |= 1u << i;
     }
     if (splat_mask == 0)
         return false;
@@ -544,11 +543,14 @@ bool RescueETSplat(Ogre::Material& mat)
     Ogre::Pass* pass = tech->createPass();
     pass->setLightingEnabled(true);
     pass->setCullingMode(splat->getCullingMode());
-    for (const Ogre::TextureUnitState* src_tus : splat->getTextureUnitStates())
+    for (int i = 0; i < (int)num_units; i++)
     {
-        // Unset splat textures keep their unit so the indices stay the same. Can't pass an empty name, TextureManager throws.
-        Ogre::TextureUnitState* tus = src_tus->getTextureName().empty()
-            ? pass->createTextureUnitState() : pass->createTextureUnitState(src_tus->getTextureName());
+        // Only the used textures, RTSS needs units for shadows too
+        const bool used = (i < num_coverage)
+            ? ETSplatSubRenderState::UsesCoverageMap(splat_mask, i) : (splat_mask & (1u << (i - num_coverage))) != 0;
+        if (!used)
+            continue;
+        Ogre::TextureUnitState* tus = pass->createTextureUnitState(splat->getTextureUnitState(i)->getTextureName());
         tus->setTextureCoordSet(0);
         RTShader::ShaderGenerator::_markNonFFP(tus); // Sampled by ETSplatSubRenderState
     }
@@ -568,7 +570,7 @@ bool RescueETSplat(Ogre::Material& mat)
 
     auto* srs = static_cast<ETSplatSubRenderState*>(
         RTShader::ShaderGenerator::getSingleton().createSubRenderState(ETSplatSubRenderState::Type));
-    srs->setup(num_coverage, scale, splat_mask);
+    srs->setup(scale, splat_mask);
     Ogre::MaterialPtr mat_ptr = Ogre::MaterialManager::getSingleton().getByName(mat.getName(), mat.getGroup());
     if (!mat_ptr || !RTSSManager::AddSubRenderState(mat_ptr, 0, srs))
     {
@@ -855,6 +857,7 @@ void RTSSManager::InstallSubRenderStates()
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new NiceMetalSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new AurigaPaintSubRenderStateFactory());
     RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new ETSplatSubRenderStateFactory());
+    RTShader::ShaderGenerator::getSingleton().addSubRenderStateFactory(new TerrainNormalSubRenderStateFactory());
 }
 
 bool RTSSManager::AddSubRenderState(const Ogre::MaterialPtr& mat, unsigned short pass_index, RTShader::SubRenderState* srs)
@@ -881,6 +884,35 @@ bool RTSSManager::AddSubRenderState(const Ogre::MaterialPtr& mat, unsigned short
     render_state->addTemplateSubRenderState(srs);
     shadergen.invalidateMaterial(MSN_SHADERGEN, *mat);
     return true;
+}
+
+void RTSSManager::AddTerrainNormals(const Ogre::MaterialPtr& mat, const Ogre::TexturePtr& normal_map)
+{
+    if (mat->getSupportedTechniques().empty())
+        mat->compile();
+
+    for (Ogre::Technique* tech : mat->getSupportedTechniques())
+    {
+        if (tech->getSchemeName() != Ogre::MaterialManager::DEFAULT_SCHEME_NAME)
+            continue;
+
+        for (unsigned short i = 0; i < tech->getNumPasses(); i++)
+        {
+            const Ogre::Pass* pass = tech->getPass(i);
+            if (pass->isProgrammable() || !pass->getLightingEnabled())
+                continue; // Own shaders or no lighting
+            if (pass->getNumTextureUnitStates() + NUM_CASCADES + 1 > OGRE_MAX_TEXTURE_LAYERS)
+            {
+                LOG(fmt::format("[RoR|RTSS] Terrain material '{}' pass {} has too many textures, it gets no sunlight", mat->getName(), i));
+                continue;
+            }
+            auto* srs = static_cast<TerrainNormalSubRenderState*>(
+                RTShader::ShaderGenerator::getSingleton().createSubRenderState(TerrainNormalSubRenderState::Type));
+            srs->setNormalMap(normal_map);
+            AddSubRenderState(mat, i, srs);
+        }
+        break; // RTSS uses the first one
+    }
 }
 
 

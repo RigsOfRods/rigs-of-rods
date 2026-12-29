@@ -30,7 +30,7 @@ namespace RoR {
 /// @{
 
 /// Texture splatting for old Editable Terrain (ET) materials, they did it in Cg.
-/// Coverage maps come first, then 3 splat textures per coverage map. Lighting, shadows and fog are regular RTSS.
+/// Coverage maps come first, then their splat textures, only the used ones. Lighting, shadows and fog are regular RTSS.
 class ETSplatSubRenderState : public Ogre::RTShader::SubRenderState
 {
 public:
@@ -43,15 +43,16 @@ public:
     bool createCpuSubPrograms(Ogre::RTShader::ProgramSet* programSet) override;
     void updateGpuProgramsParams(Ogre::Renderable* rend, const Ogre::Pass* pass, const Ogre::AutoParamDataSource* source, const Ogre::LightList* lights) override;
 
-    /// @param num_coverage_maps 1 to 3, texture units 0..n-1 followed by 3*n splat textures
     /// @param splat_scale How often the splat textures repeat (ET's splatScaleX/Z)
-    /// @param splat_mask Bit i set means splat texture i exists
-    void setup(int num_coverage_maps, Ogre::Vector2 splat_scale, Ogre::uint32 splat_mask);
+    /// @param splat_mask Bit i set means splat texture i exists, 3 bits per coverage map
+    void setup(Ogre::Vector2 splat_scale, Ogre::uint32 splat_mask);
+
+    /// A coverage map without splat textures isn't used
+    static bool UsesCoverageMap(Ogre::uint32 splat_mask, int i) { return ((splat_mask >> (3 * i)) & 7u) != 0; }
 
     static const int MAX_COVERAGE_MAPS = 3;
 
 private:
-    int m_num_coverage_maps = 1;
     Ogre::Vector2 m_splat_scale = Ogre::Vector2(1.f, 1.f);
     Ogre::uint32 m_splat_mask = 0x1FF;
     Ogre::RTShader::UniformParameterPtr m_splat_scale_param;

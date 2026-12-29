@@ -41,7 +41,6 @@ int ETSplatSubRenderState::getExecutionOrder() const
 void ETSplatSubRenderState::copyFrom(const SubRenderState& rhs)
 {
     const auto& other = static_cast<const ETSplatSubRenderState&>(rhs);
-    m_num_coverage_maps = other.m_num_coverage_maps;
     m_splat_scale = other.m_splat_scale;
     m_splat_mask = other.m_splat_mask;
 }
@@ -51,9 +50,8 @@ bool ETSplatSubRenderState::setParameter(const String&, const String&)
     return false; // Configured in code, see setup()
 }
 
-void ETSplatSubRenderState::setup(int num_coverage_maps, Vector2 splat_scale, uint32 splat_mask)
+void ETSplatSubRenderState::setup(Vector2 splat_scale, uint32 splat_mask)
 {
-    m_num_coverage_maps = Math::Clamp(num_coverage_maps, 1, MAX_COVERAGE_MAPS);
     m_splat_scale = splat_scale;
     m_splat_mask = splat_mask;
 }
@@ -84,11 +82,16 @@ bool ETSplatSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     stage.callFunction("SGX_ETSplat_ScaleUV", {In(psUV), In(m_splat_scale_param), Out(splatUV)});
     stage.assign(Vector4::ZERO, splatColour);
 
-    // Coverage maps first, then 3 splat textures each (R G B)
-    const int n = m_num_coverage_maps;
-    for (int c = 0; c < n; c++)
+    // Coverage maps first, then up to 3 splat textures each (R G B)
+    int coverage_unit = 0;
+    int splat_unit = 0;
+    for (int c = 0; c < MAX_COVERAGE_MAPS; c++)
+        splat_unit += UsesCoverageMap(m_splat_mask, c) ? 1 : 0;
+    for (int c = 0; c < MAX_COVERAGE_MAPS; c++)
     {
-        auto covSampler = psProgram->resolveParameter(GCT_SAMPLER2D, "etCoverage" + StringConverter::toString(c), c);
+        if (!UsesCoverageMap(m_splat_mask, c))
+            continue;
+        auto covSampler = psProgram->resolveParameter(GCT_SAMPLER2D, "etCoverage" + StringConverter::toString(c), coverage_unit++);
         auto coverage = psMain->resolveLocalParameter(GCT_FLOAT3, "etCoverage" + StringConverter::toString(c) + "Value");
         stage.callFunction("SGX_ETSplat_Coverage", {In(covSampler), In(psUV), Out(coverage)});
 
@@ -96,8 +99,7 @@ bool ETSplatSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         {
             if (!(m_splat_mask & (1u << (3 * c + k))))
                 continue; // Not set by the material
-            const int unit = n + 3 * c + k;
-            auto splatSampler = psProgram->resolveParameter(GCT_SAMPLER2D, "etSplat" + StringConverter::toString(3 * c + k), unit);
+            auto splatSampler = psProgram->resolveParameter(GCT_SAMPLER2D, "etSplat" + StringConverter::toString(3 * c + k), splat_unit++);
             In weight = In(coverage);
             if (k == 0)      weight.x();
             else if (k == 1) weight.y();

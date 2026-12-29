@@ -100,7 +100,7 @@ Ogre::MaterialPtr Terrn2CustomMaterial::generate(const Ogre::Terrain* terrain)
     if(m_clone_material)
     {
         mat = RTSSManager::CloneMaterial(mat, matName);
-        m_material_name = matName;
+        RTSSManager::AddTerrainNormals(mat, terrain->getTerrainNormalMap());
     }
 
     // Add normalmap

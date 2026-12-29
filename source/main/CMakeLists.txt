@@ -41,6 +41,7 @@ set(SOURCE_FILES
         gfx/RTSSManager.{h,cpp}
         gfx/RTSSNiceMetal.{h,cpp}
         gfx/RTSSPaged.{h,cpp}
+        gfx/RTSSTerrainNormal.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}
         gfx/SkyManager.{h,cpp}
