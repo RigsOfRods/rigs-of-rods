@@ -52,6 +52,7 @@
 
 #include "Utils.h"
 
+#include <OgreBitwise.h>
 #include <OgreCodec.h>
 #include <OgreFileSystem.h>
 #include <regex>
@@ -274,6 +275,20 @@ Ogre::DataStreamPtr ContentManager::resourceLoading(const Ogre::String& name, co
     return Ogre::DataStreamPtr();
 }
 
+/// D3D11 drops DXT uploads where the size isn't a multiple of 4, those mipmaps stay black (Community Map's asphalt, 1356x1360).
+static bool HasOnlyWholeDxtBlocks(Ogre::uint32 width, Ogre::uint32 height, Ogre::uint32 num_mips)
+{
+    // OGRE's D3D11 textures leave out the last two mipmaps (2x2 and 1x1)
+    int last = std::min<int>(num_mips - 1, Ogre::TextureManager::getSingleton().getDefaultNumMipmaps());
+    last = std::min<int>(last, Ogre::Bitwise::mostSignificantBitSet(std::max(width, height)) - 2);
+    for (int i = 0; i <= std::max(last, 0); i++)
+    {
+        if (std::max(width >> i, 1u) % 4 != 0 || std::max(height >> i, 1u) % 4 != 0)
+            return false;
+    }
+    return true;
+}
+
 void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::String& group, Ogre::Resource* resource, Ogre::DataStreamPtr& dataStream)
 {
 
@@ -315,11 +330,11 @@ void ContentManager::resourceStreamOpened(const Ogre::String& name, const Ogre::
             LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed without mipmaps,"
                 " decompressing it so it gets mipmaps (mod authors: save it with mipmaps)", name, group));
         }
-        else if (is_dxt && check_size && (u32(16) % 4 != 0 || u32(12) % 4 != 0))
+        else if (is_dxt && check_size && !HasOnlyWholeDxtBlocks(u32(16), u32(12), u32(28)))
         {
             decode = true;
-            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed with a size of {}x{}, not a"
-                " multiple of 4 as D3D11 requires - decompressing it (mod authors: resize it)", name, group, u32(16), u32(12)));
+            LOG(fmt::format("[RoR|ContentManager] Texture '{}' (group '{}') is DXT-compressed with a size of {}x{}, it or its"
+                " mipmaps aren't a multiple of 4 as D3D11 requires - decompressing it (mod authors: resize it)", name, group, u32(16), u32(12)));
         }
     }
     dds_codec->setParameter("decode_enforce", decode ? "true" : "false");
