@@ -40,7 +40,8 @@ THE SOFTWARE.
 #include "RTSLib_LTC.glsl"
 #endif
 
-#ifdef USE_LINEAR_COLOURS
+// RoR: the old terrain shader had no light limit, bright maps lost their bumps
+#if defined(USE_LINEAR_COLOURS) || defined(TERRAIN_NORMAL_MAPPING)
 #define FFP_SATURATE(x) x
 #else
 #define FFP_SATURATE(x) saturate(x)
