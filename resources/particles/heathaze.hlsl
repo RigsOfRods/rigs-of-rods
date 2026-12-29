@@ -1,14 +1,15 @@
 // Heat haze shaders, D3D9 and D3D11 (see heathaze.material)
 
+// DX11: keep the position output last, the pixel shaders do not read it and would get wrong UVs
 void HeatHaze_vp(
     float4 iPos    : POSITION,
     float4 iColour : COLOR,
     float2 iUV     : TEXCOORD0,
 
-    out float4 oPos    : POSITION,
     out float2 oUV     : TEXCOORD0,
     out float4 oClip   : TEXCOORD1,
     out float4 oColour : COLOR,
+    out float4 oPos    : POSITION,
 
     uniform float4x4 worldViewProj)
 {
@@ -50,8 +51,8 @@ void HeatHazeCopy_vp(
     float4 iPos : POSITION,
     float2 iUV  : TEXCOORD0,
 
-    out float4 oPos : POSITION,
     out float2 oUV  : TEXCOORD0,
+    out float4 oPos : POSITION,
 
     uniform float4x4 worldViewProj)
 {
