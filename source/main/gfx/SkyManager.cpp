@@ -69,7 +69,8 @@ void SkyManager::UpdateSky(float dt_sim)
         return;
     }
 
-    m_caelum_system->frameStepSubcomponents(dt_sim);
+    m_caelum_system->frameStepSubcomponents(dt_sim + m_skip_seconds);
+    m_skip_seconds = 0.f;
 
     Caelum::LongReal c = m_caelum_system->getUniversalClock()->getJulianDay();
 

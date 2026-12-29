@@ -45,6 +45,7 @@ public:
     std::string    GetPrettyTime();                 //!< prints the current time of the simulation in the format of HH:MM:SS
     double         GetTime()                    { return m_caelum_system->getJulianDay(); };
     void           SetTime(double time)         {  m_caelum_system->setJulianDay(time); };
+    void           SkipTime(float seconds)      { m_skip_seconds += seconds; } //!< Fast forward or rewind, moves clouds and rain too
     void           UpdateSky(float dt_sim);
     void           NotifySkyCameraChanged(Ogre::Camera* cam);
     Caelum::CaelumSystem* GetCaelumSys()        { return m_caelum_system; }
@@ -64,6 +65,7 @@ private:
                                           void*& outTarget);
 
     Caelum::LongReal      m_last_clock;
+    float                 m_skip_seconds = 0.f; //!< Applied by the next UpdateSky()
     Caelum::CaelumSystem* m_caelum_system;
 };
 

@@ -1315,8 +1315,7 @@ void GameContext::UpdateSkyInputEvents(float dt)
 
         if (time_factor != 1.f)
         {
-            // Julian day counts days, not seconds
-            m_terrain->getSkyManager()->SetTime(m_terrain->getSkyManager()->GetTime() + (time_factor * dt) / 86400.0);
+            m_terrain->getSkyManager()->SkipTime(time_factor * dt);
         }
 
         if (time_factor != m_sky_time_factor)
