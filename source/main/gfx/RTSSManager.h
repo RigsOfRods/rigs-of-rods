@@ -57,6 +57,9 @@ public:
     /// after RTSS is initialized.
     static void LimitLightCount();
 
+    /// Packs shader varyings on D3D9, call once after RTSS is initialized.
+    static void PackShaderVaryings();
+
     /// Applies RescueMaterial() to every material now and to every resource group parsed later (terrains,
     /// vehicles, mods). Call once, after the technique resolver is installed.
     static void InstallMaterialRules();

@@ -845,6 +845,13 @@ void RTSSManager::LimitLightCount()
     scheme_render_state->setLightCount(OGRE_MAX_SIMULTANEOUS_LIGHTS);
 }
 
+void RTSSManager::PackShaderVaryings()
+{
+    // D3D9 only has room for 10 varyings and grass on LJGreece needed 11, so pack them
+    if (Root::getSingleton().getRenderSystem()->getName() == "Direct3D9 Rendering Subsystem")
+        RTShader::ShaderGenerator::getSingleton().setVertexShaderOutputsCompactPolicy(RTShader::VSOCP_MEDIUM);
+}
+
 void RTSSManager::InstallSubRenderStates()
 {
     // RTSS keeps the factory for the rest of the process, and RoR never shuts
