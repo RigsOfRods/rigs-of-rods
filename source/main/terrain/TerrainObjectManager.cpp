@@ -1062,7 +1062,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         spotLight->setSpotlightRange(Degree(spotl.angle_inner), Degree(spotl.angle_outer));
 
         BillboardSet* lflare = App::GetGfxScene()->GetSceneManager()->createBillboardSet(1);
-        lflare->createBillboard(spotl.pos, spotl.color);
+        lflare->createBillboard(Vector3::ZERO, spotl.color); // The node is already at the light
         lflare->setMaterialName("tracks/flare");
         lflare->setVisibilityFlags(DEPTHMAP_DISABLED);
 
@@ -1087,7 +1087,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         pointlight->setSpecularColour(plight.color);
 
         BillboardSet* lflare = App::GetGfxScene()->GetSceneManager()->createBillboardSet(1);
-        lflare->createBillboard(plight.pos, plight.color);
+        lflare->createBillboard(Vector3::ZERO, plight.color); // The node is already at the light
         lflare->setMaterialName("tracks/flare");
         lflare->setVisibilityFlags(DEPTHMAP_DISABLED);
 
