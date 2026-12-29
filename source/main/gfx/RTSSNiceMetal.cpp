@@ -281,6 +281,7 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
 
     if (m_env_sampler >= 0)
     {
+        psProgram->addPreprocessorDefines("ROR_NO_LIGHT_LIMIT"); // Sun plus ambient goes above 1, as in the Cg
         auto envSampler = psProgram->resolveParameter(GCT_SAMPLERCUBE, "nicemetalEnvSampler", m_env_sampler);
         auto mask = psMain->resolveLocalParameter(GCT_FLOAT3, "nicemetalMask");
         auto reflectMask = psMain->resolveLocalParameter(GCT_FLOAT3, "nicemetalReflectMask");
@@ -311,6 +312,7 @@ bool NiceMetalSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
         fstage.sampleTexture(envSampler, reflectDir, reflectionSample);
         fstage.callFunction("SGX_NiceMetal_Combine",
             {In(surface), In(mask), In(reflectMask), In(reflectionSample), InOut(outDiffuse), InOut(outSpecular)});
+        fstage.callBuiltin("saturate", outDiffuse, outDiffuse); // The first pass ended here, the reflection adds on top
     }
     else
     {

@@ -117,6 +117,7 @@ bool AurigaPaintSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
 
     vsProgram->addDependency("SGXLib_AurigaPaint");
     psProgram->addDependency("SGXLib_AurigaPaint");
+    psProgram->addPreprocessorDefines("ROR_NO_LIGHT_LIMIT"); // Sun plus ambient goes above 1, as in the Cg
 
     // Texture coordinates
     auto vsOutTexcoord = vsMain->getOutputParameter(Parameter::SPC_TEXTURE_COORDINATE0, GCT_FLOAT2);
