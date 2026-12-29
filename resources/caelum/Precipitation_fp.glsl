@@ -42,7 +42,11 @@ vec2 CylindricalCoordinates(vec4 dir) {
 	//cubical root is used to counteract top/bottom circle effect
 	dir *= R / pow(length(dir.xz), 0.33);
 	res.y = -dir.y;
+#ifdef OGRE_HLSL
+	res.x = -atan2(dir.z, dir.x); // HLSL atan() takes one value
+#else
 	res.x = -atan(dir.z, dir.x);
+#endif
 	return res;
 }
 
