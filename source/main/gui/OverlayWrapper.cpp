@@ -43,6 +43,7 @@
 #include "GfxScene.h"
 #include "Language.h"
 #include "RoRVersion.h"
+#include "RTSSManager.h"
 #include "ScrewProp.h"
 #include "SoundScriptManager.h"
 #include "Terrain.h"
@@ -903,7 +904,7 @@ void AeroEngineWidget::Setup(std::string const& engfire_elemname, std::string co
     // Because highlighting works on per-material basis, we must clone the material for each element
     engfire_element = Ogre::OverlayManager::getSingleton().getOverlayElement(engfire_elemname);
     thr_element = Ogre::OverlayManager::getSingleton().getOverlayElement(thr_elemname);
-    thr_material = thr_element->getMaterial()->clone(thr_element->getMaterial()->getName() + "@" + thr_elemname);
+    thr_material = RTSSManager::CloneMaterial(thr_element->getMaterial(), thr_element->getMaterial()->getName() + "@" + thr_elemname);
     thr_element->setMaterial(thr_material);
 }
 
@@ -946,8 +947,8 @@ void AeroSwitchWidget::Setup(std::string const & elem_name, std::string const & 
 {
     // Because highlighting works on per-material basis, we must clone the material for each element
     element = Ogre::OverlayManager::getSingleton().getOverlayElement(elem_name);
-    on_material = Ogre::MaterialManager::getSingleton().getByName(mat_on)->clone(elem_name + "@" + mat_on);
-    off_material = Ogre::MaterialManager::getSingleton().getByName(mat_off)->clone(elem_name + "@" + mat_off);
+    on_material = RTSSManager::CloneMaterial(Ogre::MaterialManager::getSingleton().getByName(mat_on), elem_name + "@" + mat_on);
+    off_material = RTSSManager::CloneMaterial(Ogre::MaterialManager::getSingleton().getByName(mat_off), elem_name + "@" + mat_off);
 }
 
 AeroSwitchWidget::~AeroSwitchWidget()
@@ -990,10 +991,10 @@ void AeroTrimWidget::Setup(std::string const & up, std::string const & dn, std::
     // Because highlighting works on per-material basis, we must clone the material for each element
     display = Ogre::OverlayManager::getSingleton().getOverlayElement(disp);
     up_button = Ogre::OverlayManager::getSingleton().getOverlayElement(up);
-    up_material = up_button->getMaterial()->clone(up + "$" + disp);
+    up_material = RTSSManager::CloneMaterial(up_button->getMaterial(), up + "$" + disp);
     up_button->setMaterial(up_material);
     dn_button = Ogre::OverlayManager::getSingleton().getOverlayElement(dn);
-    down_material = dn_button->getMaterial()->clone(dn + "$" + disp);
+    down_material = RTSSManager::CloneMaterial(dn_button->getMaterial(), dn + "$" + disp);
     dn_button->setMaterial(down_material);
 }
 
