@@ -66,8 +66,10 @@
 #include "TurboJet.h"
 #include "TurboProp.h"
 #include "Utils.h"
+#include "ApproxMath.h"
 #include "VehicleAI.h"
 #include "GfxWater.h"
+#include <cmath>
 #include <fmt/format.h>
 #include "half/half.hpp"
 
@@ -1681,6 +1683,16 @@ void Actor::SyncReset(bool reset_position)
     ar_origin = Vector3::ZERO;
     float cur_rot = getRotation();
     Vector3 cur_position = ar_nodes[0].AbsPosition;
+
+    // After an explosion the current position/rotation can be garbage (huge or NaN):
+    // resetting 'on the spot' would put the actor there again, so use the initial position instead.
+    const float MAX_COORD = 1.0e6f;
+    if (!reset_position &&
+        !(IsFiniteVector(cur_position) && IsFiniteFloat(cur_rot) &&
+          std::abs(cur_position.x) < MAX_COORD && std::abs(cur_position.y) < MAX_COORD && std::abs(cur_position.z) < MAX_COORD))
+    {
+        reset_position = true;
+    }
 
     this->DisjoinInterActorBeams(); // OK to be invoked here - SyncReset() - `processing MSG_SIM_MODIFY_ACTOR_REQUESTED`
 

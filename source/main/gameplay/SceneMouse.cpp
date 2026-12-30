@@ -87,14 +87,19 @@ void SceneMouse::DiscardVisuals()
     }
 }
 
-void SceneMouse::releaseMousePick()
+void SceneMouse::ReleaseActorGrab(ActorPtr actor)
 {
-    if (App::sim_state->getEnum<SimState>() == SimState::PAUSED) { return; } // Do nothing when paused
+    // Also works while paused: the grab must never survive a reset, otherwise the mouse spring
+    // keeps pulling a node towards the old drag position and the actor explodes.
+    if (grab_truck != actor)
+    {
+        return; // not grabbing this actor
+    }
 
-    // remove forces
-    if (grab_truck)
-        grab_truck->mouseMove(minnode, Vector3::ZERO, 0);
-
+    if (grab_truck != nullptr)
+    {
+        grab_truck->mouseMove(minnode, Vector3::ZERO, 0); // remove forces
+    }
     this->reset();
 }
 
@@ -188,7 +193,7 @@ bool SceneMouse::handleMouseMoved()
     }
     else if (!App::GetInputEngine()->getMouseState().buttonDown(OIS::MB_Left) && mouseGrabState == 1)
     {
-        releaseMousePick();
+        this->ReleaseActorGrab(grab_truck);
         // not fixed
         return false;
     }
@@ -310,7 +315,7 @@ bool SceneMouse::handleMouseReleased()
 
     if (mouseGrabState == 1)
     {
-        releaseMousePick();
+        this->ReleaseActorGrab(grab_truck);
     }
 
     return true;

@@ -25,6 +25,9 @@
 
 #include "Application.h"
 
+#include <cstdint>
+#include <cstring>
+
 static int mirand = 1;
 
 // Returns a random number in the range [0, 1]
@@ -161,5 +164,20 @@ inline float approx_length(Ogre::Vector3 v)
 inline float fast_length(Ogre::Vector3 v)
 {
     return fast_sqrt(v.squaredLength());
+}
+
+/// Is the value a finite number, not NaN or infinite? Tests the bits of the exponent directly:
+/// our release builds use /fp:fast (MSVC) and -ffast-math (GCC), which may optimize `std::isfinite()`
+/// and every comparison with NaN away.
+inline bool IsFiniteFloat(float value)
+{
+    uint32_t bits = 0;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return (bits & 0x7F800000u) != 0x7F800000u;
+}
+
+inline bool IsFiniteVector(Ogre::Vector3 const& v)
+{
+    return IsFiniteFloat(v.x) && IsFiniteFloat(v.y) && IsFiniteFloat(v.z);
 }
 
