@@ -88,12 +88,15 @@ namespace Caelum
     }
 
     void BaseSkyLight::setMainLightColour (const Ogre::ColourValue &colour) {
+        // Fade out in the last degree above the horizon, below it the light would shine up through the ground
+        const Ogre::Real horizonFade = Ogre::Math::saturate (-mDirection.y / 0.0175f);
+
         // Set light colours.
-        bool enable = shouldEnableLight (colour);
+        bool enable = shouldEnableLight (colour) && horizonFade > 0;
         if (enable) {
             mMainLight->setVisible(true);
-            mMainLight->setDiffuseColour (colour * mDiffuseMultiplier);
-            mMainLight->setSpecularColour (colour * mSpecularMultiplier);
+            mMainLight->setDiffuseColour (colour * mDiffuseMultiplier * horizonFade);
+            mMainLight->setSpecularColour (colour * mSpecularMultiplier * horizonFade);
         } else {
             mMainLight->setVisible(false);
         }
