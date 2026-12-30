@@ -605,6 +605,13 @@ void GfxScene::AdjustParticleSystemTimeFactor(Ogre::ParticleSystem* psys, GfxAct
     psys->setSpeedFactor(speed_factor);
 }
 
+void GfxScene::SetEmitterEnabled(Ogre::ParticleEmitter* emitter, bool enabled)
+{
+    // OGRE 14 emits a particle right after every setEnabled(true), calling that each frame overrides the emission rate
+    if (!enabled || !emitter->getEnabled())
+        emitter->setEnabled(enabled);
+}
+
 void GfxScene::AddFreeBeamGfx(FreeBeamGfxRequest* rq)
 {
     auto itor = std::find_if(m_gfx_freebeams.begin(), m_gfx_freebeams.end(),

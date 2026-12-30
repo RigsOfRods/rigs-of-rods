@@ -68,6 +68,7 @@ public:
     Ogre::ParticleSystem* CreateHeatHazeParticle(std::string const& name, std::string const& templ); //!< nullptr if heat haze is off
     DustPool*      GetDustPool(const char* name);
     void           AdjustParticleSystemTimeFactor(Ogre::ParticleSystem* psys, GfxActor* gfx_actor = nullptr);
+    void           SetEmitterEnabled(Ogre::ParticleEmitter* emitter, bool enabled); //!< Safe to call every frame
     void           SetParticlesVisible(bool visible);
     /// @}
 
