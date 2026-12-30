@@ -905,10 +905,26 @@ void RTSSManager::AddTerrainNormals(const Ogre::MaterialPtr& mat, const Ogre::Te
 
         for (unsigned short i = 0; i < tech->getNumPasses(); i++)
         {
-            const Ogre::Pass* pass = tech->getPass(i);
+            Ogre::Pass* pass = tech->getPass(i);
             if (pass->isProgrammable() || !pass->getLightingEnabled())
                 continue; // Own shaders or no lighting
-            if (pass->getNumTextureUnitStates() + NUM_CASCADES + 1 > OGRE_MAX_TEXTURE_LAYERS)
+            unsigned short light_pass_index = i;
+            if (pass->getNumTextureUnitStates() + NUM_CASCADES + 1 > OGRE_MAX_TEXTURE_LAYERS && i == 0)
+            {
+                // Too many textures for one pass (ET with 3 coverage maps), multiply the sunlight over the ground at the end.
+                // Half brightness and 2x multiply, light brighter than white would get cut off otherwise
+                Ogre::Pass* light_pass = tech->createPass();
+                light_pass->setAmbient(pass->getAmbient() * 0.5f);
+                light_pass->setDiffuse(pass->getDiffuse() * 0.5f);
+                light_pass->setSelfIllumination(pass->getSelfIllumination() * 0.5f);
+                light_pass->setSceneBlending(Ogre::SBF_DEST_COLOUR, Ogre::SBF_SOURCE_COLOUR);
+                light_pass->setDepthWriteEnabled(false);
+                light_pass->setDepthFunction(Ogre::CMPF_LESS_EQUAL);
+                light_pass->setCullingMode(pass->getCullingMode());
+                pass->setLightingEnabled(false);
+                light_pass_index = tech->getNumPasses() - 1;
+            }
+            else if (pass->getNumTextureUnitStates() + NUM_CASCADES + 1 > OGRE_MAX_TEXTURE_LAYERS)
             {
                 LOG(fmt::format("[RoR|RTSS] Terrain material '{}' pass {} has too many textures, it gets no sunlight", mat->getName(), i));
                 continue;
@@ -916,7 +932,9 @@ void RTSSManager::AddTerrainNormals(const Ogre::MaterialPtr& mat, const Ogre::Te
             auto* srs = static_cast<TerrainNormalSubRenderState*>(
                 RTShader::ShaderGenerator::getSingleton().createSubRenderState(TerrainNormalSubRenderState::Type));
             srs->setNormalMap(normal_map);
-            AddSubRenderState(mat, i, srs);
+            AddSubRenderState(mat, light_pass_index, srs);
+            if (light_pass_index != i)
+                break; // It lights the passes before it too
         }
         break; // RTSS uses the first one
     }
