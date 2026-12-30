@@ -116,13 +116,8 @@ CameraManager::CameraManager() :
     m_staticcam_update_timer.reset();
 
     m_camera = App::GetGfxScene()->GetSceneManager()->createCamera("PlayerCam");
-    // tags for searching: "reverse depth buffer", "legacy GL", "z-fighting"
-    // because this WILL come up in the future, and we need to remove this when we move away from legacy
-    // GL and DirectX.
-    // With a reversed depth buffer, 1cm is fine. Without one (like on legacy DL and DirectX) depth precision far
-    // away depends on the near clip ~1cm made rocks z-fight with the terrain, 10cm is 10x better and still fine in cockpits.
-    const bool reverse_depth = App::GetAppContext()->GetOgreRoot()->getRenderSystem()->isReverseDepthBufferEnabled();
-    m_camera->setNearClipDistance(reverse_depth ? 0.01 : 0.1);
+    // Hides the head in first person on foot, `Actor::prepareInside()` lowers it in cockpits. A small near clip makes far surfaces z-fight on DX9 and legacy GL
+    m_camera->setNearClipDistance(0.5);
     // Maps have mountains and cloud meshes up to 97km away (Community Map, NeoQ2). Unlike the near clip, this barely affects z-fighting
     m_camera->setFarClipDistance(100000.0); // Value of 0.0 means infinite in ogre, but causes glitches
     m_camera->setAutoAspectRatio(true);
