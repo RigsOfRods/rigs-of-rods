@@ -490,7 +490,7 @@ namespace Caelum
             ambient.r = std::max(ambient.r, mMinimumAmbientLight.r);
             ambient.g = std::max(ambient.g, mMinimumAmbientLight.g);
             ambient.b = std::max(ambient.b, mMinimumAmbientLight.b);
-            ambient.a = std::max(ambient.a, mMinimumAmbientLight.a);
+            ambient.a = 1.f; // The alphas of the sun and moon add up and RTSS multiplies them into the alpha test
             // Debug ambient factos (ick).
             /*
             LogManager::getSingleton().logMessage (

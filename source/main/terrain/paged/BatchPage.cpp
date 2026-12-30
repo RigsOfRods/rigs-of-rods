@@ -253,7 +253,7 @@ void BatchPage::_updateShaders()
 						if (hasColours)
 							pass->setVertexColourTracking(TVC_AMBIENT | TVC_DIFFUSE);
 						// The old shader ignored emissive - some content sets it anyway (e.g. LJGreece: full green)
-						pass->setSelfIllumination(ColourValue::Black);
+						pass->setSelfIllumination(ColourValue::ZERO);
 						if (m_bFadeEnabled && pass->getAlphaRejectFunction() == CMPF_ALWAYS_PASS)
 							pass->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 					}

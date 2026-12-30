@@ -1546,7 +1546,7 @@ bool GrassLayer::_updateShadersRTSS(const String &vsName, float fadeRange)
 		{
 			pass->setVertexColourTracking(TVC_AMBIENT | TVC_DIFFUSE); // Colour map, as the old shader multiplied it in
 			// The old shader ignored emissive - some content sets it anyway (LJGreece grass: full green, 'emissive 0 1 0')
-			pass->setSelfIllumination(ColourValue::Black);
+			pass->setSelfIllumination(ColourValue::ZERO);
 		}
 
 	// Shadow caster: same vertex code (waving, sprites facing the player's camera, fading) with an alpha test.
