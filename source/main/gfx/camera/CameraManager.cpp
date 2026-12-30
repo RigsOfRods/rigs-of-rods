@@ -123,8 +123,8 @@ CameraManager::CameraManager() :
     // away depends on the near clip ~1cm made rocks z-fight with the terrain, 10cm is 10x better and still fine in cockpits.
     const bool reverse_depth = App::GetAppContext()->GetOgreRoot()->getRenderSystem()->isReverseDepthBufferEnabled();
     m_camera->setNearClipDistance(reverse_depth ? 0.01 : 0.1);
-    // not a solution, but a compromise as 10km is enough for most cases and 20km is enough for all cases
-    m_camera->setFarClipDistance(20000.0); // Value of 0.0 means infinite in ogre, but causes glitches
+    // Maps have mountains and cloud meshes up to 97km away (Community Map, NeoQ2). Unlike the near clip, this barely affects z-fighting
+    m_camera->setFarClipDistance(100000.0); // Value of 0.0 means infinite in ogre, but causes glitches
     m_camera->setAutoAspectRatio(true);
     this->CreateCameraNode();
 

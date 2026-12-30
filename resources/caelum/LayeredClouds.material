@@ -12,6 +12,8 @@ vertex_program CaelumLayeredCloudsVP glsl hlsl
 	{
 		param_named_auto worldViewProj worldviewproj_matrix
 		param_named_auto worldMatrix world_matrix
+		param_named_auto projMatrix projection_matrix
+		param_named_auto farClipDistance far_clip_distance
 		param_named sunDirection float3 -1 -1 0
 	}
 }

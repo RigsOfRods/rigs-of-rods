@@ -10,6 +10,8 @@ OGRE_NATIVE_GLSL_VERSION_DIRECTIVE
 OGRE_UNIFORMS(
     uniform mat4 worldViewProj;
     uniform mat4 worldMatrix;
+    uniform mat4 projMatrix;
+    uniform float farClipDistance;
     uniform vec3 sunDirection;
 )
 
@@ -23,6 +25,11 @@ MAIN_PARAMETERS
 MAIN_DECLARATION
 {
     gl_Position = mul(worldViewProj, vertex);
+
+    // The layer reaches far beyond the far clip, squeeze its depth to fit (1.1 leaves room for rounding errors)
+    if (farClipDistance > 0.0)
+        gl_Position.z += mul(projMatrix, vec4(0.0, 0.0, 0.0, 1.0)).z * gl_Position.w * 1.1 / farClipDistance;
+
     worldPosition = mul(worldMatrix, vertex);
     oUv = uv0;
 
