@@ -52,6 +52,7 @@ const char* CG_UNRUNNABLE_SCHEME = "RoR/OldCgDead"; //!< Scheme of the dead tech
 std::map<std::string, Ogre::Vector2> g_et_splat_scales; //!< ET splat scales by material name
 
 const char* NO_SHADOW_CASTER_MAT = "RoR/NoShadowCaster";
+const char* TERRAIN_SHADOW_CASTER_MAT = "RoR/TerrainShadowCaster";
 const char* SHADOW_CASTER_MAT = "RoR/ShadowCaster";
 const char* ALPHA_CASTER_SUFFIX = "/RoRShadowCaster"; //!< see SetupShadowCaster()
 
@@ -75,7 +76,7 @@ Ogre::MaterialPtr GetNoShadowCaster()
 bool IsShadowCasterMaterial(const Ogre::Material* mat)
 {
     const std::string& name = mat->getName();
-    return name == SHADOW_CASTER_MAT || name == NO_SHADOW_CASTER_MAT
+    return name == SHADOW_CASTER_MAT || name == NO_SHADOW_CASTER_MAT || name == TERRAIN_SHADOW_CASTER_MAT
         || Ogre::StringUtil::endsWith(name, ALPHA_CASTER_SUFFIX, false)
         || Ogre::StringUtil::endsWith(name, "/ShadowCaster", false);
 }
@@ -84,16 +85,19 @@ bool IsShadowCasterMaterial(const Ogre::Material* mat)
 ///objects that have no own caster into this pass per object (TextureShadowRenderer::deriveShadowCasterPass), 
 /// which a generated shader never sees and GL3+/D3D11 have no fixed function to draw it with. 
 /// SetupShadowCaster() gives those objects their own caster.
-Ogre::MaterialPtr GetSharedShadowCaster()
+Ogre::MaterialPtr GetSharedShadowCaster(const std::string& name = SHADOW_CASTER_MAT,
+    float depth_bias = RTSSManager::CASTER_DEPTH_BIAS, float slope_bias = RTSSManager::CASTER_SLOPE_SCALE_BIAS,
+    Ogre::CullingMode culling = Ogre::CULL_CLOCKWISE)
 {
-    Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().getByName(SHADOW_CASTER_MAT, Ogre::RGN_DEFAULT);
+    Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().getByName(name, Ogre::RGN_DEFAULT);
     if (!mat)
     {
-        mat = Ogre::MaterialManager::getSingleton().create(SHADOW_CASTER_MAT, Ogre::RGN_DEFAULT);
+        mat = Ogre::MaterialManager::getSingleton().create(name, Ogre::RGN_DEFAULT);
         mat->setReceiveShadows(false);
         Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
         pass->setLightingEnabled(false);
-        pass->setDepthBias(RTSSManager::CASTER_DEPTH_BIAS, RTSSManager::CASTER_SLOPE_SCALE_BIAS);
+        pass->setDepthBias(depth_bias, slope_bias);
+        pass->setCullingMode(culling);
         mat->compile();
         RTShader::ShaderGenerator& shadergen = RTShader::ShaderGenerator::getSingleton();
         shadergen.createShaderBasedTechnique(*mat, MaterialManager::DEFAULT_SCHEME_NAME, RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
@@ -419,6 +423,16 @@ Ogre::MaterialPtr RTSSManager::CloneMaterial(const Ogre::MaterialPtr& src, const
     }
     RTShader::ShaderGenerator::getSingleton().cloneShaderBasedTechniques(*src, *dst);
     return dst;
+}
+
+void RTSSManager::SetupTerrainShadowCaster(Ogre::Material& mat)
+{
+    for (Ogre::Technique* tech : mat.getTechniques())
+    {
+        if (!tech->getShadowCasterMaterial())
+            tech->setShadowCasterMaterial(GetSharedShadowCaster(TERRAIN_SHADOW_CASTER_MAT, TERRAIN_CASTER_DEPTH_BIAS,
+                TERRAIN_CASTER_SLOPE_SCALE_BIAS, Ogre::CULL_ANTICLOCKWISE));
+    }
 }
 
 bool RTSSManager::SetupShadowCaster(Ogre::Material& mat)
@@ -1038,6 +1052,10 @@ void RTSSManager::processPSSM()
 
     // Casters may shadow themselves (vehicle roof onto trunk, mirrors, wheel arches ...)
     sm->setShadowTextureSelfShadow(true);
+
+    // OGRE draws the sides facing away from the sun by default. The sole of a shoe touches the ground,
+    // so the shadow next to it was missing and characters seemed to float.
+    sm->setShadowCasterRenderBackFaces(false);
 
     // Caster for everything without an own caster (see SetupShadowCaster())
     sm->setShadowTextureCasterMaterial(GetSharedShadowCaster());

@@ -87,6 +87,9 @@ public:
     /// @return True if the material was set to cast no shadow.
     static bool SetupShadowCaster(Ogre::Material& mat);
 
+    /// Gives a terrain material the shadow caster with the terrain bias, unless it already has a caster
+    static void SetupTerrainShadowCaster(Ogre::Material& mat);
+
     /// Registers RoR's own RTSS sub render states. Call once, after RTSS is initialized.
     static void InstallSubRenderStates();
 
@@ -103,9 +106,13 @@ public:
     /// Depth bias of the shadow casters (constant, slope scaled). Without it, 16-bit shadow depth (PF_DEPTH16) on large
     /// gently curved surfaces flickers around the surface's own depth: striped self-shadowing ("acne"). Negative: OGRE's
     /// positive bias pulls depth towards the (shadow) camera - meant for decals; on casters it put vehicles' sunlit tops
-    /// into their own shadow.
-    static constexpr float CASTER_DEPTH_BIAS = -3.f;
-    static constexpr float CASTER_SLOPE_SCALE_BIAS = -6.f;
+    /// into their own shadow. Too much detaches the shadow from the object.
+    static constexpr float CASTER_DEPTH_BIAS = -2.f;
+    static constexpr float CASTER_SLOPE_SCALE_BIAS = -3.f;
+
+    /// The terrain needs more, its LOD levels don't line up and cast thin lines where they meet
+    static constexpr float TERRAIN_CASTER_DEPTH_BIAS = -3.f;
+    static constexpr float TERRAIN_CASTER_SLOPE_SCALE_BIAS = -6.f;
 
     ~RTSSManager();
 

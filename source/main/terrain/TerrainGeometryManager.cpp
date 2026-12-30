@@ -85,6 +85,19 @@ protected:
     bool m_add_normal_map;
 };
 
+/// OGRE's terrain material with our terrain shadow caster
+class Terrn2DefaultMaterial : public Ogre::TerrainMaterialGeneratorA
+{
+public:
+    Ogre::MaterialPtr generate(const Ogre::Terrain* terrain) override
+    {
+        Ogre::MaterialPtr mat = Ogre::TerrainMaterialGeneratorA::generate(terrain);
+        if (mat)
+            RTSSManager::SetupTerrainShadowCaster(*mat);
+        return mat;
+    }
+};
+
 Ogre::MaterialPtr Terrn2CustomMaterial::generate(const Ogre::Terrain* terrain)
 {
     const Ogre::String& matName = terrain->getMaterialName();
@@ -100,6 +113,7 @@ Ogre::MaterialPtr Terrn2CustomMaterial::generate(const Ogre::Terrain* terrain)
     if(m_clone_material)
     {
         mat = RTSSManager::CloneMaterial(mat, matName);
+        RTSSManager::SetupTerrainShadowCaster(*mat);
         RTSSManager::AddTerrainNormals(mat, terrain->getTerrainNormalMap());
     }
 
@@ -439,7 +453,7 @@ void TerrainGeometryManager::configureTerrainDefaults()
     else
     {
         terrainOptions->setDefaultMaterialGenerator(
-            Ogre::TerrainMaterialGeneratorPtr(new Ogre::TerrainMaterialGeneratorA()));
+            Ogre::TerrainMaterialGeneratorPtr(new Terrn2DefaultMaterial()));
     }
 
     // Configure global
