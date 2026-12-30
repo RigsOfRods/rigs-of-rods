@@ -379,6 +379,9 @@ void TerrainObjectManager::ProcessTree(
         treeLoader->setColorMap(ColorMap);
     }
 
+    // Keep the mesh in RAM too, BatchPage reads it for every tree and reading it from the GPU stalls the game
+    Ogre::MeshManager::getSingleton().load(treemesh, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME,
+        Ogre::HBU_GPU_ONLY, Ogre::HBU_GPU_ONLY, /*vertexBufferShadowed:*/true, /*indexBufferShadowed:*/true);
     Entity* curTree = App::GetGfxScene()->GetSceneManager()->createEntity(String("paged_") + treemesh + TOSTRING(m_paged_geometry.size()), treemesh);
 
     if (gridspacing > 0)
