@@ -966,6 +966,14 @@ public:
             vp->setVisibilityMask(mask);
     }
 
+    void shadowTexturesUpdated(size_t) override
+    {
+        // OGRE leaves the last blended object's textures here, RTSS throws if it rebuilds the caster with them
+        Ogre::Pass* pass = GetSharedShadowCaster()->getTechnique(0)->getPass(0);
+        if (pass->getNumTextureUnitStates() > 0)
+            pass->removeAllTextureUnitStates();
+    }
+
     int grass_cascades = 2;
     int tree_cascades = 3;
 };
