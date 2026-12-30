@@ -108,7 +108,7 @@ fragment_program RoR/HeatHaze/Copy_PS unified
 
 // ---- Materials ----
 
-// Haze particle: samples the scene (texture set by GfxScene from the compositor's 'rt_scene')
+// Haze particle: samples the scene from the compositor's 'rt_scene'
 material RoR/HeatHaze/Particle
 {
     receive_shadows off
@@ -131,6 +131,8 @@ material RoR/HeatHaze/Particle
 
             texture_unit sceneMap
             {
+                // Every mod gets its own copy of this material, so it can't be set from code
+                content_type compositor RoR/HeatHaze rt_scene
                 tex_address_mode clamp
                 filtering bilinear
             }

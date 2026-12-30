@@ -72,19 +72,6 @@ public:
     void notifyResourcesCreated(bool forResizeOnly) override
     {
         target = instance->getRenderTarget("rt_final");
-        Ogre::TexturePtr scene_tex = instance->getTextureInstance("rt_scene", 0);
-        Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().getByName("RoR/HeatHaze/Particle");
-        if (!mat || !scene_tex)
-            return;
-        for (Ogre::Technique* tech : mat->getTechniques())
-        {
-            for (Ogre::Pass* pass : tech->getPasses())
-            {
-                Ogre::TextureUnitState* tus = pass->getTextureUnitState("sceneMap");
-                if (tus)
-                    tus->setTexture(scene_tex);
-            }
-        }
     }
 
     void notifyResourcesReleased(bool forResizeOnly) override
