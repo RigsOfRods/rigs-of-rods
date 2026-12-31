@@ -187,6 +187,7 @@ void Console::cVarSetupBuiltins()
     App::gfx_anisotropy          = this->cVarCreate("gfx_anisotropy",          "Anisotropy",                 CVAR_ARCHIVE | CVAR_TYPE_INT,     "16");
     App::gfx_water_waves         = this->cVarCreate("gfx_water_waves",         "Waves",                      CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::gfx_heathaze            = this->cVarCreate("gfx_heathaze",            "HeatHaze",                   CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "true");
+    App::gfx_flatten_grass       = this->cVarCreate("gfx_flatten_grass",       "FlattenGrass",               CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "true");
     App::gfx_particles_mode      = this->cVarCreate("gfx_particles_mode",      "Particles",                  CVAR_ARCHIVE | CVAR_TYPE_INT);
     App::gfx_enable_videocams    = this->cVarCreate("gfx_enable_videocams",    "gfx_enable_videocams",       CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::gfx_window_videocams    = this->cVarCreate("gfx_window_videocams",    "UseVideocameraWindows",      CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");

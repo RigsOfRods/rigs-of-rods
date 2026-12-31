@@ -29,6 +29,7 @@
 #include <OgreVector.h>
 
 #include <memory>
+#include <vector>
 
 namespace RoR {
 
@@ -63,6 +64,17 @@ struct GrassShaderState
     Ogre::Vector3 camera_pos = Ogre::Vector3::ZERO; //!< World space; the main camera's, also while rendering shadows
 };
 
+/// Strip of grass flattened by a vehicle or its trail, in world space
+struct GrassPressStrip
+{
+    Ogre::Vector3 start;            //!< Height is what the grass gets pressed down to
+    Ogre::Vector3 end;              //!< The grass leans from start to end
+    float start_recovery = 0.f;     //!< 0 = flat, 1 = standing again
+    float end_recovery = 0.f;
+    float half_width = 0.f;
+};
+extern std::vector<GrassPressStrip> g_grass_press_strips; //!< Updated every frame by GfxScene, most important first
+
 /// GrassLoader: camera facing sprites, waving, distance fade/grow and base blending.
 /// Grass gets a fixed up-facing normal for lighting, as the old shader had. Also used for the grass shadow caster
 /// (`caster` = true: no fading - distances are measured from the main camera, not from the light).
@@ -93,12 +105,17 @@ private:
     float m_fade_range = 1.f;
     float m_grass_height = 0.f;
 
+    static const int MAX_PRESS_STRIPS = 16; //!< Per grass page, keep in sync with SGXLib_Paged.glsl
+    void updatePressStrips(Ogre::Renderable* rend);
+
     Ogre::RTShader::UniformParameterPtr m_time_param;
     Ogre::RTShader::UniformParameterPtr m_frequency_param;
     Ogre::RTShader::UniformParameterPtr m_direction_param;
     Ogre::RTShader::UniformParameterPtr m_camera_pos_param;
     Ogre::RTShader::UniformParameterPtr m_fade_range_param;
     Ogre::RTShader::UniformParameterPtr m_grass_height_param;
+    Ogre::RTShader::UniformParameterPtr m_press_count_param;
+    Ogre::RTShader::UniformParameterPtr m_press_strips_param;
 };
 
 /// Corner offsets of the camera facing impostor quads (one per corner, w = 0), for both billboard origins.

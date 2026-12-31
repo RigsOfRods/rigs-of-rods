@@ -337,6 +337,14 @@ struct FlareMaterial // materialflares
     Ogre::ColourValue emissive_color;
 };
 
+/// Where a vehicle passed over grass
+struct GrassTrailPoint
+{
+    Ogre::Vector3 pos;
+    float half_width;
+    float age; //!< Seconds since the vehicle left it
+};
+
 struct Exhaust
 {
     NodeNum_t emitterNode   = NODENUM_INVALID;

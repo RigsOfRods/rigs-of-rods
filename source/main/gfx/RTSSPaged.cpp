@@ -21,11 +21,13 @@
 
 #include "RTSSPaged.h"
 
+#include <OgreEntity.h>
 #include <OgrePass.h>
 #include <OgreShaderFFPRenderState.h>
 #include <OgreShaderGenerator.h>
 #include <OgreShaderProgram.h>
 #include <OgreShaderProgramSet.h>
+#include <OgreSubEntity.h>
 
 using namespace Ogre;
 using namespace Ogre::RTShader;
@@ -36,6 +38,7 @@ using namespace RoR;
 /*static*/ const String SpriteSubRenderState::Type = "RoR/Sprite";
 
 SpriteShaderState RoR::g_sprite_shader_state;
+std::vector<GrassPressStrip> RoR::g_grass_press_strips;
 
 // Varyings private to these effects (NiceMetal uses SPC_CUSTOM_CONTENT_BEGIN + 1..3)
 static const int PAGED_TREE_FADE  = Parameter::SPC_CUSTOM_CONTENT_BEGIN + 20;
@@ -199,6 +202,12 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
             {InOut(position), In(origPosition), In(uv), In(m_time_param), In(m_frequency_param), In(m_direction_param)});
     }
 
+    m_press_count_param = ResolveUniform(vsProgram, GCT_FLOAT1, "grassPressCount");
+    m_press_strips_param = vsProgram->resolveParameter(GCT_FLOAT4, -1, (uint16)GPV_PER_OBJECT, "grassPressStrips", MAX_PRESS_STRIPS * 2);
+    auto world = vsProgram->resolveParameter(GpuProgramParameters::ACT_WORLD_MATRIX);
+    stage.callFunction("SGX_Paged_GrassPress",
+        {InOut(position), In(uv), In(world), In(m_press_count_param), In(m_press_strips_param)});
+
     if (m_blend)
         stage.callFunction("SGX_Paged_GrassBlendBase", {InOut(vsOutFade), In(uv), In(dist), In(m_fade_range_param)});
 
@@ -226,7 +235,44 @@ bool GrassSubRenderState::createCpuSubPrograms(ProgramSet* programSet)
     return true;
 }
 
-void GrassSubRenderState::updateGpuProgramsParams(Renderable*, const Pass*, const AutoParamDataSource*, const LightList*)
+void GrassSubRenderState::updatePressStrips(Renderable* rend)
+{
+    float strips[MAX_PRESS_STRIPS * 8];
+    int count = 0;
+
+    auto* sub_entity = g_grass_press_strips.empty() ? nullptr : dynamic_cast<SubEntity*>(rend);
+    if (sub_entity)
+    {
+        const AxisAlignedBox& page = sub_entity->getParent()->getWorldBoundingBox();
+        for (const GrassPressStrip& strip : g_grass_press_strips)
+        {
+            const Vector3 margin(strip.half_width + 1.f, m_grass_height + 1.f, strip.half_width + 1.f);
+            AxisAlignedBox box(strip.start, strip.start);
+            box.merge(strip.end);
+            box.setExtents(box.getMinimum() - margin, box.getMaximum() + margin);
+            if (!box.intersects(page))
+                continue;
+
+            float* s = &strips[count * 8];
+            s[0] = strip.start.x;
+            s[1] = strip.start.y + strip.start_recovery * m_grass_height;
+            s[2] = strip.start.z;
+            s[3] = strip.half_width;
+            s[4] = strip.end.x;
+            s[5] = strip.end.y + strip.end_recovery * m_grass_height;
+            s[6] = strip.end.z;
+            s[7] = 0.f;
+            if (++count == MAX_PRESS_STRIPS)
+                break;
+        }
+    }
+
+    m_press_count_param->setGpuParameter((Real)count);
+    if (count > 0)
+        m_press_strips_param->setGpuParameter(strips, count * 2);
+}
+
+void GrassSubRenderState::updateGpuProgramsParams(Renderable* rend, const Pass*, const AutoParamDataSource*, const LightList*)
 {
     m_camera_pos_param->setGpuParameter(m_state->camera_pos);
     m_fade_range_param->setGpuParameter(m_fade_range);
@@ -240,6 +286,7 @@ void GrassSubRenderState::updateGpuProgramsParams(Renderable*, const Pass*, cons
     {
         m_grass_height_param->setGpuParameter(m_grass_height);
     }
+    this->updatePressStrips(rend);
 }
 
 // ----------------------------------------------------------------------------

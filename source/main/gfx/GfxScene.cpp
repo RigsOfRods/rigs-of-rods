@@ -33,6 +33,7 @@
 #include "GUIUtils.h"
 #include "GUI_DirectionArrow.h"
 #include "OverlayWrapper.h"
+#include "RTSSPaged.h"
 #include "SkyManager.h"
 #include "TerrainGeometryManager.h"
 #include "Terrain.h"
@@ -300,6 +301,9 @@ void GfxScene::UpdateScene(float dt)
         m_envmap.UpdateEnvMap(player_gfx_actor->GetSimDataBuffer().simbuf_pos, player_gfx_actor);
     }
 
+    // Grass flattened by vehicles
+    this->UpdateGrassTrails(dt);
+
     // Terrain - animated meshes and paged geometry
     App::GetGameContext()->GetTerrain()->getObjectManager()->UpdateTerrainObjects(dt);
 
@@ -408,6 +412,21 @@ void GfxScene::UpdateScene(float dt)
         }
         gfx_water->FrameStepWater(dt);
     }
+}
+
+void GfxScene::UpdateGrassTrails(float dt)
+{
+    g_grass_press_strips.clear();
+    if (!App::gfx_flatten_grass->getBool() || App::gfx_vegetation_mode->getInt() == 0)
+        return;
+
+    std::vector<GrassPressStrip> trails;
+    for (GfxActor* gfx_actor: m_all_gfx_actors)
+    {
+        const float dt_actor = (!gfx_actor->GetSimDataBuffer().simbuf_physics_paused) ? dt : 0.f;
+        gfx_actor->UpdateGrassTrail(dt_actor, g_grass_press_strips, trails);
+    }
+    g_grass_press_strips.insert(g_grass_press_strips.end(), trails.begin(), trails.end());
 }
 
 void GfxScene::SetParticlesVisible(bool visible)

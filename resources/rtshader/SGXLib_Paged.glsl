@@ -55,6 +55,37 @@ void SGX_Paged_GrassWave(inout vec4 position, in vec4 origPosition, in vec2 uv, 
 	}
 }
 
+// Flatten the top vertices (v == 0) under vehicles and their trails.
+// A strip is 2 vectors: start (w = half width) and end; their y is what the grass gets pressed down to.
+void SGX_Paged_GrassPress(inout vec4 position, in vec2 uv, in mat4 world, in float count, in vec4 strips[32])
+{
+	if (uv.y == 0.0 && count > 0.0)
+	{
+		vec3 pos = mul(world, position).xyz;
+		float pressedY = pos.y;
+		vec2 lean = vec2(0.0, 0.0);
+		for (int i = 0; i < 16; i++)
+		{
+			if (float(i) >= count)
+				break;
+			vec4 start = strips[i * 2];
+			vec4 end = strips[i * 2 + 1];
+			vec2 dir = end.xz - start.xz;
+			float len2 = max(dot(dir, dir), 0.0001);
+			float t = clamp(dot(pos.xz - start.xz, dir) / len2, 0.0, 1.0);
+			float outside = max(distance(pos.xz, start.xz + dir * t) - start.w, 0.0);
+			float limit = mix(start.y, end.y, t) + outside * 2.0;
+			if (limit < pressedY)
+			{
+				pressedY = limit;
+				lean = dir / sqrt(len2);
+			}
+		}
+		float pressed = pos.y - pressedY;
+		position.xyz += vec3(lean.x * pressed * 0.5, -pressed, lean.y * pressed * 0.5);
+	}
+}
+
 // Blend the base (bottom vertices) of nearby grass into the terrain.
 void SGX_Paged_GrassBlendBase(inout float alpha, in vec2 uv, in float dist, in float fadeRange)
 {

@@ -44,6 +44,7 @@
 #include "RoRnet.h"
 #include "ActorSpawner.h"
 #include "RTSSManager.h"
+#include "RTSSPaged.h"
 #include "SlideNode.h"
 #include "SkyManager.h"
 #include "SoundScriptManager.h"
@@ -1814,6 +1815,7 @@ void RoR::GfxActor::UpdateSimDataBuffer()
         auto node = m_actor->ar_nodes[i];
         m_simbuf.simbuf_nodes[i].AbsPosition = node.AbsPosition;
         m_simbuf.simbuf_nodes[i].nd_has_contact = node.nd_has_ground_contact || node.nd_has_mesh_contact;
+        m_simbuf.simbuf_nodes[i].nd_is_wheel = node.nd_tyre_node || node.nd_rim_node;
     }
 
     for (NodeGfx& nx: m_gfx_nodes)
@@ -3481,5 +3483,127 @@ void RoR::GfxActor::RemoveBeam(int beam_index)
             return;
         }
         itor++;
+    }
+}
+
+void RoR::GfxActor::UpdateGrassTrail(float dt, std::vector<GrassPressStrip>& bodies, std::vector<GrassPressStrip>& trails)
+{
+    const float RECOVERY_TIME = 2.f; // seconds
+    const float MAX_CAM_DISTANCE = 300.f;
+    const float FOOTPRINT_HEIGHT = 1.f; // Only nodes this close to the bottom count, wings and mirrors don't
+    const float CLEARANCE_RATIO = 0.3f; // How much of the ground clearance is left for the grass
+
+    const std::vector<NodeSB>& nodes = m_simbuf.simbuf_nodes;
+    const Ogre::Vector3 cam_pos = App::GetCameraManager()->GetCameraNode()->_getDerivedPosition();
+    if (nodes.empty()
+        || m_simbuf.simbuf_actor_state == ActorState::NETWORKED_HIDDEN
+        || m_simbuf.simbuf_actor_state == ActorState::DISPOSED
+        || m_simbuf.simbuf_pos.squaredDistance(cam_pos) > MAX_CAM_DISTANCE * MAX_CAM_DISTANCE)
+    {
+        m_grass_trail.clear();
+        return;
+    }
+
+    // Vehicle axes; a vehicle lying on its side uses the world's up
+    Ogre::Vector3 front = m_simbuf.simbuf_direction;
+    if (front.normalise() < 0.5f || std::abs(front.y) > 0.9f)
+        front = Ogre::Vector3::UNIT_X;
+    Ogre::Vector3 side = nodes[m_simbuf.simbuf_camera0_roll_node].AbsPosition - nodes[m_simbuf.simbuf_camera0_pos_node].AbsPosition;
+    side -= front * side.dotProduct(front);
+    side.normalise();
+    Ogre::Vector3 up = side.crossProduct(front);
+    if (up.y < 0.f)
+        up = -up;
+    if (up.y < 0.7f)
+    {
+        side = front.crossProduct(Ogre::Vector3::UNIT_Y).normalisedCopy();
+        up = side.crossProduct(front);
+    }
+
+    // Lowest points, relative to the vehicle
+    const Ogre::Vector3 origin = m_simbuf.simbuf_pos;
+    float bottom = std::numeric_limits<float>::max();
+    float underside = std::numeric_limits<float>::max();
+    for (const NodeSB& node : nodes)
+    {
+        const float height = (node.AbsPosition - origin).dotProduct(up);
+        bottom = std::min(bottom, height);
+        if (!node.nd_is_wheel)
+            underside = std::min(underside, height);
+    }
+    if (underside == std::numeric_limits<float>::max())
+        underside = bottom;
+
+    // Footprint
+    Ogre::Vector2 fp_min(std::numeric_limits<float>::max());
+    Ogre::Vector2 fp_max(-std::numeric_limits<float>::max());
+    for (const NodeSB& node : nodes)
+    {
+        const Ogre::Vector3 rel = node.AbsPosition - origin;
+        if (rel.dotProduct(up) > bottom + FOOTPRINT_HEIGHT)
+            continue;
+        const Ogre::Vector2 p(rel.dotProduct(front), rel.dotProduct(side));
+        fp_min.makeFloor(p);
+        fp_max.makeCeil(p);
+    }
+    const float half_length = (fp_max.x - fp_min.x) * 0.5f;
+    const float half_width = (fp_max.y - fp_min.y) * 0.5f;
+    const Ogre::Vector3 center = origin
+        + front * ((fp_max.x + fp_min.x) * 0.5f)
+        + side * ((fp_max.y + fp_min.y) * 0.5f)
+        + up * (bottom + (underside - bottom) * CLEARANCE_RATIO);
+
+    // The vehicle itself; its ends are round, so they reach a bit out
+    const float speed = m_simbuf.simbuf_node0_velo.dotProduct(front);
+    if (std::abs(speed) > 1.f)
+        m_grass_reverse = (speed < 0.f);
+    const Ogre::Vector3 half_body = front * (std::max(half_length - half_width * 0.5f, 0.f) * (m_grass_reverse ? -1.f : 1.f));
+    GrassPressStrip body;
+    body.start = center - half_body;
+    body.end = center + half_body;
+    body.half_width = half_width;
+    bodies.push_back(body);
+
+    // Trail
+    const float abs_speed = m_simbuf.simbuf_node0_velo.length();
+    m_grass_idle_time = (abs_speed < 0.3f) ? m_grass_idle_time + dt : std::max(m_grass_idle_time - dt * 4.f, 0.f);
+
+    for (GrassTrailPoint& point : m_grass_trail)
+    {
+        const Ogre::Vector3 rel = point.pos - center;
+        const bool under_vehicle = std::abs(rel.dotProduct(front)) < half_length && std::abs(rel.dotProduct(side)) < half_width;
+        point.age = under_vehicle ? m_grass_idle_time : point.age + dt;
+    }
+    if (!m_grass_trail.empty() && m_grass_trail.back().pos.distance(center) > std::max(10.f, abs_speed))
+    {
+        m_grass_trail.clear(); // Teleported
+    }
+    while (!m_grass_trail.empty() && m_grass_trail.front().age >= RECOVERY_TIME
+        && (m_grass_trail.size() > 1 ? m_grass_trail[1].age : m_grass_idle_time) >= RECOVERY_TIME)
+    {
+        m_grass_trail.pop_front();
+    }
+    const float spacing = std::max(std::max(1.f, half_length * 0.5f), abs_speed * 0.2f);
+    if (m_grass_trail.empty() || m_grass_trail.back().pos.distance(center) > spacing)
+    {
+        m_grass_trail.push_back({center, half_width, m_grass_idle_time});
+    }
+
+    auto recovery = [RECOVERY_TIME](float age)
+    {
+        const float t = Ogre::Math::Clamp(age / RECOVERY_TIME, 0.f, 1.f);
+        return t * t * (3.f - 2.f * t);
+    };
+    GrassTrailPoint newer = {center, half_width, m_grass_idle_time};
+    for (auto itor = m_grass_trail.rbegin(); itor != m_grass_trail.rend(); ++itor)
+    {
+        GrassPressStrip strip;
+        strip.start = itor->pos;
+        strip.end = newer.pos;
+        strip.start_recovery = recovery(itor->age);
+        strip.end_recovery = recovery(newer.age);
+        strip.half_width = itor->half_width;
+        trails.push_back(strip);
+        newer = *itor;
     }
 }

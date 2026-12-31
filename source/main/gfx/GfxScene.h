@@ -117,6 +117,7 @@ private:
 
     // Heat haze (exhaust shimmer behind jet/turboprop engines):
     void                              UpdateHeatHaze();
+    void                              UpdateGrassTrails(float dt);
     std::vector<Ogre::ParticleSystem*> m_heathaze_psys;
     Ogre::CompositorInstance*         m_heathaze_compositor = nullptr;
     HeatHazeListener*                 m_heathaze_listener = nullptr;
