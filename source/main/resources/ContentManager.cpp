@@ -433,6 +433,7 @@ bool ContentManager::handleEvent(ScriptCompiler *compiler, ScriptCompilerEvent *
             // Duplicate name -> OGRE would throw exception and fail initializing whole resource group
             RoR::LogFormat("[RoR] Duplicate particle system name '%s' in file: '%s' - forcing OGRE to fail loading.",
                 particleEvent->mName.c_str(), particleEvent->mFile.c_str());
+            *static_cast<Ogre::ParticleSystem**>(retval) = nullptr; // Still points to the previous particle system, OGRE would overwrite it
             return true; // Instruct OGRE to skip the particle system
         }
     }
