@@ -488,8 +488,6 @@ void GameSettings::DrawGraphicsSettings()
     }
     DrawGIntCheck(App::gfx_skidmarks_mode,   _LC("GameSettings", "Enable skidmarks"));
 
-    DrawGCheckbox(App::gfx_auto_lod,      _LC("GameSettings", "Enable automatic mesh LOD generator (Increases loading times)"));
-
     DrawGCheckbox(App::gfx_static_batching, _LC("GameSettings", "Static object batching (next terrain load)"));
     if (ImGui::IsItemHovered())
     {
