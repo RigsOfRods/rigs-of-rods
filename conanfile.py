@@ -8,7 +8,8 @@ class RoR(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
     default_options = {
         "ogre3d*:resourcemanager_strict": "off",
-        "ogre3d*:profiling": "True"
+        "ogre3d*:profiling": "True",
+        "sdl*:alsa": False # OGRE brings in SDL, its ALSA overrides the system one and breaks our sound
     }
 
     def layout(self):
