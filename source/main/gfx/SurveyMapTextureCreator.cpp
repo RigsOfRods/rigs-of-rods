@@ -72,6 +72,7 @@ bool SurveyMapTextureCreator::init(int res, int fsaa)
     mCamera->setProjectionType(PT_ORTHOGRAPHIC);
     mCamera->setNearClipDistance(1.0f);
     mCamera->setFarClipDistance(0);
+    mCamera->setLodBias(1000.f); // Full terrain detail, OGRE's LOD morphing smears the ground when seen from above
 
     Ogre::SceneNode* mCamera_snode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
     mCamera_snode->attachObject(mCamera);
