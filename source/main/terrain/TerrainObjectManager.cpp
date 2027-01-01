@@ -639,6 +639,29 @@ ODefDocument* TerrainObjectManager::FetchODef(std::string const & odef_name)
     }
 }
 
+// Blended materials that write depth hide everything drawn after them (wires on Train Valley), so draw them after the plants
+static void DrawBlendedAfterPlants(Ogre::Entity* ent)
+{
+    for (Ogre::SubEntity* subent : ent->getSubEntities())
+    {
+        const Ogre::MaterialPtr& mat = subent->getMaterial();
+        if (!mat)
+            continue;
+        for (Ogre::Technique* tech : mat->getTechniques())
+        {
+            if (!tech->isTransparent() || !tech->isDepthWriteEnabled())
+                continue;
+            for (Ogre::Pass* pass : tech->getPasses())
+            {
+                pass->setTransparentSortingForced(true);
+                pass->setTransparentSortingEnabled(false); // Unsorted ones come before smoke and glass
+            }
+            mat->setTransparencyCastsShadows(true); // OGRE skips their shadow otherwise
+            ent->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1); // Same as the plants
+        }
+    }
+}
+
 // Auto LOD leaves a degenerate triangle that StaticGeometry can't batch
 static bool HasDegenerateLod(const Ogre::MeshPtr& mesh)
 {
@@ -932,6 +955,9 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
             mo->getEntity()->setMaterialName(odef->mat_name);
         }
     }
+
+    if (mo && mo->getEntity())
+        DrawBlendedAfterPlants(mo->getEntity());
 
     if (odef->mat_name_generate != "")
     {
