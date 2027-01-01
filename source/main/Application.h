@@ -815,6 +815,7 @@ extern CVar* gfx_fov_external;
 extern CVar* gfx_fov_external_default;
 extern CVar* gfx_fov_internal;
 extern CVar* gfx_fov_internal_default;
+extern CVar* gfx_fov_smoothstep;
 extern CVar* gfx_static_cam_fov_exp;
 extern CVar* gfx_fixed_cam_tracking;
 extern CVar* gfx_fps_limit;
