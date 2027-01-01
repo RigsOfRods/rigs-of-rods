@@ -115,7 +115,10 @@ void ImGuiOverlay::rebuildFontTexture()
     TextureManager::getSingleton().remove(mRenderable.mFontTex);
     mRenderable.mFontTex.reset();
     mRenderable.createFontTexture();
-    mRenderable.mMaterial->getTechnique(0)->getPass(0)->getTextureUnitState(0)->setTexture(mRenderable.mFontTex);
+    for (Technique* tech : mRenderable.mMaterial->getTechniques()) // RTSS draws with its own copy
+    {
+        tech->getPass(0)->getTextureUnitState(0)->setTexture(mRenderable.mFontTex);
+    }
     mCodePointRanges.clear();
 }
 
