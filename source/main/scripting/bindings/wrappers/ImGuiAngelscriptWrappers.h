@@ -98,6 +98,50 @@ static void ImDrawList_AddText(ImDrawList* drawlist, Ogre::Vector2 const& pos, O
     drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
 }
 
+static void ImDrawList_AddTextSized(ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text, float font_size)
+{
+    // Text bigger than the UI font is drawn from the largest loaded font (see `OgreImGui::AddFonts()`):
+    // scaled down it stays sharp, the UI font scaled up looks blocky.
+    ImFont* font = ImGui::GetFont();
+    if (font_size > font->FontSize)
+    {
+        for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
+        {
+            if (f->FontSize > font->FontSize)
+            {
+                font = f;
+            }
+        }
+    }
+    drawlist->AddText(font, font_size, ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str());
+}
+
+static void ImDrawList_PathClear(ImDrawList* drawlist)
+{
+    drawlist->PathClear();
+}
+
+static void ImDrawList_PathLineTo(ImDrawList* drawlist, Ogre::Vector2 const& pos)
+{
+    drawlist->PathLineTo(ImVec2(pos.x, pos.y));
+}
+
+static void ImDrawList_PathArcTo(ImDrawList* drawlist, Ogre::Vector2 const& center, float radius, float a_min, float a_max, int num_segments)
+{
+    // At least 1 segment: ImGui divides by it
+    drawlist->PathArcTo(ImVec2(center.x, center.y), radius, a_min, a_max, (num_segments > 0) ? num_segments : 1);
+}
+
+static void ImDrawList_PathFillConvex(ImDrawList* drawlist, Ogre::ColourValue const& col)
+{
+    drawlist->PathFillConvex(ImColor(col.r, col.g, col.b, col.a));
+}
+
+static void ImDrawList_PathStroke(ImDrawList* drawlist, Ogre::ColourValue const& col, bool closed, float thickness)
+{
+    drawlist->PathStroke(ImColor(col.r, col.g, col.b, col.a), closed, thickness);
+}
+
 static void ImDrawList_AddImage(ImDrawList* drawlist, Ogre::TexturePtr const& tex, Ogre::Vector2 const& p_min, Ogre::Vector2 const& p_max, Ogre::Vector2 const& uv_min, Ogre::Vector2 const& uv_max, Ogre::ColourValue const& col)
 {
     drawlist->AddImage((ImTextureID)tex->getHandle(), ImVec2(p_min.x, p_min.y), ImVec2(p_max.x, p_max.y), ImVec2(uv_min.x, uv_min.y), ImVec2(uv_max.x, uv_max.y), ImColor(col.r, col.g, col.b, col.a));
@@ -512,6 +556,13 @@ static bool ImGui_InputInt(const string& id, int& val)
 static bool ImGui_SliderFloat(const string& n, float& v, float mn, float mx)
 {
     return ImGui::SliderFloat(n.c_str(), &v, mn, mx);
+}
+
+/// The script only picks the number of decimals - the format string is built here, so it can't be malformed.
+static bool ImGui_SliderFloatDecimals(const string& n, float& v, float mn, float mx, int decimals)
+{
+    const std::string format = "%." + std::to_string(Ogre::Math::Clamp(decimals, 0, 9)) + "f"; // one digit is plenty for a slider
+    return ImGui::SliderFloat(n.c_str(), &v, mn, mx, format.c_str());
 }
 
 static bool ImGui_SliderFloat2(const string& n, Vector2& v, float mn, float mx)

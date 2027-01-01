@@ -76,6 +76,14 @@ public:
      * the enabled/disabled status of their dashboard input link.
      */
     void updateFeatures(); 
+
+    /**
+     * @return True if the screen dashboard is shown. The game hides it for vehicles other than the player's,
+     *         when the dashboard is toggled off or the GUI is hidden, and in cinecam view ("Hide dashboard in
+     *         cinecam view"). Dashboards drawn by their script (e.g. with an empty '.layout') should check this
+     *         before drawing.
+     */
+    bool getVisible();
 };
 
 /// @}    //addtogroup Script2Game
