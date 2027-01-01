@@ -37,6 +37,7 @@ RoR::GfxEnvmap::GfxEnvmap():
     m_update_round(0)
 {
     memset(m_cameras, 0, sizeof(m_cameras));
+    memset(m_cull_frustums, 0, sizeof(m_cull_frustums));
     memset(m_render_targets, 0, sizeof(m_render_targets));
 }
 
@@ -52,7 +53,15 @@ void RoR::GfxEnvmap::SetupEnvMap()
         m_cameras[face]->setProjectionType(Ogre::PT_PERSPECTIVE);
         m_cameras[face]->setFOVy(Ogre::Degree(90));
         m_cameras[face]->setNearClipDistance(0.1f);
-        m_cameras[face]->setFarClipDistance(500.f); // Far objects are invisible in the small cube map, and each face draws them again
+        m_cameras[face]->setFarClipDistance(App::GetCameraManager()->GetCamera()->getFarClipDistance());
+
+        // Skip objects past 500 m (invisible in the small cube map), but don't clip big ones around us like sky domes
+        m_cull_frustums[face] = new Ogre::Frustum();
+        m_cull_frustums[face]->setAspectRatio(1.0);
+        m_cull_frustums[face]->setFOVy(Ogre::Degree(90));
+        m_cull_frustums[face]->setNearClipDistance(0.1f);
+        m_cull_frustums[face]->setFarClipDistance(500.f);
+        m_cameras[face]->setCullingFrustum(m_cull_frustums[face]);
 
         Ogre::Viewport* v = m_render_targets[face]->addViewport(m_cameras[face]);
         v->setMaterialScheme(Ogre::MSN_SHADERGEN);
@@ -194,6 +203,7 @@ RoR::GfxEnvmap::~GfxEnvmap()
         if (m_cameras[face] != nullptr)
         {
             App::GetGfxScene()->GetSceneManager()->destroyCamera(m_cameras[face]);
+            delete m_cull_frustums[face];
             m_render_targets[face]->removeAllViewports();
         }
     }
@@ -273,6 +283,7 @@ void RoR::GfxEnvmap::CreateSceneNodes()
     {
         m_cameras_snode[face] = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
         m_cameras_snode[face]->attachObject(m_cameras[face]);
+        m_cameras_snode[face]->attachObject(m_cull_frustums[face]);
         m_cameras_snode[face]->setFixedYawAxis(false);
     }
 
