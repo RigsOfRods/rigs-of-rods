@@ -3285,14 +3285,10 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
 
         // The billboard flare
         flare.snode->setVisible(flare.intensity > 0);
-        if (flare.uses_inertia
-            && flare.bbs->getMaterial() // Make sure material is assigned and has a texture unit.
-            && flare.bbs->getMaterial()->getTechniques()[0]->getPasses()[0]->getTextureUnitStates().size() > 0)
+        if (flare.uses_inertia)
         {
-            // simulate incandescence by adjusting opacity
-            // Reference: https://forums.ogre3d.org/viewtopic.php?p=226205&sid=c108bfca815d507cbebe1781651e5e67#p226205
-            flare.bbs->getMaterial()->getTechniques()[0]->getPasses()[0]->getTextureUnitStates()[0]->setAlphaOperation(
-                Ogre::LBX_BLEND_TEXTURE_ALPHA, Ogre::LBS_MANUAL, Ogre::LBS_TEXTURE, flare.intensity);
+            // simulate incandescence by adjusting opacity (the material is set up in ActorSpawner::ProcessFlare3())
+            flare.bbs->getBillboard(0)->setColour(Ogre::ColourValue(1.f, 1.f, 1.f, Ogre::Math::saturate(flare.intensity)));
         }
 
         // The light source

@@ -2224,11 +2224,19 @@ void ActorSpawner::ProcessFlare3(RigDef::Flare3 & def)
     f.uses_inertia = true;
     this->_ProcessSimpleInertia(*def.inertia_defaults, f.inertia);
 
-    // Also create unique copy of the material, so we can adjust opacity via Ogre::Material to simulate incandescence.
+    // Also create unique copy of the material, set up for adjusting opacity to simulate incandescence.
     if (f.bbs != nullptr)
     {
         ROR_ASSERT(f.bbs->getMaterial());
-        f.bbs->setMaterial(RTSSManager::CloneMaterial(f.bbs->getMaterial(), f.snode->getName() + "_mat"));
+        Ogre::MaterialPtr mat = RTSSManager::CloneMaterial(f.bbs->getMaterial(), f.snode->getName() + "_mat");
+        Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+        if (pass->getNumTextureUnitStates() > 0)
+        {
+            // RTSS bakes LBS_MANUAL into the shader, so the opacity comes from the billboard color, see GfxActor::UpdateFlares()
+            pass->setVertexColourTracking(Ogre::TVC_DIFFUSE);
+            pass->getTextureUnitState(0)->setAlphaOperation(Ogre::LBX_BLEND_TEXTURE_ALPHA, Ogre::LBS_DIFFUSE, Ogre::LBS_TEXTURE);
+        }
+        f.bbs->setMaterial(mat);
     }
 
     // Also apply attenuation settings, when the light is made (see CreateFlareLight())
