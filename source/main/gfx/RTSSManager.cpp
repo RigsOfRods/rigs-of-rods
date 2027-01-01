@@ -344,6 +344,12 @@ public:
             LOG(fmt::format("[RoR|RTSS] Could not generate a technique for material '{}' (group '{}'), using its own",
                 mat->getName(), mat->getGroup()));
         }
+        else if (IsShadowCasterMaterial(mat))
+        {
+            // The new technique unloaded the caster and OGRE only loads it along with the object's own material.
+            // Without this, animated textures stand still in the shadow (waving flags).
+            mat->load();
+        }
         return tech;
     }
 
