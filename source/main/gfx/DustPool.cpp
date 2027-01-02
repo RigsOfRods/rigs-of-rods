@@ -223,7 +223,7 @@ void DustPool::update()
             vel += 0.0001;
         ndir = ndir / vel;
 
-        emit->setEnabled(true);
+        App::GetGfxScene()->SetEmitterEnabled(emit, true);
 
         if (types[i] != DUST_RIPPLE)
         {

@@ -1,11 +1,14 @@
 import * from "shadows.material"
 import * from "texture_manager.material"
 
+// Mods set their texture with set_texture_alias diffuse_tex. OGRE 14 only applies that to a texture unit named
+// diffuse_tex, so texture_alias has to stay even though it's deprecated. Without it old mods get the warning texture.
+// RoR's own materials use BaseDiffuse and TransparentDiffuse with set $diffuse_tex instead.
+
 abstract material RoR/Managed_Mats/Base
 {
 	technique BaseTechnique: Shadows/managed/base_receiver
 	{
-	//Texture is rendred here
 		pass BaseRender
 		{
 			texture_unit Diffuse_Map
@@ -22,10 +25,10 @@ abstract material RoR/Managed_Mats/BaseNoShadows
 	{
 		pass BaseRender
 		{
-		 texture_unit Diffuse_Map
-		 {
+			texture_unit Diffuse_Map
+			{
 				texture_alias diffuse_tex
-		 }
+			}
 		}
 	}
 }
@@ -34,7 +37,6 @@ abstract material RoR/Managed_Mats/BaseSpecular
 {
 	technique BaseTechnique: Shadows/managed/base_receiver
 	{
-	//Texture is rendred here
 		pass BaseRender
 		{
 			texture_unit Diffuse_Map
@@ -54,15 +56,13 @@ abstract material RoR/Managed_Mats/BaseSpecular
 
 //No shadows on these
 abstract material RoR/Managed_Mats/Vegetation
-{	
+{
 	technique BaseTechnique: Shadows/managed_transparent/base_receiver
 	{
-	//Texture is rendred here
 		pass BaseRender
 		{
 			alpha_rejection greater_equal 192
 			cull_hardware none
-			cull_software none
 			texture_unit Diffuse_Map
 			{
 				texture_alias diffuse_tex
@@ -75,15 +75,45 @@ abstract material RoR/Managed_Mats/Transparent
 {
 	technique BaseTechnique: Shadows/managed_transparent/base_receiver
 	{
-	//Texture is rendred here
 		pass BaseRender
 		{
 			alpha_rejection greater_equal 192
 			cull_hardware none
-			cull_software none
 			texture_unit Diffuse_Map
 			{
 				texture_alias diffuse_tex
+			}
+		}
+	}
+}
+
+// Variable based, for RoR's own materials
+
+abstract material RoR/Managed_Mats/BaseDiffuse
+{
+	technique BaseTechnique: Shadows/managed/base_receiver
+	{
+		pass BaseRender
+		{
+			texture_unit Diffuse_Map
+			{
+				texture $diffuse_tex
+			}
+		}
+	}
+}
+
+abstract material RoR/Managed_Mats/TransparentDiffuse
+{
+	technique BaseTechnique: Shadows/managed_transparent/base_receiver
+	{
+		pass BaseRender
+		{
+			alpha_rejection greater_equal 192
+			cull_hardware none
+			texture_unit Diffuse_Map
+			{
+				texture $diffuse_tex
 			}
 		}
 	}

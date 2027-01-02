@@ -116,7 +116,10 @@ CameraManager::CameraManager() :
     m_staticcam_update_timer.reset();
 
     m_camera = App::GetGfxScene()->GetSceneManager()->createCamera("PlayerCam");
+    // Hides the head in first person on foot, `Actor::prepareInside()` lowers it in cockpits. A small near clip makes far surfaces z-fight on DX9 and legacy GL
     m_camera->setNearClipDistance(0.5);
+    // Maps have mountains and cloud meshes up to 97km away (Community Map, NeoQ2). Unlike the near clip, this barely affects z-fighting
+    m_camera->setFarClipDistance(100000.0); // Value of 0.0 means infinite in ogre, but causes glitches
     m_camera->setAutoAspectRatio(true);
     this->CreateCameraNode();
 

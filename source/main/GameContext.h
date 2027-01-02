@@ -190,6 +190,7 @@ private:
 
     // Terrain
     TerrainPtr          m_terrain;
+    float               m_sky_time_factor = 1.f;
 
     // Actors (physics and netcode)
     ActorManager        m_actor_manager;

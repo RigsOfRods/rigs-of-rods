@@ -40,7 +40,8 @@
 #include <OgreMaterial.h>
 #include <OgreQuaternion.h>
 #include <OgreTexture.h>
-#include <OgreVector3.h>
+#include <Ogre.h>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,8 @@ namespace RoR {
 
 /// @addtogroup Gfx
 /// @{
+
+struct GrassPressStrip;
 
 class GfxActor
 {
@@ -118,6 +121,7 @@ public:
     void                 UpdateAeroEngines();
     void                 UpdateNetLabels(float dt);
     void                 UpdateFlares(float dt, bool is_player);
+    void                 UpdateGrassTrail(float dt, std::vector<GrassPressStrip>& bodies, std::vector<GrassPressStrip>& trails);
 
     // SimBuffers
 
@@ -189,6 +193,11 @@ private:
     std::vector<CParticle>      m_cparticles;
     std::vector<Exhaust>        m_exhausts;
     
+    // Flattened grass
+    std::deque<GrassTrailPoint> m_grass_trail; //!< Oldest first
+    float                       m_grass_idle_time = 0.f; //!< How long the grass at the vehicle's edge had to rise
+    bool                        m_grass_reverse = false;
+
     // Particles
     DustPool*                   m_particles_drip = nullptr;
     DustPool*                   m_particles_dust = nullptr; // dust, vapour and tyre smoke

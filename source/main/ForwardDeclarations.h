@@ -146,7 +146,6 @@ namespace RoR
     class  GfxScene;
     class  GUIManager;
     struct GuiManagerImpl;
-    class  HydraxWater;
     class  InputEngine;
     class  IGfxWater;
     class  Landusemap;
@@ -171,18 +170,17 @@ namespace RoR
     class  RailGroup;
     class  Replay;
     class  RigLoadingProfiler;
+    class  RTSSManager;
     class  RTTLayer;
     class  Screwprop;
     class  ScriptEngine;
     class  ServerScriptEngine;
     class  ServerScriptSequencer;
-    class  ShadowManager;
     class  Skidmark;
     class  SkidmarkConfig;
     struct SkinDocument;
     class  SkinManager;
     class  SkyManager;
-    class  SkyXManager;
     class  SlideNode;
     class  Sound;
     class  SoundManager;

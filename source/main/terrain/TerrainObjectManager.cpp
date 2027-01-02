@@ -46,6 +46,7 @@
 #include "TObjFileFormat.h"
 #include "Utils.h"
 #include "WriteTextToTexture.h"
+#include "RTSSManager.h"
 
 // PagedGeometry
 #include "TreeLoader2D.h"
@@ -55,6 +56,11 @@
 
 #include <RTShaderSystem/OgreRTShaderSystem.h>
 #include <Overlay/OgreFontManager.h>
+#include <OgreStaticGeometry.h>
+
+#include <map>
+#include <tuple>
+#include <unordered_set>
 
 #ifdef USE_ANGELSCRIPT
 #    include "ExtinguishableFireAffector.h"
@@ -92,6 +98,11 @@ TerrainObjectManager::~TerrainObjectManager()
     {
         delete geom->getPageLoader();
         delete geom;
+    }
+
+    for (Ogre::StaticGeometry* sg : m_static_geometry)
+    {
+        App::GetGfxScene()->GetSceneManager()->destroyStaticGeometry(sg);
     }
 
 
@@ -262,6 +273,7 @@ void TerrainObjectManager::LoadTObjFile(Ogre::String tobj_name)
     }
 
     // Entries
+    const size_t first_object = m_editor_objects.size();
     for (TObjEntry entry : tobj->objects)
     {
         try
@@ -278,6 +290,18 @@ void TerrainObjectManager::LoadTObjFile(Ogre::String tobj_name)
         catch (...)
         {
             RoR::HandleGenericException(fmt::format("Error processing object line (ODEF: {}) from TOBJ file {}", entry.odef_name, tobj_name));
+        }
+    }
+
+    if (App::gfx_static_batching->getBool())
+    {
+        try
+        {
+            this->BatchStaticObjects(first_object, tobj_name);
+        }
+        catch (...)
+        {
+            RoR::HandleGenericException(fmt::format("Static batching of TOBJ file {}", tobj_name));
         }
     }
 
@@ -326,16 +350,21 @@ void TerrainObjectManager::ProcessTree(
 
     //Set up LODs
     //trees->addDetailLevel<EntityPage>(50);
-    float min = minDist * terrainManager->getPagedDetailFactor();
+    // Ranges scale with the LOD range factor (gfx_lod_range), the tree count only with the vegetation density
+    const float lod_range = Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f);
+    float min = minDist * terrainManager->getPagedDetailFactor() * lod_range;
     if (min < 10)
         min = 10;
     geom->addDetailLevel<BatchPage>(min, min / 2);
-    float max = maxDist * terrainManager->getPagedDetailFactor();
+    float max = maxDist * terrainManager->getPagedDetailFactor() * lod_range;
     if (max < 10)
         max = 10;
 
-    // Check if farther details level is greater than closer
-    if (max / 10 > min / 2)
+    // PagedGeometry requires each detail level to reach farther than the previous one
+    // (low vegetation settings can clamp both to 10). Note: this used to compare the fade lengths
+    // (max/10 > min/2, i.e. max > 5*min), which dropped the impostors on most terrains (e.g. Auriga:
+    // 250/1200) with trees then vanished past the near range.
+    if (max > min)
     {
         geom->addDetailLevel<ImpostorPage>(max, max / 10);
     }
@@ -350,6 +379,9 @@ void TerrainObjectManager::ProcessTree(
         treeLoader->setColorMap(ColorMap);
     }
 
+    // Keep the mesh in RAM too, BatchPage reads it for every tree and reading it from the GPU stalls the game
+    Ogre::MeshManager::getSingleton().load(treemesh, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME,
+        Ogre::HBU_GPU_ONLY, Ogre::HBU_GPU_ONLY, /*vertexBufferShadowed:*/true, /*indexBufferShadowed:*/true);
     Entity* curTree = App::GetGfxScene()->GetSceneManager()->createEntity(String("paged_") + treemesh + TOSTRING(m_paged_geometry.size()), treemesh);
 
     if (gridspacing > 0)
@@ -429,7 +461,8 @@ void TerrainObjectManager::ProcessGrass(
         PagedGeometry *grass = new PagedGeometry(App::GetCameraManager()->GetCamera(), 30, pagedGroupingNode);
         //Set up LODs
 
-        grass->addDetailLevel<GrassPage>(range * terrainManager->getPagedDetailFactor()); // original value: 80
+        grass->addDetailLevel<GrassPage>(range * terrainManager->getPagedDetailFactor()
+            * Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f)); // original value: 80; gfx_lod_range
 
         //Set up a GrassLoader for easy use
         GrassLoader *grassLoader = new GrassLoader(grass);
@@ -437,7 +470,7 @@ void TerrainObjectManager::ProcessGrass(
         grassLoader->setHeightFunction(&getTerrainHeight);
 
         // render grass at first
-        grassLoader->setRenderQueueGroup(RENDER_QUEUE_MAIN-1);
+        grassLoader->setRenderQueueGroup(RENDER_QUEUE_MAIN+1); // After the terrain, blended grass edges would mix with the sky otherwise
 
         GrassLayer* grassLayer = grassLoader->addLayer(grassmat);
         grassLayer->setHeightRange(minH, maxH);
@@ -606,6 +639,115 @@ ODefDocument* TerrainObjectManager::FetchODef(std::string const & odef_name)
     }
 }
 
+// Blended materials that write depth hide everything drawn after them (wires on Train Valley), so draw them after the plants
+static void DrawBlendedAfterPlants(Ogre::Entity* ent)
+{
+    for (Ogre::SubEntity* subent : ent->getSubEntities())
+    {
+        const Ogre::MaterialPtr& mat = subent->getMaterial();
+        if (!mat)
+            continue;
+        for (Ogre::Technique* tech : mat->getTechniques())
+        {
+            if (!tech->isTransparent() || !tech->isDepthWriteEnabled())
+                continue;
+            for (Ogre::Pass* pass : tech->getPasses())
+            {
+                pass->setTransparentSortingForced(true);
+                pass->setTransparentSortingEnabled(false); // Unsorted ones come before smoke and glass
+            }
+            mat->setTransparencyCastsShadows(true); // OGRE skips their shadow otherwise
+            ent->setRenderQueueGroup(RENDER_QUEUE_MAIN + 1); // Same as the plants
+        }
+    }
+}
+
+// Auto LOD leaves a degenerate triangle that StaticGeometry can't batch
+static bool HasDegenerateLod(const Ogre::MeshPtr& mesh)
+{
+    if (mesh->hasManualLodLevel())
+        return false; // Only the full mesh gets batched
+    for (Ogre::SubMesh* submesh : mesh->getSubMeshes())
+    {
+        for (Ogre::IndexData* lod : submesh->mLodFaceList)
+        {
+            if (lod->indexCount <= 3)
+                return true;
+        }
+    }
+    return false;
+}
+
+void TerrainObjectManager::BatchStaticObjects(size_t first_object, const std::string& tobj_name)
+{
+    std::unordered_set<Ogre::Entity*> animated;
+    for (AnimatedObject& ao : m_animated_objects)
+        animated.insert(ao.ent);
+
+    // StaticGeometry needs these to match across the whole batch
+    using BatchKey = std::tuple<bool, Ogre::uint32, Ogre::uint8, Ogre::Real, const Ogre::LodStrategy*>;
+    struct Batch
+    {
+        Ogre::StaticGeometry* sg = nullptr;
+        std::vector<std::pair<Ogre::SceneNode*, Ogre::Entity*>> objects;
+    };
+    std::map<BatchKey, Batch> batches;
+    for (size_t i = first_object; i < m_editor_objects.size(); i++)
+    {
+        Ogre::SceneNode* node = m_editor_objects[i]->static_object_node;
+        // Skip named objects (scripts use them) and nodes with children (particles, lights)
+        const bool named = !m_editor_objects[i]->instance_name.empty() && m_editor_objects[i]->instance_name.rfind("auto^", 0) != 0;
+        if (!node || named || node->numChildren() != 0 || node->numAttachedObjects() != 1)
+            continue;
+        Ogre::Entity* ent = dynamic_cast<Ogre::Entity*>(node->getAttachedObject(0));
+        if (!ent || animated.count(ent) || ent->hasSkeleton() || !ent->isVisible() || ent->getListener() != nullptr)
+            continue;
+        if (HasDegenerateLod(ent->getMesh()))
+            continue;
+
+        const BatchKey key = std::make_tuple(ent->getCastShadows(), ent->getVisibilityFlags(), ent->getRenderQueueGroup(),
+            ent->getRenderingDistance(), ent->getMesh()->getLodStrategy());
+        Batch& batch = batches[key];
+        if (!batch.sg)
+        {
+            batch.sg = App::GetGfxScene()->GetSceneManager()->createStaticGeometry(
+                fmt::format("{} static batch {}", tobj_name, m_static_geometry.size() + batches.size()));
+            batch.sg->setRegionDimensions(Ogre::Vector3(250.f, 250.f, 250.f));
+            batch.sg->setCastShadows(std::get<0>(key));
+            batch.sg->setVisibilityFlags(std::get<1>(key));
+            batch.sg->setRenderQueueGroup(std::get<2>(key));
+            batch.sg->setRenderingDistance(std::get<3>(key));
+        }
+        batch.sg->addEntity(ent, node->_getDerivedPosition(), node->_getDerivedOrientation(), node->_getDerivedScale());
+        batch.objects.push_back(std::make_pair(node, ent));
+    }
+
+    size_t num_batched = 0;
+    size_t num_batches = 0;
+    for (auto& entry : batches)
+    {
+        Batch& batch = entry.second;
+        try
+        {
+            batch.sg->build();
+        }
+        catch (Ogre::Exception& e)
+        {
+            LOG(fmt::format("[RoR|Terrain] Static batching '{}': skipped a batch of {} objects, {}", tobj_name, batch.objects.size(), e.getDescription()));
+            App::GetGfxScene()->GetSceneManager()->destroyStaticGeometry(batch.sg);
+            continue;
+        }
+        // Detach only after a successful build
+        for (auto& object : batch.objects)
+            object.first->detachObject(object.second); // The node stays for the editor and collisions
+        m_static_geometry.push_back(batch.sg);
+        num_batched += batch.objects.size();
+        num_batches++;
+    }
+    LOG(fmt::format("[RoR|Terrain] Static batching '{}': {} of {} objects in {} batches",
+        tobj_name, num_batched, m_editor_objects.size() - first_object, num_batches));
+}
+
 bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogre::Vector3& pos, const Ogre::Vector3& rot, const Ogre::String& instancename, const Ogre::String& type, float rendering_distance /* = 0 */, bool enable_collisions /* = true */, EvHandlerFuncID_t scripthandler /* = EVHANDLERFUNCID_INVALID */, bool uniquifyMaterial /* = false */)
 {
     if (type == "grid")
@@ -645,7 +787,10 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         if (mo->getEntity())
         {
             mo->getEntity()->setCastShadows(odef->header.cast_shadows);
-            mo->getEntity()->setRenderingDistance(rendering_distance);
+            if (mo->getEntity()->getMesh()->getBoundingSphereRadius() > GfxScene::HUGE_OBJECT_RADIUS)
+                mo->getEntity()->setListener(App::GetGfxScene()->GetCameraLightsListener());
+            // 0 = unlimited; otherwise scaled by the LOD range factor (gfx_lod_range)
+            mo->getEntity()->setRenderingDistance(rendering_distance * Ogre::Math::Clamp(App::gfx_lod_range->getFloat(), 0.1f, 10.f));
             m_mesh_objects.push_back(mo);
         }
         else
@@ -688,7 +833,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
             SubEntity* se = mo->getEntity()->getSubEntity(i);
             String matname = se->getMaterialName();
             String newmatname = matname + "/" + instancename;
-            se->getMaterial()->clone(newmatname);
+            RTSSManager::CloneMaterial(se->getMaterial(), newmatname);
             se->setMaterialName(newmatname);
         }
     }
@@ -811,6 +956,9 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         }
     }
 
+    if (mo && mo->getEntity())
+        DrawBlendedAfterPlants(mo->getEntity());
+
     if (odef->mat_name_generate != "")
     {
         Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().create(odef->mat_name_generate,"generatedMaterialShaders");
@@ -920,7 +1068,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         // we can save it to disc for debug purposes:
         //SaveImage(texture, "test.png");
 
-        m->clone(tmpMatName);
+        RTSSManager::CloneMaterial(m, tmpMatName);
         MaterialPtr mNew = MaterialManager::getSingleton().getByName(tmpMatName);
         mNew->getTechnique(0)->getPass(0)->getTextureUnitState(0)->setTextureName(tmpTextName);
 
@@ -929,50 +1077,52 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
 
     for (ODefSpotlight& spotl: odef->spotlights)
     {
-        Light* spotLight = App::GetGfxScene()->GetSceneManager()->createLight();
+        SceneNode *sn = tenode->createChildSceneNode();
+        Light *spotLight = App::GetGfxScene()->GetSceneManager()->createLight();
+        sn->attachObject(spotLight);
 
         spotLight->setType(Light::LT_SPOTLIGHT);
-        spotLight->setPosition(spotl.pos);
-        spotLight->setDirection(spotl.dir);
+        spotLight->setCastShadows(false); // only the sun casts shadows
+        spotLight->getParentSceneNode()->setPosition(spotl.pos);
+        spotLight->getParentSceneNode()->setDirection(spotl.dir);
         spotLight->setAttenuation(spotl.range, 1.0, 0.3, 0.0);
         spotLight->setDiffuseColour(spotl.color);
         spotLight->setSpecularColour(spotl.color);
         spotLight->setSpotlightRange(Degree(spotl.angle_inner), Degree(spotl.angle_outer));
 
         BillboardSet* lflare = App::GetGfxScene()->GetSceneManager()->createBillboardSet(1);
-        lflare->createBillboard(spotl.pos, spotl.color);
+        lflare->createBillboard(Vector3::ZERO, spotl.color); // The node is already at the light
         lflare->setMaterialName("tracks/flare");
         lflare->setVisibilityFlags(DEPTHMAP_DISABLED);
 
         float fsize = Math::Clamp(spotl.range / 10, 0.2f, 2.0f);
         lflare->setDefaultDimensions(fsize, fsize);
 
-        SceneNode *sn = tenode->createChildSceneNode();
-        sn->attachObject(spotLight);
         sn->attachObject(lflare);
     }
 
     for (ODefPointLight& plight : odef->point_lights)
     {
-        Light* pointlight = App::GetGfxScene()->GetSceneManager()->createLight();
+        SceneNode *sn = tenode->createChildSceneNode();
+        Light *pointlight = App::GetGfxScene()->GetSceneManager()->createLight();
+        sn->attachObject(pointlight);
 
         pointlight->setType(Light::LT_POINT);
-        pointlight->setPosition(plight.pos);
-        pointlight->setDirection(plight.dir);
+        pointlight->setCastShadows(false); // only the sun casts shadows
+        pointlight->getParentSceneNode()->setPosition(plight.pos);
+        pointlight->getParentSceneNode()->setDirection(plight.dir);
         pointlight->setAttenuation(plight.range, 1.0, 0.3, 0.0);
         pointlight->setDiffuseColour(plight.color);
         pointlight->setSpecularColour(plight.color);
 
         BillboardSet* lflare = App::GetGfxScene()->GetSceneManager()->createBillboardSet(1);
-        lflare->createBillboard(plight.pos, plight.color);
+        lflare->createBillboard(Vector3::ZERO, plight.color); // The node is already at the light
         lflare->setMaterialName("tracks/flare");
         lflare->setVisibilityFlags(DEPTHMAP_DISABLED);
 
         float fsize = Math::Clamp(plight.range / 10, 0.2f, 2.0f);
         lflare->setDefaultDimensions(fsize, fsize);
 
-        SceneNode *sn = tenode->createChildSceneNode();
-        sn->attachObject(pointlight);
         sn->attachObject(lflare);
     }
 

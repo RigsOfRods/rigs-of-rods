@@ -157,35 +157,41 @@ Radian GameScript::getPersonRotation()
     return result;
 }
 
-String GameScript::getCaelumTime()
+String GameScript::getCaelumPrettyTime()
 {
     String result = "";
-#ifdef USE_CAELUM
     if (App::GetGameContext()->GetTerrain())
     {
         result = App::GetGameContext()->GetTerrain()->getSkyManager()->GetPrettyTime();
     }
-#endif // USE_CAELUM
     return result;
 }
 
-void GameScript::setCaelumTime(float value)
+void GameScript::setCaelumTime(double value)
 {
-#ifdef USE_CAELUM
     if (!this->HaveSimTerrain(__FUNCTION__))
         return;
 
-    App::GetGameContext()->GetTerrain()->getSkyManager()->SetSkyTimeFactor(value);
-#endif // USE_CAELUM
+    App::GetGameContext()->GetTerrain()->getSkyManager()->SetTime(value);
 }
+
+double GameScript::getCaelumTime()
+{
+    double result = 0.0;
+    if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->getSkyManager())
+    {
+        result = App::GetGameContext()->GetTerrain()->getSkyManager()->GetTime();
+    }
+    return result;
+}
+
 
 bool GameScript::getCaelumAvailable()
 {
+    // NOTE caelum used to be an optional library until 2026
     bool result = false;
-#ifdef USE_CAELUM
     if (App::GetGameContext()->GetTerrain())
         result = App::GetGameContext()->GetTerrain()->getSkyManager() != 0;
-#endif // USE_CAELUM
     return result;
 }
 
@@ -1560,7 +1566,7 @@ bool GameScript::pushMessage(MsgType type, AngelScript::CScriptDictionary* dict)
 
     case MSG_APP_UNLOAD_SCRIPT_REQUESTED:       //!< Payload = RoR::ScriptUnitId_t* (owner)
     {
-        int64_t id; // AngelScript's `Dictionary` converts all ints int `int64`
+        int64_t id; // AngelScript's `Dictionary` converts all ints to `int64`
         if (!GetValueFromScriptDict(log_msg, dict, /*required:*/true, "id", "int64", id))
         {
             return false;
@@ -2193,4 +2199,38 @@ std::string GameScript::CheckFileAccess(const char* func_name, const std::string
     {
         return basename + "." + extension;
     }
+}
+
+bool GameScript::setCaelumParameter(const Ogre::String& section, const Ogre::String& name, float arg1, float arg2, float arg3, float arg4)
+{
+    if (!this->HaveSimTerrain(__FUNCTION__))
+        return false;
+
+    SkyManager* sky_mgr = App::GetGameContext()->GetTerrain()->getSkyManager();
+    if (!sky_mgr)
+    {
+        App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_SCRIPT, Console::CONSOLE_SYSTEM_ERROR,
+            fmt::format("setCaelumParameter(): cannot set '{}' (section '{}'), Caelum not running",
+            name, section));
+        return false;
+    }
+
+    return sky_mgr->SetCaelumParameter(section, name, arg1, arg2, arg3, arg4);
+}
+
+bool GameScript::getCaelumParameter(const Ogre::String& section, const Ogre::String& name, float& arg1, float& arg2, float& arg3, float& arg4)
+{
+    if (!this->HaveSimTerrain(__FUNCTION__))
+        return false;
+
+    SkyManager* sky_mgr = App::GetGameContext()->GetTerrain()->getSkyManager();
+    if (!sky_mgr)
+    {
+        App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_SCRIPT, Console::CONSOLE_SYSTEM_ERROR,
+            fmt::format("getCaelumParameter(): cannot get '{}' (section '{}'), Caelum not running",
+            name, section));
+        return false;
+    }
+
+    return sky_mgr->GetCaelumParameter(section, name, arg1, arg2, arg3, arg4);
 }

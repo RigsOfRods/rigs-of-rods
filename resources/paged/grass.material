@@ -1,3 +1,8 @@
+sampler GrassSampler
+{
+	tex_address_mode clamp // This fixes "floating grasroots" artifacts on top of grass quads, caused by default mode being 'wrap' which repeats the texture.
+}
+
 material grass1
 {
 	receive_shadows off
@@ -6,11 +11,12 @@ material grass1
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass1.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -24,11 +30,12 @@ material grass2
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass2.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -41,11 +48,12 @@ material grass3
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass3.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -58,11 +66,12 @@ material grass4
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass4.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -75,11 +84,12 @@ material grass5
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass5.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -93,11 +103,12 @@ material grass6
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass6.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -111,11 +122,12 @@ material grass7
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture grass7.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -129,11 +141,12 @@ material tumbleweed
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture tumbleweed.png
+				sampler_ref GrassSampler
 			}
 		}
 	}
@@ -147,11 +160,12 @@ material seaweed
 		pass
 		{
 			cull_hardware none
-			cull_software none
+			
 			alpha_rejection greater 128
 			texture_unit
 			{
 				texture seaweed.png
+				sampler_ref GrassSampler
 			}
 		}
 	}

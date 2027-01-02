@@ -198,7 +198,7 @@ void Turboprop::updateVisuals(RoR::GfxActor* gfx_actor)
         {
             if (ignition)
             {
-                emit->setEnabled(true);
+                App::GetGfxScene()->SetEmitterEnabled(emit, true);
                 emit->setColour(ColourValue(0.0, 0.0, 0.0, 0.03 + throtle * 0.05));
                 emit->setTimeToLive((0.03 + throtle * 0.05) / 0.1);
             }
@@ -211,7 +211,7 @@ void Turboprop::updateVisuals(RoR::GfxActor* gfx_actor)
         {
             emit->setDirection(Vector3(0, 1, 0));
             emit->setParticleVelocity(5, 9);
-            emit->setEnabled(true);
+            App::GetGfxScene()->SetEmitterEnabled(emit, true);
             emit->setColour(ColourValue(0.0, 0.0, 0.0, 0.1));
             emit->setTimeToLive(0.1 / 0.1);
         }
@@ -224,7 +224,7 @@ void Turboprop::updateVisuals(RoR::GfxActor* gfx_actor)
         hazeNode->setPosition(node_buf[nodeback].AbsPosition);
         ParticleEmitter* emit = hazePS->getEmitter(0);
         const bool running = !failed && ignition;
-        emit->setEnabled(running);
+        App::GetGfxScene()->SetEmitterEnabled(emit, running);
         if (running)
         {
             Vector3 dir = node_buf[nodeback].AbsPosition - node_buf[noderef].AbsPosition;

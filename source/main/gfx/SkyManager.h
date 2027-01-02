@@ -19,8 +19,6 @@
     along with Rigs of Rods. If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifdef USE_CAELUM
-
 #pragma once
 
 #include "Application.h"
@@ -41,25 +39,36 @@ public:
     SkyManager();
     ~SkyManager();
 
-    void           LoadCaelumScript(Ogre::String script, int fogStart = -1, int fogEnd = -1);
-    void           SetSkyTimeFactor(Ogre::Real f);  //!< change the time scale
+    void           SetupCaelumFog(int fogStart, int fogEnd);
+    void           LoadCaelumScript(const std::string& script, const std::string& rg);
     Ogre::Light*   GetSkyMainLight();
-    float          GetSkyTimeFactor();              //!< gets the current time scale
     std::string    GetPrettyTime();                 //!< prints the current time of the simulation in the format of HH:MM:SS
     double         GetTime()                    { return m_caelum_system->getJulianDay(); };
     void           SetTime(double time)         {  m_caelum_system->setJulianDay(time); };
-    bool           UpdateSky(float dt);
+    void           SkipTime(float seconds)      { m_skip_seconds += seconds; } //!< Fast forward or rewind, moves clouds and rain too
+    void           UpdateSky(float dt_sim);
     void           NotifySkyCameraChanged(Ogre::Camera* cam);
-    void           DetectSkyUpdate();
     Caelum::CaelumSystem* GetCaelumSys()        { return m_caelum_system; }
 
+    /// Set a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    bool           SetCaelumParameter(const std::string& section, const std::string& name, 
+                                      float arg1 = 0.f, float arg2 = 0.f, float arg3 = 0.f, float arg4 = 0.f);
+
+    /// Get a Caelum parameter by section and property name;<br> See file '/resources/caelum_sky/RoRSkies.os' for list of available sections and parameters.
+    bool           GetCaelumParameter(const std::string& section, const std::string& name,
+                                      float& arg1, float& arg2, float& arg3, float& arg4);
+
 private:
+    /// Helper to get the target object and type descriptor for a given section name
+    bool           GetDescriptorAndTarget(const std::string& section, 
+                                          const Caelum::TypeDescriptor*& outDescriptor, 
+                                          void*& outTarget);
+
     Caelum::LongReal      m_last_clock;
+    float                 m_skip_seconds = 0.f; //!< Applied by the next UpdateSky()
     Caelum::CaelumSystem* m_caelum_system;
 };
 
 /// @} // addtogroup Gfx
 
 } // namespace RoR
-
-#endif // USE_CAELUM

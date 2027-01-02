@@ -373,7 +373,7 @@ unsigned long ImpostorTexture::GUID = 0;
 //Do not use this constructor yourself - instead, call getTexture()
 //to get/create an ImpostorTexture for an Entity.
 ImpostorTexture::ImpostorTexture(ImpostorPage *group, Entity *entity) :
-loader(0)
+loader(nullptr)
 {
 	//Store scene manager and entity
    ImpostorTexture::sceneMgr = group->getParentPagedGeometry()->getSceneManager();
@@ -480,7 +480,7 @@ void ImpostorTexture::renderTextures(bool force)
 #else
 	TexturePtr renderTexture(texture);
 	//if we're not using a file image we need to set up a resource loader, so that the texture is regenerated if it's ever unloaded (such as switching between fullscreen and the desktop in win32)
-	loader = std::auto_ptr<ImpostorTextureResourceLoader>(new ImpostorTextureResourceLoader(*this));
+	loader = std::make_unique<ImpostorTextureResourceLoader>(*this);
 #endif
 	RenderTexture *renderTarget;
 	Camera *renderCamera;
@@ -506,8 +506,9 @@ void ImpostorTexture::renderTextures(bool force)
 	camNode->attachObject(renderCamera);
 	renderCamera->setLodBias(1000.0f);
 	renderViewport = renderTarget->addViewport(renderCamera);
+	renderViewport->setMaterialScheme(MSN_SHADERGEN); // RoR: render impostors through RTSS, like the main view
 	renderViewport->setOverlaysEnabled(false);
-	renderViewport->setClearEveryFrame(true);
+	renderViewport->setClearEveryFrame(false); // Direct3D11 always clears the whole texture, see below
 	renderViewport->setShadowsEnabled(false);
 	renderViewport->setBackgroundColour(ImpostorPage::getImpostorBackgroundColor());
 	
@@ -565,9 +566,13 @@ void ImpostorTexture::renderTextures(bool force)
 	//Calculate the filename hash used to uniquely identity this render
 	uint32 key = FastHash(entityKey.c_str(), entityKey.size(), 0);
 	String tempdir = this->group->getParentPagedGeometry()->getTempdir();
-	ResourceGroupManager::getSingleton().addResourceLocation(tempdir, "FileSystem", "Impostors");
+	// Add the location only once: every addResourceLocation() appends another entry for the *same* Archive object,
+	// and removeResourceLocation() below destroys that archive while the other entries still point to it ->
+	// the next resource lookup in any group (e.g. a sound file) crashes in OgreMain.
+	if (!ResourceGroupManager::getSingleton().resourceLocationExists(tempdir, "Impostors"))
+		ResourceGroupManager::getSingleton().addResourceLocation(tempdir, "FileSystem", "Impostors");
 
-	String fileName = StringUtil::format("Impostor.%08X.%d", key, textureSize);
+	String fileName = StringUtil::format("Impostor2.%08X.%d", key, textureSize); // Files without the 2 may be broken (Direct3D11)
 
 	//Attempt to load the pre-render file if allowed
 	needsRegen = force;
@@ -588,6 +593,7 @@ void ImpostorTexture::renderTextures(bool force)
 
 	if (needsRegen){
 		//If this has not been pre-rendered, do so now
+		renderViewport->clear(FBT_COLOUR | FBT_DEPTH, ImpostorPage::getImpostorBackgroundColor());
 		const float xDivFactor = 1.0f / IMPOSTOR_YAW_ANGLES;
 		const float yDivFactor = 1.0f / IMPOSTOR_PITCH_ANGLES;
 		for (int o = 0; o < IMPOSTOR_PITCH_ANGLES; ++o){ //4 pitch angle renders
@@ -614,8 +620,9 @@ void ImpostorTexture::renderTextures(bool force)
 #ifdef IMPOSTOR_FILE_SAVE
 		//Save RTT to file with respecting the temp dir
 		renderTarget->writeContentsToFile(tempdir + fileName+".png");
-        // force re-index
-        ResourceGroupManager::getSingleton().removeResourceLocation(tempdir, "Impostors");
+        // force re-index (safe: the location exists exactly once, see above)
+        if (ResourceGroupManager::getSingleton().resourceLocationExists(tempdir, "Impostors"))
+            ResourceGroupManager::getSingleton().removeResourceLocation(tempdir, "Impostors");
         ResourceGroupManager::getSingleton().addResourceLocation(tempdir, "FileSystem", "Impostors");
 
 		//Load the render into the appropriate texture view

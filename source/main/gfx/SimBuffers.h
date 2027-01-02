@@ -69,6 +69,7 @@ struct NodeSB
     Ogre::Vector3     AbsPosition; // classic name
     bool              nd_has_contact:1;
     bool              nd_is_wet:1;
+    bool              nd_is_wheel:1; //!< Tyre or rim
 };
 
 struct ScrewpropSB

@@ -1,14 +1,21 @@
 // Heat haze shaders, D3D9 and D3D11 (see heathaze.material)
 
+#include <HLSL_SM4Support.hlsl>
+
+// DX11: SAMPLER2D also sets the texture slot, the compiler would number the textures by first use
+SAMPLER2D(sceneMap, 0);
+SAMPLER2D(noiseMap, 1);
+
+// DX11: keep the position output last, the pixel shaders do not read it and would get wrong UVs
 void HeatHaze_vp(
     float4 iPos    : POSITION,
     float4 iColour : COLOR,
     float2 iUV     : TEXCOORD0,
 
-    out float4 oPos    : POSITION,
     out float2 oUV     : TEXCOORD0,
     out float4 oClip   : TEXCOORD1,
     out float4 oColour : COLOR,
+    out float4 oPos    : POSITION,
 
     uniform float4x4 worldViewProj)
 {
@@ -23,8 +30,6 @@ float4 HeatHaze_fp(
     float4 iClip   : TEXCOORD1,
     float4 iColour : COLOR,
 
-    uniform sampler2D sceneMap : register(s0),
-    uniform sampler2D noiseMap : register(s1),
     uniform float time,
     uniform float strength) : COLOR
 {
@@ -50,8 +55,8 @@ void HeatHazeCopy_vp(
     float4 iPos : POSITION,
     float2 iUV  : TEXCOORD0,
 
-    out float4 oPos : POSITION,
     out float2 oUV  : TEXCOORD0,
+    out float4 oPos : POSITION,
 
     uniform float4x4 worldViewProj)
 {
@@ -60,8 +65,7 @@ void HeatHazeCopy_vp(
 }
 
 float4 HeatHazeCopy_fp(
-    float2 iUV : TEXCOORD0,
-    uniform sampler2D srcMap : register(s0)) : COLOR
+    float2 iUV : TEXCOORD0) : COLOR
 {
-    return tex2D(srcMap, iUV);
+    return tex2D(sceneMap, iUV);
 }

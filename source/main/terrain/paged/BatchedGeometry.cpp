@@ -35,6 +35,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 #include "BatchedGeometry.h"
 #include "PagedGeometry.h"
+#include "RTSSManager.h"
 
 using namespace Ogre;
 using namespace Forests;
@@ -494,7 +495,7 @@ m_pParentGeom           (parent)
       Ogre::String newName = parentMaterial->getName() + "_Batched";
       m_ptrMaterial = Ogre::static_pointer_cast<Material>(MaterialManager::getSingleton().getByName(newName, parentMaterial->getGroup()));
       if (!m_ptrMaterial)
-         m_ptrMaterial = parentMaterial->clone(newName);
+         m_ptrMaterial = RoR::RTSSManager::CloneMaterial(parentMaterial, newName);
    }
 
    //Setup vertex/index data structure
@@ -551,18 +552,8 @@ void BatchedGeometry::SubBatch::addSubEntity(SubEntity *ent, const Vector3 &posi
    if (color != ColourValue::White)
    {
       m_RequireVertexColors = true;
-      VertexElementType format = Root::getSingleton().getRenderSystem()->getColourVertexElementType();
-      switch (format)
-      {
-      case VET_COLOUR_ARGB:
-         std::swap(newMesh.color.r, newMesh.color.b);
-         break;
-      case VET_COLOUR_ABGR:
-         break;
-      default:
-         OGRE_EXCEPT(Exception::ERR_INVALIDPARAMS, "Unknown RenderSystem color format");
-         break;
-      }
+      //OGRE 14: every render system uses VET_UBYTE4_NORM (the former ABGR layout) for vertex colours
+      //so no R/B swap (VET_COLOUR_ARGB/ABGR are both deprecated aliases of it).
    }
 
    m_queueMesh.push_back(newMesh);
@@ -988,6 +979,15 @@ void BatchedGeometry::SubBatch::addSelfToRenderQueue(RenderQueueGroup *rqg)
    //Update material technique based on camera distance
    m_pBestTechnique = m_ptrMaterial->getBestTechnique(m_ptrMaterial->getLodIndex(
       m_pParentGeom->m_fMinDistanceSquared * m_pParentGeom->m_fMinDistanceSquared));
+   if (!m_pBestTechnique)
+   {
+      // RoR: a material with no compiled technique (not loaded (yet), or reloading) so OGRE would crash on a null
+      // technique (RenderPriorityGroup::addRenderable). Load it! if there's still nothing to draw with, skip a frame.
+      m_ptrMaterial->load();
+      m_pBestTechnique = m_ptrMaterial->getBestTechnique();
+      if (!m_pBestTechnique)
+         return;
+   }
    rqg->addRenderable(this, m_pBestTechnique, OGRE_RENDERABLE_DEFAULT_PRIORITY);
 }
 
