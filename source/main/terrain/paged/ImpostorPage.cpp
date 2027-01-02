@@ -508,7 +508,7 @@ void ImpostorTexture::renderTextures(bool force)
 	renderViewport = renderTarget->addViewport(renderCamera);
 	renderViewport->setMaterialScheme(MSN_SHADERGEN); // RoR: render impostors through RTSS, like the main view
 	renderViewport->setOverlaysEnabled(false);
-	renderViewport->setClearEveryFrame(true);
+	renderViewport->setClearEveryFrame(false); // Direct3D11 always clears the whole texture, see below
 	renderViewport->setShadowsEnabled(false);
 	renderViewport->setBackgroundColour(ImpostorPage::getImpostorBackgroundColor());
 	
@@ -572,7 +572,7 @@ void ImpostorTexture::renderTextures(bool force)
 	if (!ResourceGroupManager::getSingleton().resourceLocationExists(tempdir, "Impostors"))
 		ResourceGroupManager::getSingleton().addResourceLocation(tempdir, "FileSystem", "Impostors");
 
-	String fileName = StringUtil::format("Impostor.%08X.%d", key, textureSize);
+	String fileName = StringUtil::format("Impostor2.%08X.%d", key, textureSize); // Files without the 2 may be broken (Direct3D11)
 
 	//Attempt to load the pre-render file if allowed
 	needsRegen = force;
@@ -593,6 +593,7 @@ void ImpostorTexture::renderTextures(bool force)
 
 	if (needsRegen){
 		//If this has not been pre-rendered, do so now
+		renderViewport->clear(FBT_COLOUR | FBT_DEPTH, ImpostorPage::getImpostorBackgroundColor());
 		const float xDivFactor = 1.0f / IMPOSTOR_YAW_ANGLES;
 		const float yDivFactor = 1.0f / IMPOSTOR_PITCH_ANGLES;
 		for (int o = 0; o < IMPOSTOR_PITCH_ANGLES; ++o){ //4 pitch angle renders
