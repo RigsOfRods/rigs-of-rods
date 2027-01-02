@@ -977,18 +977,17 @@ struct ShadowPreset
     int sizes[RTSSManager::NUM_CASCADES]; //!< Shadow map size per cascade
     float distance;                       //!< Meters, sun shadows end here
     int grass_cascades;                   //!< Cascades grass casts into (NEAR_SHADOW_CASTER)
-    int tree_cascades;                    //!< Cascades batched trees cast into (MID_SHADOW_CASTER)
     const char* filter;                   //!< RTSS PCF filter
 };
 
 const ShadowPreset SHADOW_PRESETS[] = {
-    { { 1024, 1024,  512,  512 }, 150.f, 1, 2, "pcf4"  }, // Low
-    { { 2048, 1024, 1024, 1024 }, 250.f, 2, 3, "pcf4"  }, // Medium
-    { { 2048, 2048, 2048, 1024 }, 400.f, 3, 3, "pcf16" }, // High
-    { { 4096, 4096, 2048, 2048 }, 600.f, 3, 4, "pcf16" }, // Ultra
+    { { 1024, 1024,  512,  512 }, 150.f, 1, "pcf4"  }, // Low
+    { { 2048, 1024, 1024, 1024 }, 250.f, 2, "pcf4"  }, // Medium
+    { { 2048, 2048, 2048, 2048 }, 400.f, 3, "pcf16" }, // High
+    { { 4096, 4096, 2048, 2048 }, 600.f, 3, "pcf16" }, // Ultra
 };
 
-/// Limits grass and batched trees to the nearer shadow cascades (see ShadowPreset)
+/// Limits grass to the nearer shadow cascades (see ShadowPreset)
 class VegetationShadowCasterListener: public Ogre::ShadowTextureListener
 {
 public:
@@ -998,8 +997,6 @@ public:
         Ogre::uint32 mask = 0xFFFFFFFF;
         if (iteration >= (size_t)grass_cascades)
             mask &= ~(Ogre::uint32)NEAR_SHADOW_CASTER;
-        if (iteration >= (size_t)tree_cascades)
-            mask &= ~(Ogre::uint32)MID_SHADOW_CASTER;
         if (Ogre::Viewport* vp = cam->getViewport())
             vp->setVisibilityMask(mask);
     }
@@ -1013,7 +1010,6 @@ public:
     }
 
     int grass_cascades = 2;
-    int tree_cascades = 3;
 };
 
 VegetationShadowCasterListener g_vegetation_caster_listener;
@@ -1097,7 +1093,6 @@ void RTSSManager::processPSSM()
     shader_gen->invalidateScheme(RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
 
     g_vegetation_caster_listener.grass_cascades = preset.grass_cascades;
-    g_vegetation_caster_listener.tree_cascades = preset.tree_cascades;
     sm->removeShadowTextureListener(&g_vegetation_caster_listener); // Not twice
     sm->addShadowTextureListener(&g_vegetation_caster_listener);
 
@@ -1143,7 +1138,7 @@ void StableCSMShadowCameraSetup::getShadowCamera(const SceneManager* sm, const C
     Real nearDist = splits[iteration];
     Real farDist = splits[iteration + 1];
     if (iteration > 0)
-        nearDist -= this->getSplitPadding();
+        nearDist = nearDist * 0.85f - this->getSplitPadding(); // 15% for the soft transition in SGXLib_IntegratedPSSM.glsl
     if (iteration < this->getSplitCount() - 1)
         farDist += this->getSplitPadding();
 

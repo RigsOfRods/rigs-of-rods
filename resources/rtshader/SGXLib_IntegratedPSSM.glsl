@@ -157,6 +157,10 @@ void SGX_ComputeShadowFactor_PSSM3(in float32_t fDepth,
 	fDepth = 1.0 - fDepth;
 #endif
 
+	// RoR: pixels in the last 15% of a cascade switch to the next one at random, to hide the edge between them
+	float noise = fract(sin(dot(lightPosition3.xy, vec2(1298.98, 7823.3))) * 43758.5453);
+	fDepth = 1.0 - (1.0 - fDepth) * (1.0 - 0.15 * noise);
+
 	if (fDepth  <= vSplitPoints.x)
 	{
 		SGX_ShadowPCF4(shadowMap0, lightPosition0, invShadowMapSize0, PSSM_LAYER_ARG(0.0) oShadowFactor);
